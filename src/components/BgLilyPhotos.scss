@@ -1,0 +1,64 @@
+.bg-lily-photos {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-lily-img {
+  position: absolute;
+  object-fit: cover;
+  border-radius: 50%;
+  opacity: 0;
+  filter: blur(3px) brightness(1.15) saturate(0.7);
+  mix-blend-mode: multiply;
+  transform: rotate(var(--rot, 0deg));
+
+  animation: lilyScroll linear infinite;
+
+  &.loaded {
+    opacity: var(--target-opacity, 0.15);
+  }
+
+  &:nth-child(even) {
+    animation-name: lilyScrollSway;
+  }
+}
+
+@keyframes lilyScroll {
+  0% {
+    transform: rotate(var(--rot, 0deg)) translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--target-opacity, 0.15);
+  }
+  90% {
+    opacity: var(--target-opacity, 0.15);
+  }
+  100% {
+    transform: rotate(var(--rot, 0deg)) translateY(-120vh);
+    opacity: 0;
+  }
+}
+
+@keyframes lilyScrollSway {
+  0% {
+    transform: rotate(var(--rot, 0deg)) translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--target-opacity, 0.15);
+  }
+  50% {
+    transform: rotate(var(--rot, 0deg)) translateY(-60vh) translateX(40px);
+  }
+  90% {
+    opacity: var(--target-opacity, 0.15);
+  }
+  100% {
+    transform: rotate(var(--rot, 0deg)) translateY(-120vh) translateX(-15px);
+    opacity: 0;
+  }
+}

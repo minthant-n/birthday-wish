@@ -1,0 +1,42 @@
+.journey-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 0.5rem;
+}
+
+.journey-progress__dots {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.journey-progress__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(201, 169, 110, 0.25);
+  border: 1.5px solid rgba(201, 169, 110, 0.35);
+  transition: all 0.35s ease;
+
+  &--active {
+    background: var(--blush);
+    border-color: var(--blush);
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px rgba(232, 164, 184, 0.2);
+  }
+
+  &--done {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+}
+
+.journey-progress__label {
+  font-family: var(--font-cursive);
+  font-size: 0.95rem;
+  color: var(--muted-rose);
+}
