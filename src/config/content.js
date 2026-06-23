@@ -3,6 +3,9 @@ import photo2 from "../assets/photos/second.jpeg";
 import photo3 from "../assets/photos/third.jpg";
 import lilyBg from "../assets/photos/flrc_yrpw_161128.jpg";
 import birthdayVideo from "../assets/video/ides2.mp4";
+import avatarMyintMon from "../assets/photos/myintmon.png";
+import avatarMyatAung from "../assets/photos/myataung.png";
+import avatarAyeMoeSaw from "../assets/photos/ayemoe.png";
 import coverImage from "../assets/cover.jpg";
 
 /** Edit names & messages here before deploy */
@@ -46,19 +49,19 @@ export const friendsWishes = [
     name: "Myint Mon",
     message:
       "Happy Birthday, my dear. I’m really happy for all the memories we’ve made together. Some were amazing but as you know some are better kept as our little secrets. But honestly, those moments are what make our friendship special. Thanks for all the laughs and memories. Hope this year brings you lots of happiness and good things. Love you bby, yann chit tl nw 🫶",
-    avatar: null,
+    avatar: avatarMyintMon,
   },
   {
     name: "Myat Aung",
     message:
       "Happy Birthday , my dear Snow 🎂🎉🎊May your day be filled with joy, laughter, and all the things you love. Wishing you endless happiness today and always.Luv u 🤍",
-    avatar: null,
+    avatar: avatarMyatAung,
   },
   {
     name: "Aye Moe Saw",
     message:
       "Hapi birthday Sweetie🤍🎂I pray the best for you 💗I love you bby 😘🫶🏼",
-    avatar: null,
+    avatar: avatarAyeMoeSaw,
   },
   {
     name: "Lina",
