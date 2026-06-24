@@ -62,19 +62,7 @@ export const friendsWishes = [
     message:
       "Hapi birthday Sweetie🤍🎂I pray the best for you 💗I love you bby 😘🫶🏼",
     avatar: avatarAyeMoeSaw,
-  },
-  {
-    name: "Lina",
-    message:
-      "Your smile heals so many days. Happy birthday — here's to more giggles, late-night talks, and cozy moments together. ❤️",
-    avatar: null,
-  },
-  {
-    name: "Noah",
-    message:
-      "Celebrating you today and always. Keep shining — the world is better with you in it. Big hugs! 🤗",
-    avatar: null,
-  },
+  }
 ];
 
 export const songUrl = "https://res.cloudinary.com/dh3z96fyw/video/upload/v1781950890/2026-06-20_16-36-44_rxkrez.mp3";
