@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import BgLilyPhotos from './components/BgLilyPhotos';
 import PetalParticles from './components/PetalParticles';
 import Intro from './components/Intro';
@@ -36,6 +37,7 @@ export default function App() {
       <div className={`page-wrapper ${page === 'thinking' ? 'active' : ''}`}>
         <ThinkingOfYou active={page === 'thinking'} onBack={backToWish} />
       </div>
+      <Analytics />
     </div>
   );
 }
