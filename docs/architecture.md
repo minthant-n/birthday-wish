@@ -433,17 +433,11 @@ The ported `App.jsx` becomes a client component:
 - `src/app/w/[slug]/opengraph-image.tsx`: `size = { width: 1200, height: 630 }`, `contentType = "image/png"`, `export const dynamic = "force-dynamic"`; default `async function Image({ params })`: resolve wish → cover = `wish.coverUrl ?? wish.photos[0]?.url`; fetch absolute URL (`new URL(cover, getSiteUrl())`) → base64 data URI → `ImageResponse` with `<img>` covering 1200×630 (`objectFit: "cover"`). On missing/failed fetch: cream `#fdf6ee` card with centered `Happy Birthday ♥` using the built-in font.
 - `getSiteUrl()` (`src/lib/site.ts`): `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `http://localhost:3000`, no trailing slash.
 
-## 11. Seed data (`src/lib/seed.ts`)
+## 11. Seed data (`src/lib/seed.ts`, `scripts/seed-myat-noe.mjs`)
 
-- `SEED_WISHES: Record<string, Wish>` containing `myat-noe`:
-  - vibe `romantic`, language `en`, recipientName `Myat Noe`, senderName `""`
-  - the 4 original `messageParagraphs`
-  - 3 photos with original labels/sides (`our memory`, `sweet moments`, `nostalgic`; left/right/center)
-  - `videoUrl: "/seed/myat-noe/video.mp4"`, `coverUrl: "/seed/myat-noe/cover.jpg"`
-  - `musicId: null`, `songUrl`: the original Cloudinary audio URL from the Vite app's `content.js`
-  - `friendsWishes`: the 3 original entries with avatar URLs under `/seed/myat-noe/avatars/`
-  - `createdAt`/`updatedAt`: fixed ISO timestamps; `slug: "myat-noe"`
-- `getWishForSlug(slug)`: validate slug `/^[a-z0-9][a-z0-9-]{4,18}[a-z0-9]$/` (6–20 chars, lowercase alnum + hyphen, alnum at both ends — must accept the seeded `myat-noe`); `store.getWishBySlug` → if null, `SEED_WISHES[slug]` → public Wish or null. (Seed fallback keeps `/w/myat-noe` working before Supabase is provisioned.)
+- The real Myat Noe wish lives in Supabase: row `slug = "myat-noe"` in `public.wishes` and media in `wish-media/seed/myat-noe/…` (3 photos, clip, cover, 3 avatars — uploaded by `scripts/seed-myat-noe.mjs`, which upserts the row idempotently and prints the manage link once on first creation). The original heavy media was removed from git in T7.
+- `SEED_WISHES: Record<string, Wish>` in `src/lib/seed.ts` is a **metadata-only fallback** for `myat-noe`: vibe `romantic`, language `en`, recipientName `Myat Noe`, senderName `""`, the 4 original `messageParagraphs`, 3 photos with original labels/sides (`our memory`, `sweet moments`, `nostalgic`; left/right/center), `videoUrl`/`coverUrl`/avatars pointing at the public Supabase Storage URLs (`https://otthqjvkinnxswoftjtz.supabase.co/storage/v1/object/public/wish-media/seed/myat-noe/...`), `musicId: null`, `songUrl` = the original Cloudinary audio URL, the 3 original `friendsWishes`, fixed ISO timestamps.
+- `getWishForSlug(slug)`: validate slug `/^[a-z0-9][a-z0-9-]{4,18}[a-z0-9]$/` (6–20 chars, lowercase alnum + hyphen, alnum at both ends — must accept the seeded `myat-noe`); `store.getWishBySlug` → if null, `SEED_WISHES[slug]` → public Wish or null. (The fallback keeps `/w/myat-noe` working in local-store mode and before Supabase is configured.)
 
 ## 12. Landing, manage & copy (T6, T5)
 

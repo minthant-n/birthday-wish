@@ -76,11 +76,11 @@ src/lib/
   store/index.ts             getWishStore(), getUploadSigner() (env-based selection)
 supabase/migrations/         SQL migrations (wishes table, indexes, bucket)
 scripts/smoke.mjs            E2E smoke test (local mode)
+scripts/seed-myat-noe.mjs    seeds the myat-noe wish into Supabase Storage + public.wishes
 tests/                       Unit tests (node --test via tsx)
 public/
   images/                    static UI art (lily-bg.jpg, hero.png, cd-cover.jpg ...)
   music/                     built-in tracks: <track-id>.mp3
-  seed/myat-noe/             seeded wish media (T1; moved to Storage in T7)
 docs/                        product-spec.md, architecture.md
 ```
 
@@ -113,7 +113,7 @@ docs/                        product-spec.md, architecture.md
 | T5b | V7-76 | Done | V7-70, V7-75 | Secret manage page /manage/[token] + edit-mode polish — parallel with T5a |
 | T6a | V7-72 | Done | V7-71, V7-76 | Studio landing page (bilingual) + home metadata — parallel with T6b |
 | T6b | V7-77 | Done | V7-71, V7-76 | Burmese studio UI copy + language toggles on /create and /manage — parallel with T6a |
-| T7 | V7-73 | Backlog | V7-72, V7-77 | Seed Myat Noe into Supabase, media cleanup, deploy + production smoke |
+| T7 | V7-73 | Done | V7-72, V7-77 | Seed Myat Noe into Supabase, media cleanup, deploy + production smoke |
 
 - Primary checkout for workers: `/Users/minthant/code/personal-project/birthday-wish` (run commands from there). A temporary symlink at the old scratch path points here while the V7-67 worker finishes; ignore it.
 - T6a and T6b run in parallel in separate git worktrees; promote the next slice to Ready once its blockers are Done and reviewed by the owner.
