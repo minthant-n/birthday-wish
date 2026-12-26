@@ -55,8 +55,14 @@ export default function LandingPage() {
                 </button>
               ))}
             </div>
-            <Link className="landing__btn landing__btn--small" href="/create">
-              {copy.nav.createCta}
+            <Link
+              className="landing__btn landing__btn--small landing__nav-cta"
+              href="/create"
+            >
+              <span className="landing__nav-cta-full">{copy.nav.createCta}</span>
+              <span className="landing__nav-cta-compact">
+                {copy.nav.createCtaCompact}
+              </span>
             </Link>
           </div>
         </div>

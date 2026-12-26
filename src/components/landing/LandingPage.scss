@@ -124,6 +124,9 @@
 }
 
 .landing__toggle-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   appearance: none;
   border: 0;
   border-radius: 999px;
@@ -132,7 +135,9 @@
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 600;
-  padding: 0.42rem 0.85rem;
+  line-height: 1.2;
+  min-height: 32px;
+  padding: 0.32rem 0.85rem;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 
@@ -178,6 +183,10 @@
     font-size: 0.84rem;
     box-shadow: 0 6px 16px rgba(139, 74, 90, 0.16);
   }
+}
+
+.landing__nav-cta-compact {
+  display: none;
 }
 
 /* Hero */
@@ -773,16 +782,25 @@
 
 @media (max-width: 640px) {
   .landing__nav-inner {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.6rem 0.7rem;
-    padding-block: 0.7rem;
+    justify-content: space-between;
+    gap: 0.45rem;
+    min-height: 58px;
+    padding-inline: 0.75rem;
   }
 
   .landing__wordmark {
-    grid-column: 1;
-    grid-row: 1;
+    gap: 0.35rem;
+    font-size: 1.02rem;
+    flex-shrink: 0;
+  }
+
+  .landing__wordmark-mark {
+    width: 17px;
+    height: 17px;
+    box-shadow: 0 0 0 2px rgba(201, 169, 110, 0.28);
   }
 
   .landing__nav-actions {
@@ -790,15 +808,32 @@
   }
 
   .landing__toggle {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .landing__toggle-option {
+    font-size: 0.72rem;
+    min-height: 28px;
+    padding: 0.2rem 0.52rem;
+    white-space: nowrap;
   }
 
   .landing__nav-actions .landing__btn--small {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: center;
+    min-height: 34px;
+    padding: 0.36rem 0.7rem;
+    font-size: 0.74rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .landing__nav-cta-full {
+    display: none;
+  }
+
+  .landing__nav-cta-compact {
+    display: inline;
   }
 
   .landing__hero-art {
@@ -808,6 +843,35 @@
   .landing__footer-inner {
     justify-content: center;
     text-align: center;
+  }
+}
+
+@media (max-width: 350px) {
+  .landing__nav-inner {
+    gap: 0.3rem;
+    padding-inline: 0.55rem;
+  }
+
+  .landing__wordmark {
+    gap: 0.28rem;
+    font-size: 0.92rem;
+  }
+
+  .landing__wordmark-mark {
+    width: 14px;
+    height: 14px;
+  }
+
+  .landing__toggle-option {
+    font-size: 0.66rem;
+    min-height: 26px;
+    padding: 0.16rem 0.4rem;
+  }
+
+  .landing__nav-actions .landing__btn--small {
+    min-height: 32px;
+    padding: 0.3rem 0.56rem;
+    font-size: 0.68rem;
   }
 }
 
