@@ -1,3 +1,49 @@
+/* Self-hosted Myanmar fonts (font.saturngod.net catalog, SIL OFL 1.1 — see /fonts/OFL.txt). */
+@font-face {
+  font-family: "Padauk";
+  src: url("/fonts/Padauk-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "Padauk";
+  src: url("/fonts/Padauk-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "Padauk";
+  src: url("/fonts/Padauk-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "Padauk";
+  src: url("/fonts/Padauk-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "Masterpiece Uni Serif";
+  src: url("/fonts/MasterpieceUniSerif.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -9,7 +55,7 @@ body {
 }
 
 body {
-  font-family: "Inter", "Noto Sans Myanmar", system-ui, sans-serif;
+  font-family: "Inter", "Padauk", system-ui, sans-serif;
   background: #fdf6ee;
   color: #8b4a5a;
 }

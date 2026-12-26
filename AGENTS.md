@@ -69,7 +69,8 @@ src/lib/
   image-compress.ts          browser image resize/compress to JPEG
   upload-client.ts           uploadMedia(file, kind) -> public URL
   wishes.ts                  getWishForSlug(), toPublicWish(), seed fallback
-  seed.ts                    SEED_WISHES (Myat Noe, slug "myat-noe")
+  examples.ts                LIVE_EXAMPLE_PATH — sample wish linked from "See live example"
+  seed.ts                    SEED_WISHES (sample-wish + Myat Noe fallbacks)
   store/types.ts             WishStore + UploadSigner interfaces
   store/local.ts             filesystem adapter (.data/)
   store/supabase.ts          Supabase adapter (server-only, service role key)
@@ -77,10 +78,12 @@ src/lib/
 supabase/migrations/         SQL migrations (wishes table, indexes, bucket)
 scripts/smoke.mjs            E2E smoke test (local mode)
 scripts/seed-myat-noe.mjs    seeds the myat-noe wish into Supabase Storage + public.wishes
+scripts/seed-sample-wish.mjs seeds the public sample wish (Sofia/Alex) + public/images/sample photos
 tests/                       Unit tests (node --test via tsx)
 public/
-  images/                    static UI art (lily-bg.jpg, hero.png, cd-cover.jpg ...)
+  images/                    static UI art (lily-bg.jpg, hero.png, cd-cover.jpg ...) + sample/ wish photos
   music/                     built-in tracks: <track-id>.mp3
+  fonts/                     self-hosted Myanmar WOFF2 (Padauk + Masterpiece Uni Serif, OFL) + licenses
 docs/                        product-spec.md, architecture.md
 ```
 

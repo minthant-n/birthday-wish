@@ -1,3 +1,4 @@
+import { LIVE_EXAMPLE_SLUG } from "./examples";
 import type { Wish } from "./types";
 
 /**
@@ -12,7 +13,42 @@ const SEED_MEDIA_BASE =
 
 const seedPhoto = (name: string) => `${SEED_MEDIA_BASE}/${name}`;
 
+/**
+ * Fallback for the public sample wish behind "See live example". Its media and
+ * row are seeded by `scripts/seed-sample-wish.mjs` under `sample/sample-wish/`.
+ */
+const SAMPLE_MEDIA_BASE =
+  "https://otthqjvkinnxswoftjtz.supabase.co/storage/v1/object/public/wish-media/sample/sample-wish";
+
+const samplePhoto = (name: string) => `${SAMPLE_MEDIA_BASE}/${name}`;
+
+const SAMPLE_MESSAGE_PARAGRAPHS = [
+  "Happy Birthday, Sofia! 🎂\n\nAnother year of you — another year of big laughs, late-night talks and the kind of little moments I never want to forget. I'm so glad the world got you.",
+  "I hope this year brings you everything that makes you smile: slow mornings, spontaneous adventures, and people who love you as much as you deserve. Make a wish, blow out the candles, and let today be all about you.",
+  "You deserve every ounce of happiness this world has to offer. Happy birthday, always. ✨",
+];
+
 export const SEED_WISHES: Record<string, Wish> = {
+  [LIVE_EXAMPLE_SLUG]: {
+    slug: LIVE_EXAMPLE_SLUG,
+    vibe: "romantic",
+    language: "en",
+    recipientName: "Sofia",
+    senderName: "Alex",
+    messageParagraphs: SAMPLE_MESSAGE_PARAGRAPHS,
+    photos: [
+      { url: samplePhoto("photo-1.jpg"), label: "make a wish", side: "left" },
+      { url: samplePhoto("photo-2.jpg"), label: "flowers for you", side: "right" },
+      { url: samplePhoto("photo-3.jpg"), label: "birthday magic", side: "center" },
+    ],
+    videoUrl: null,
+    coverUrl: samplePhoto("photo-1.jpg"),
+    musicId: "romantic-bloom",
+    musicUrl: null,
+    songUrl: null,
+    createdAt: "2026-12-26T00:00:00.000Z",
+    updatedAt: "2026-12-26T00:00:00.000Z",
+  },
   "myat-noe": {
     slug: "myat-noe",
     vibe: "romantic",

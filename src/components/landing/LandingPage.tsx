@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { LIVE_EXAMPLE_PATH } from "../../lib/examples";
 import { LANDING_COPY } from "../../lib/landing-copy";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import { VIBE_IDS, VIBES } from "../../lib/vibes";
@@ -50,7 +51,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   className="landing__btn landing__btn--secondary"
-                  href="/w/myat-noe"
+                  href={LIVE_EXAMPLE_PATH}
                 >
                   {copy.hero.liveExampleCta}
                 </Link>

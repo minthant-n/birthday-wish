@@ -7,7 +7,7 @@ share the unlisted link on Messenger. The recipient opens an envelope, reveals
 photos, reads a typed letter, watches the clip, sees a flower bloom and lands on
 a song page.
 
-- **Live:** https://birthday-wish-flax-psi.vercel.app/ · example wish: https://birthday-wish-flax-psi.vercel.app/w/myat-noe
+- **Live:** https://birthday-wish-flax-psi.vercel.app/ · example wish: https://birthday-wish-flax-psi.vercel.app/w/sample-wish
 - **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · SCSS · Supabase (Postgres + Storage, project `otthqjvkinnxswoftjtz`) · Vercel
 - **Status:** v1 complete — all slices T1–T7 are implemented, tested, deployed and smoke-checked on production.
 
@@ -28,7 +28,7 @@ npm run dev          # http://localhost:3000
 
 Local dev works with or without Supabase:
 
-- **Local filesystem mode (no Supabase env):** API routes automatically use a gitignored `.data/` store (`.data/wishes/*.json`, `.data/uploads/*`), and `/w/myat-noe` renders from the metadata seed fallback.
+- **Local filesystem mode (no Supabase env):** API routes automatically use a gitignored `.data/` store (`.data/wishes/*.json`, `.data/uploads/*`), and `/w/sample-wish` + `/w/myat-noe` render from the metadata seed fallback.
 - **Supabase mode:** set the variables below in `.env.local` (gitignored, never committed). The app then reads/writes `public.wishes` and the public `wish-media` Storage bucket.
 
 | Variable | Purpose |
@@ -56,10 +56,12 @@ npx supabase link --project-ref otthqjvkinnxswoftjtz
 npx supabase db push --dry-run --remote                            # preview
 npx supabase db push --yes --remote                                # apply supabase/migrations/
 node --env-file=.env.local scripts/seed-myat-noe.mjs               # seed the Myat Noe wish (Storage + wishes row)
+node --env-file=.env.local scripts/seed-sample-wish.mjs           # seed the public sample wish (Storage + wishes row)
 ```
 
 - `supabase/migrations/0001_init.sql` creates `public.wishes` (RLS on, no public policies — server-side service role only) and the public `wish-media` bucket. All app access goes through server route handlers with the service-role key; the browser only uses the publishable key for signed Storage uploads.
 - `scripts/seed-myat-noe.mjs` uploads the original photos, clip, cover and avatars to `wish-media/seed/myat-noe/…`, upserts the `myat-noe` row, and prints the manage link only when the row is created for the first time. It is idempotent (missing local source files are skipped, existing Storage objects are kept).
+- `scripts/seed-sample-wish.mjs` uploads the three sample photos (`public/images/sample/photo-{1,2,3}.jpg`) to `wish-media/sample/sample-wish/…` and upserts the `sample-wish` row behind the landing page's "See live example" link. It is idempotent, keeps an existing row's hash and prints no manage link.
 - Vercel production env needs the three Supabase variables above (already configured for `min-thant/birthday-wish`).
 
 ## Build slices (DoneWhen tickets — all Done)
@@ -101,4 +103,7 @@ Each track has a round play/pause preview button in the wizard, and loops on the
 
 The original personal birthday page for Myat Noe lives on as the seeded wish at
 `/w/myat-noe`; her photos, letter, clip, cover and friends' wishes are preserved
-in Supabase Storage + `public.wishes`.
+in Supabase Storage + `public.wishes`. The public sample wish at `/w/sample-wish`
+uses free-to-use Pexels photos (35224361, 37639104, 20362906). Myanmar text is set
+in self-hosted Masterpiece Uni Serif and Padauk, both SIL OFL 1.1, from the
+[font.saturngod.net](https://font.saturngod.net/) catalog (see `public/fonts/README.md`).
