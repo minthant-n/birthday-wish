@@ -1,5 +1,5 @@
 .intro-page {
-  background: linear-gradient(180deg, var(--cream) 0%, #faf0e6 100%);
+  background: linear-gradient(180deg, var(--cream) 0%, var(--page-gradient-end) 100%);
 }
 
 .intro-content {
@@ -59,7 +59,7 @@
   background: var(--blush);
   border-radius: 6px;
   animation: float 3s ease-in-out infinite;
-  box-shadow: 0 8px 30px rgba(139, 74, 90, 0.15);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--rose) 15%, transparent);
 }
 
 .envelope-flap {
@@ -103,9 +103,13 @@
   transform: translateX(-50%) translateY(0);
   width: 130px;
   height: 90px;
-  background: linear-gradient(180deg, #fff 0%, #fffaf6 100%);
+  background: linear-gradient(
+    180deg,
+    #fff 0%,
+    color-mix(in srgb, var(--cream) 45%, #fff) 100%
+  );
   border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(139, 74, 90, 0.15);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--rose) 15%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -178,7 +182,7 @@
 .envelope-shadow {
   width: 200px;
   height: 20px;
-  background: radial-gradient(ellipse, rgba(139,74,90,0.15) 0%, transparent 70%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--rose) 15%, transparent) 0%, transparent 70%);
   margin: 10px auto 0;
   border-radius: 50%;
 }
@@ -200,7 +204,7 @@
     background: var(--gold);
     color: #fff;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(201, 169, 110, 0.35);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--gold) 35%, transparent);
   }
 
   &:disabled {

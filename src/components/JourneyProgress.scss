@@ -18,15 +18,15 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(201, 169, 110, 0.25);
-  border: 1.5px solid rgba(201, 169, 110, 0.35);
+  background: color-mix(in srgb, var(--gold) 25%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--gold) 35%, transparent);
   transition: all 0.35s ease;
 
   &--active {
     background: var(--blush);
     border-color: var(--blush);
     transform: scale(1.15);
-    box-shadow: 0 0 0 4px rgba(232, 164, 184, 0.2);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--blush) 20%, transparent);
   }
 
   &--done {

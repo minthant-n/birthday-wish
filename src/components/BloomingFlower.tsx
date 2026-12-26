@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { Variants } from "framer-motion";
-import type { VibeCopy } from "../lib/vibes";
+import type { VibeColors, VibeCopy } from "../lib/vibes";
 import "./BloomingFlower.scss";
 
 const stemVariants: Variants = {
@@ -49,25 +49,19 @@ const STAMEN_ANGLES = [0, 60, 120, 180, 240, 300];
 
 interface BloomingFlowerProps {
   copy: VibeCopy;
+  flower: VibeColors["flower"];
   onComplete: () => void;
   onBack?: () => void;
 }
 
 export default function BloomingFlower({
   copy,
+  flower,
   onComplete,
   onBack,
 }: BloomingFlowerProps) {
   const [bloomDone, setBloomDone] = useState(false);
   const petalAngles = [0, 60, 120, 180, 240, 300];
-  const petalColors = [
-    "#fff0f3",
-    "#ffe4e9",
-    "#ffd6e0",
-    "#ffcad4",
-    "#ffc0cb",
-    "#ffe4e9",
-  ];
 
   return (
     <div className="blooming-flower-container">
@@ -83,7 +77,7 @@ export default function BloomingFlower({
           y1="420"
           x2="100"
           y2="200"
-          stroke="#4a704f"
+          stroke={flower.stem}
           strokeWidth="8"
           strokeLinecap="round"
           variants={stemVariants}
@@ -95,7 +89,7 @@ export default function BloomingFlower({
         {/* Side Leaves */}
         <motion.path
           d="M 100 340 Q 130 330, 140 300 Q 110 310, 100 340"
-          fill="#5d8a66"
+          fill={flower.leaf}
           variants={leafVariants("right")}
           initial="hidden"
           animate="visible"
@@ -103,7 +97,7 @@ export default function BloomingFlower({
         />
         <motion.path
           d="M 100 360 Q 70 350, 60 320 Q 90 330, 100 360"
-          fill="#5d8a66"
+          fill={flower.leaf}
           variants={leafVariants("left")}
           initial="hidden"
           animate="visible"
@@ -127,8 +121,8 @@ export default function BloomingFlower({
                 key={index}
                 // Elegant Lily Petal Shape
                 d="M 0 0 C -22 -45, -15 -95, 0 -125 C 15 -95, 22 -45, 0 0"
-                fill={petalColors[index]}
-                stroke="#f8bbd0"
+                fill={flower.petals[index]}
+                stroke={flower.petalStroke}
                 strokeWidth="1"
                 variants={petalVariants(angle, index)}
                 initial="hidden"
@@ -145,7 +139,7 @@ export default function BloomingFlower({
               cx="0"
               cy="-5"
               r="14"
-              fill="#f4c38c"
+              fill={flower.centerOuter}
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{
@@ -162,7 +156,7 @@ export default function BloomingFlower({
               cx="0"
               cy="-5"
               r="8"
-              fill="#c9a96e"
+              fill={flower.centerInner}
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 3.4, duration: 0.5 }}
@@ -180,7 +174,7 @@ export default function BloomingFlower({
                   y1="-5"
                   x2={Math.round(Math.sin((a * Math.PI) / 180) * 25)}
                   y2={Math.round(-5 - Math.cos((a * Math.PI) / 180) * 25)}
-                  stroke="#e8c97a"
+                  stroke={flower.stamen}
                   strokeWidth="1.5"
                   strokeLinecap="round"
                   initial={{ scaleY: 0, opacity: 0 }}
@@ -195,7 +189,7 @@ export default function BloomingFlower({
                   cx={Math.round(Math.sin((a * Math.PI) / 180) * 25)}
                   cy={Math.round(-5 - Math.cos((a * Math.PI) / 180) * 25)}
                   r="3"
-                  fill="#d4a040"
+                  fill={flower.stamenTip}
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{

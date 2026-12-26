@@ -7,7 +7,7 @@
   width: 100%;
   position: fixed;
   inset: 0;
-  background: rgba(253, 246, 238, 0.9);
+  background: color-mix(in srgb, var(--cream) 90%, transparent);
   z-index: 100;
   backdrop-filter: blur(5px);
 }
@@ -36,7 +36,7 @@
   font-family: var(--font-cursive);
   font-size: 1.8rem;
   cursor: pointer;
-  box-shadow: 0 10px 25px rgba(139, 74, 90, 0.3);
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--rose) 30%, transparent);
   transition:
     transform 0.3s ease,
     background 0.3s ease;
@@ -56,13 +56,13 @@
 .back-btn {
   background: transparent;
   color: var(--rose);
-  border: 2px solid rgba(139, 74, 90, 0.12);
+  border: 2px solid color-mix(in srgb, var(--rose) 12%, transparent);
   padding: 0.9rem 1.4rem;
   border-radius: 40px;
   font-family: var(--font-sans);
   font-size: 1.1rem;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(139, 74, 90, 0.08);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--rose) 8%, transparent);
   transition:
     transform 0.2s ease,
     background 0.2s ease,

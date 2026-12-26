@@ -62,8 +62,8 @@
   backdrop-filter: blur(8px);
   border-radius: 16px;
   padding: 1rem 1.2rem;
-  border: 1px solid rgba(201, 169, 110, 0.2);
-  box-shadow: 0 4px 16px rgba(139, 74, 90, 0.08);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--rose) 8%, transparent);
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
@@ -86,7 +86,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(139, 74, 90, 0.15);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--rose) 15%, transparent);
 
   img {
     width: 100%;
@@ -133,12 +133,16 @@
   font-family: var(--font-body);
   font-size: 0.95rem;
   line-height: 1.5;
-  color: #5b2530;
-  background: linear-gradient(90deg, rgba(255,244,248,0.9), rgba(255,250,240,0.85));
+  color: color-mix(in srgb, var(--rose) 75%, #2b141b);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cream) 35%, rgba(255, 255, 255, 0.9)),
+    color-mix(in srgb, var(--cream) 20%, rgba(255, 255, 255, 0.9))
+  );
   padding: 0.6rem 0.9rem;
   padding-right: 2rem;
   border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(232,164,184,0.12);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--blush) 12%, transparent);
   position: relative;
   margin: 0;
 }
@@ -176,9 +180,9 @@
   padding: 0.85rem 1rem max(0.65rem, env(safe-area-inset-bottom));
   background: linear-gradient(
     180deg,
-    rgba(253, 246, 238, 0) 0%,
-    rgba(253, 246, 238, 0.92) 35%,
-    rgba(250, 240, 230, 0.98) 100%
+    color-mix(in srgb, var(--cream) 0%, transparent) 0%,
+    color-mix(in srgb, var(--cream) 92%, transparent) 35%,
+    color-mix(in srgb, var(--page-gradient-end) 98%, transparent) 100%
   );
   display: flex;
   flex-direction: column;
@@ -204,7 +208,7 @@
   background: linear-gradient(135deg, var(--blush), var(--muted-rose));
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(232, 164, 184, 0.35);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--blush) 35%, transparent);
   transition: transform 0.2s ease;
 
   &:active {
