@@ -105,7 +105,7 @@ docs/                        product-spec.md, architecture.md
 | --- | --- | --- | --- | --- |
 | T1 | V7-67 | Done | — | Next.js + TypeScript port of the Romantic wish experience (seeded) |
 | T2 | V7-68 | Done | V7-67 | Data layer: types, vibes (EN+MY), validation, store adapters, migration |
-| T3a | V7-69 | Ready | V7-68 | Recipient experience: vibe theming (Bestie), Burmese copy wiring, optional sections, WebGL fallback |
+| T3a | V7-69 | Done | V7-68 | Recipient experience: vibe theming (Bestie), Burmese copy wiring, optional sections, WebGL fallback |
 | T3b | V7-74 | Done | V7-68 | Store-backed `/w/[slug]`, wish lookup, metadata + OG image, smoke (part 1) — parallel with T3a |
 | T4 | V7-70 | Backlog | V7-68, V7-69, V7-74 | Creator wizard `/create`, upload + create APIs, success screen |
 | T5 | V7-71 | Backlog | V7-70 | Secret manage link: edit/delete APIs, manage page, guardrails |
