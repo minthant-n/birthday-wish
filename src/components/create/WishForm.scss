@@ -1,0 +1,438 @@
+.create-form {
+  width: 100%;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(139, 74, 90, 0.14);
+  border-radius: 20px;
+  padding: 1.15rem 1rem 1.4rem;
+  box-shadow: 0 12px 32px rgba(139, 74, 90, 0.08);
+  overflow-x: hidden;
+
+  &__steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+
+    li {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    button {
+      width: 100%;
+      border: 1px solid rgba(139, 74, 90, 0.16);
+      background: transparent;
+      color: var(--rose);
+      font: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 0.45rem 0.25rem;
+      border-radius: 999px;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+
+      &.is-active,
+      &:disabled {
+        opacity: 1;
+      }
+
+      &.is-active {
+        background: var(--rose);
+        border-color: var(--rose);
+        color: var(--cream);
+      }
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__step-counter {
+    margin: 0.7rem 0 0;
+    font-size: 0.78rem;
+    opacity: 0.7;
+  }
+
+  &__panel {
+    margin-top: 1rem;
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: 1.3rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+  }
+
+  &__hint {
+    margin: 0.35rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    opacity: 0.75;
+    overflow-wrap: anywhere;
+  }
+
+  &__field {
+    margin-top: 1.05rem;
+    min-width: 0;
+  }
+
+  &__label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  &__input,
+  &__textarea {
+    width: 100%;
+    max-width: 100%;
+    border: 1px solid rgba(139, 74, 90, 0.28);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--rose);
+    font: inherit;
+    font-size: 0.95rem;
+    padding: 0.7rem 0.8rem;
+    outline: none;
+
+    &:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px rgba(232, 164, 184, 0.25);
+    }
+  }
+
+  &__textarea {
+    resize: vertical;
+    min-height: 11rem;
+    line-height: 1.5;
+  }
+
+  &__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    &--compact {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  &__card {
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(139, 74, 90, 0.2);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--rose);
+    font: inherit;
+    padding: 0.8rem 0.9rem;
+    cursor: pointer;
+
+    &.is-selected {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 2px rgba(232, 164, 184, 0.35);
+      background: rgba(253, 246, 238, 0.95);
+    }
+  }
+
+  &__cards--compact &__card {
+    width: auto;
+    flex: 1 1 7rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  &__card-name {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  &__card-tagline {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    opacity: 0.78;
+  }
+
+  &__dots {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.55rem;
+  }
+
+  &__dot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 74, 90, 0.18);
+  }
+
+  &__starter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  &__starter {
+    border: 1px solid rgba(139, 74, 90, 0.22);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--rose);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+
+  &__photo {
+    min-width: 0;
+    border: 1px solid rgba(139, 74, 90, 0.16);
+    border-radius: 12px;
+    padding: 0.4rem;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    img {
+      width: 100%;
+      height: 7.5rem;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+  }
+
+  &__cover {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  &__clip {
+    margin-top: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+
+    video {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 12px;
+    }
+  }
+
+  &__tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border: 1px solid rgba(139, 74, 90, 0.18);
+    border-radius: 12px;
+    padding: 0.65rem 0.8rem;
+    background: rgba(255, 255, 255, 0.75);
+
+    &.is-selected {
+      border-color: var(--rose);
+      background: rgba(253, 246, 238, 0.95);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      min-width: 0;
+    }
+  }
+
+  &__summary {
+    margin: 0.85rem 0 1rem;
+    border: 1px solid rgba(139, 74, 90, 0.14);
+    border-radius: 12px;
+    overflow: hidden;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.88rem;
+
+      &:not(:last-child) {
+        border-bottom: 1px solid rgba(139, 74, 90, 0.1);
+      }
+    }
+
+    dt {
+      font-weight: 600;
+      opacity: 0.7;
+      flex: 0 0 auto;
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__alert {
+    margin-top: 1rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid rgba(168, 70, 95, 0.35);
+    background: rgba(255, 236, 238, 0.9);
+    color: #8b3a4a;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0 0 0.5rem;
+    }
+  }
+
+  &__progress {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  &__actions {
+    margin-top: 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+
+    > button {
+      flex: 1 1 8rem;
+    }
+  }
+
+  &__button {
+    border: 1px solid rgba(139, 74, 90, 0.3);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--rose);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &--primary {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: var(--cream);
+    }
+
+    &--danger {
+      border-color: #a1465f;
+      color: #a1465f;
+    }
+  }
+
+  &__link-button {
+    border: 0;
+    background: transparent;
+    color: var(--rose);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0.15rem 0.2rem;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__success {
+    text-align: center;
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+  }
+
+  &__success-actions {
+    margin-top: 0.55rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  &__link {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--rose);
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+}
+
+@media (min-width: 720px) {
+  .create-form {
+    padding: 1.6rem 1.75rem 1.8rem;
+
+    &__steps {
+      flex-wrap: nowrap;
+    }
+
+    &__card {
+      flex-direction: row;
+    }
+
+    &__photos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
