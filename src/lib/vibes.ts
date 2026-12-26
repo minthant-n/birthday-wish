@@ -34,6 +34,7 @@ export interface VibeCopy {
   songSubtitle: string;
   sentimentalLines: string[];
   backToWishes: string;
+  startOver: string;
   metaDescription: string;
 }
 
@@ -112,6 +113,7 @@ export const ROMANTIC_EN_COPY: VibeCopy = {
     "Enjoy your special day! {name}!",
   ],
   backToWishes: "Go Back to Wishes",
+  startOver: "Start from the beginning ♥",
   metaDescription: "A birthday letter made for you ♥",
 };
 
@@ -154,6 +156,7 @@ export const ROMANTIC_MY_COPY: VibeCopy = {
     "မင်းရဲ့ အထူးနေ့လေးကို ပျော်ပျော်ရွှင်ရွှင် ဖြတ်သန်းပါ {name}!",
   ],
   backToWishes: "ဆုတောင်းများဆီ ပြန်သွားရန်",
+  startOver: "အစကနေ ပြန်ကြည့်ရန် ♥",
   metaDescription: "မင်းအတွက် ဖန်တီးထားတဲ့ မွေးနေ့စာတစ်စောင် ♥",
 };
 
@@ -196,6 +199,7 @@ export const BESTIE_EN_COPY: VibeCopy = {
     "Have the best day ever, {name}!",
   ],
   backToWishes: "Go Back to Wishes",
+  startOver: "Start from the beginning ♥",
   metaDescription: "A birthday surprise made for you ♥",
 };
 
@@ -238,6 +242,7 @@ export const BESTIE_MY_COPY: VibeCopy = {
     "မင်းရဲ့ မွေးနေ့ကို အကောင်းဆုံး ပျော်ပျော်ရွှင်ရွှင် ဖြတ်သန်းပါ {name}!",
   ],
   backToWishes: "ဆုတောင်းများဆီ ပြန်သွားရန်",
+  startOver: "အစကနေ ပြန်ကြည့်ရန် ♥",
   metaDescription: "မင်းအတွက် ဖန်တီးထားတဲ့ မွေးနေ့ အံ့အားသင့်စရာလေး ♥",
 };
 

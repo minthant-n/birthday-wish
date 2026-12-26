@@ -373,9 +373,9 @@ export function getMusicTrack(id: string | null | undefined): MusicTrack | null;
 export function getTracksForVibe(vibe: VibeId): MusicTrack[];
 ```
 
-- Files: `public/music/<id>.mp3` (supplied by the primary agent; workers only reference the metadata + files).
+- Files: `public/music/<id>.mp3` — four original, license-free synthesized loops (romantic-bloom, romantic-lullaby, bestie-sunshine, bestie-confetti), ~30–40 s, 128 kbps MP3; served as static assets.
 - Planned ids: `romantic-bloom`, `romantic-lullaby` (vibes: romantic), `bestie-sunshine`, `bestie-confetti` (vibes: bestie).
-- The wizard offers `getTracksForVibe(vibe)` + "No music" (`musicId = null`).
+- The wizard offers `getTracksForVibe(vibe)` + "No music" (`musicId = null`), each track with a round play/pause preview button (`create-form__play-button`).
 - The recipient song page resolves the track (`getMusicTrack(wish.musicId)?.url ?? wish.songUrl ?? null`); `null` hides the CD player controls but still shows the page + lines.
 
 ## 7. i18n for studio UI (`src/lib/i18n.ts`, `src/lib/use-ui-locale.ts`)
@@ -406,7 +406,7 @@ The ported `App.jsx` becomes a client component:
   - friends' wishes (only when `wish.friendsWishes?.length`) → onDone → clip section if `hasVideo`, else bloom trigger
   - clip section (only when `hasVideo`): `<video controls playsInline preload="metadata">` + `Something Special...` button → `BloomingFlower`
   - `BloomingFlower` onComplete → Thinking page; onBack → back to wish page
-  - `ThinkingOfYou` page: CD disc + play/pause + `<audio loop src={songUrl}>` when `songUrl`; copy from vibe; recipient name interpolation; `Go Back to Wishes` button.
+  - `ThinkingOfYou` page: CD disc + play/pause + `<audio loop src={songUrl}>` when `songUrl`; copy from vibe; recipient name interpolation; `Start from the beginning ♥` button (remounts the experience back to the intro envelope via a run key in `WishExperience`) and `Go Back to Wishes` (restarts the wish pages).
 - `preview` mode: same visuals; disables analytics; nothing persisted.
 - `PetalParticles` must not throw when WebGL is unavailable: try/catch around renderer creation, render nothing on failure (T3a).
 - `senderName`: when non-empty, show `copy.introFrom.replace("{name}", senderName)` under the intro subtitle (small, subtle).

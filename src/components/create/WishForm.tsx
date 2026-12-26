@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ChangeEvent } from "react";
+import Link from "next/link";
 import WishExperience from "../WishExperience";
 import { compressImage, validateVideoFile } from "../../lib/image-compress";
 import { formatUiCopy, type UiCopy } from "../../lib/i18n";
@@ -801,13 +802,21 @@ export default function WishForm(props: WishFormProps) {
         </div>
 
         {!isEdit && (
-          <button
-            type="button"
-            className="create-form__button"
-            onClick={resetForm}
-          >
-            {t.createAnother}
-          </button>
+          <div className="create-form__success-actions create-form__success-footer">
+            <button
+              type="button"
+              className="create-form__button"
+              onClick={resetForm}
+            >
+              {t.createAnother}
+            </button>
+            <Link
+              className="create-form__button create-form__button--link"
+              href="/"
+            >
+              {t.backToHome}
+            </Link>
+          </div>
         )}
       </section>
     );
@@ -1017,24 +1026,67 @@ export default function WishForm(props: WishFormProps) {
             <h2>{t.photosHeading}</h2>
             <p className="create-form__hint">{t.photosDescription}</p>
             <div className="create-form__field">
-              <label className="create-form__label" htmlFor="wish-photos-input">
-                {t.photosLabel}
-              </label>
+              <div className="create-form__upload-head">
+                <span className="create-form__label">{t.photosLabel}</span>
+                <span
+                  className={`create-form__count${photos.length > 0 ? " has-photos" : ""}`}
+                >
+                  {formatUiCopy(t.photosSelected, {
+                    count: photos.length,
+                    max: MAX_PHOTOS,
+                  })}
+                </span>
+              </div>
               <input
                 id="wish-photos-input"
                 data-testid="photo-input"
+                className="create-form__file-input"
                 type="file"
                 accept={PHOTO_TYPES.join(",")}
                 multiple
                 disabled={compressing || photos.length >= MAX_PHOTOS}
                 onChange={handlePhotoInput}
               />
-              <p className="create-form__hint">
-                {formatUiCopy(t.photosSelected, {
-                  count: photos.length,
-                  max: MAX_PHOTOS,
-                })}
-              </p>
+              <label
+                htmlFor="wish-photos-input"
+                className={`create-form__dropzone${photos.length > 0 ? " create-form__dropzone--compact" : ""}${compressing || photos.length >= MAX_PHOTOS ? " is-disabled" : ""}`}
+                aria-disabled={compressing || photos.length >= MAX_PHOTOS}
+              >
+                <span className="create-form__dropzone-icon" aria-hidden="true">
+                  {compressing ? (
+                    <span className="create-form__spinner" />
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="5" width="18" height="14" rx="3.5" />
+                      <circle cx="8.6" cy="10" r="1.4" />
+                      <path d="M21 15.2l-4.8-4.6L8 18.4" />
+                    </svg>
+                  )}
+                </span>
+                <span className="create-form__dropzone-text">
+                  <span className="create-form__dropzone-title">
+                    {compressing
+                      ? t.compressingPhotos
+                      : photos.length === 0
+                        ? t.choosePhotos
+                        : t.addMorePhotos}
+                  </span>
+                  {!compressing && photos.length < MAX_PHOTOS && (
+                    <span className="create-form__dropzone-hint">
+                      {t.photosUploadHint}
+                    </span>
+                  )}
+                </span>
+              </label>
               {photos.length > 0 && (
                 <div className="create-form__photos">
                   {photos.map((photo, index) => (
@@ -1065,17 +1117,50 @@ export default function WishForm(props: WishFormProps) {
               )}
             </div>
             <div className="create-form__field">
-              <label className="create-form__label" htmlFor="wish-clip-input">
-                {t.clipLabel}
-              </label>
-              <p className="create-form__hint">{t.clipDescription}</p>
-              <input
-                id="wish-clip-input"
-                data-testid="clip-input"
-                type="file"
-                accept={VIDEO_TYPES.join(",")}
-                onChange={handleClipInput}
-              />
+              <span className="create-form__label">{t.clipLabel}</span>
+              {!clip && (
+                <>
+                  <input
+                    id="wish-clip-input"
+                    data-testid="clip-input"
+                    className="create-form__file-input"
+                    type="file"
+                    accept={VIDEO_TYPES.join(",")}
+                    onChange={handleClipInput}
+                  />
+                  <label
+                    htmlFor="wish-clip-input"
+                    className="create-form__dropzone create-form__dropzone--compact"
+                  >
+                    <span
+                      className="create-form__dropzone-icon"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="22"
+                        height="22"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="2.5" y="6" width="13" height="12" rx="3.5" />
+                        <path d="M15.5 10.6l5.5-3.1v9l-5.5-3.1z" />
+                      </svg>
+                    </span>
+                    <span className="create-form__dropzone-text">
+                      <span className="create-form__dropzone-title">
+                        {t.chooseClip}
+                      </span>
+                      <span className="create-form__dropzone-hint">
+                        {t.clipDescription}
+                      </span>
+                    </span>
+                  </label>
+                </>
+              )}
               {clip && (
                 <div className="create-form__clip">
                   <span>{t.clipSelected}</span>
@@ -1132,12 +1217,38 @@ export default function WishForm(props: WishFormProps) {
                   </label>
                   <button
                     type="button"
-                    className="create-form__link-button"
+                    className={`create-form__play-button${playingTrackId === track.id ? " is-playing" : ""}`}
                     onClick={() => toggleTrackPreview(track)}
+                    aria-label={`${playingTrackId === track.id ? t.pausePreview : t.playPreview}: ${track.title[language]}`}
+                    aria-pressed={playingTrackId === track.id}
+                    title={
+                      playingTrackId === track.id
+                        ? t.pausePreview
+                        : t.playPreview
+                    }
                   >
-                    {playingTrackId === track.id
-                      ? t.pausePreview
-                      : t.playPreview}
+                    {playingTrackId === track.id ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <rect x="6" y="5" width="4" height="14" rx="1.2" />
+                        <rect x="14" y="5" width="4" height="14" rx="1.2" />
+                      </svg>
+                    ) : (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.5-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z" />
+                      </svg>
+                    )}
                   </button>
                 </div>
               ))}

@@ -192,6 +192,42 @@
   from { opacity: 0; transform: translateY(10px); }
 }
 
+.thinking-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: 100%;
+}
+
+.restart-btn {
+  background: var(--rose);
+  color: white;
+  border: none;
+  padding: 0.8rem 1.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--rose) 28%, transparent);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: var(--blush);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--rose) 34%, transparent);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
 .back-btn {
   background: transparent;
   color: var(--muted-rose);

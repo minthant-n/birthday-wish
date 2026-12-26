@@ -197,6 +197,174 @@
     cursor: pointer;
   }
 
+  &__upload-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+
+    .create-form__label {
+      margin-bottom: 0;
+    }
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--rose);
+    background: color-mix(in srgb, var(--rose) 8%, transparent);
+    white-space: nowrap;
+
+    &.has-photos {
+      background: var(--rose);
+      color: var(--cream);
+    }
+  }
+
+  &__file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__dropzone {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 1rem 0.9rem;
+    border: 1.5px dashed color-mix(in srgb, var(--rose) 32%, transparent);
+    border-radius: 16px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.85),
+      color-mix(in srgb, var(--blush) 9%, #ffffff)
+    );
+    color: var(--rose);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &:hover {
+      border-color: var(--rose);
+      background: color-mix(in srgb, var(--blush) 14%, #ffffff);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--rose) 10%, transparent);
+    }
+
+    .create-form__file-input:focus-visible + & {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--blush) 45%, transparent);
+    }
+
+    &--compact {
+      padding: 0.7rem 0.8rem;
+      border-radius: 14px;
+    }
+
+    &.is-disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+  }
+
+  &__dropzone-icon {
+    flex: 0 0 auto;
+    width: 2.6rem;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--blush) 22%, #ffffff);
+    color: var(--rose);
+
+    .create-form__dropzone--compact & {
+      width: 2.2rem;
+      height: 2.2rem;
+    }
+  }
+
+  &__dropzone-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  &__dropzone-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--rose);
+  }
+
+  &__dropzone-hint {
+    font-size: 0.76rem;
+    line-height: 1.35;
+    opacity: 0.72;
+    overflow-wrap: anywhere;
+  }
+
+  &__spinner {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--rose) 25%, transparent);
+    border-top-color: var(--rose);
+    animation: createFormSpin 0.8s linear infinite;
+  }
+
+  &__play-button {
+    flex: 0 0 auto;
+    width: 2.4rem;
+    height: 2.4rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--rose) 28%, transparent);
+    background: #ffffff;
+    color: var(--rose);
+    cursor: pointer;
+    padding: 0;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.15s ease;
+
+    &:hover {
+      background: color-mix(in srgb, var(--blush) 26%, #ffffff);
+      border-color: var(--rose);
+    }
+
+    &:active {
+      transform: scale(0.94);
+    }
+
+    &.is-playing {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: var(--cream);
+    }
+  }
+
   &__photos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -267,12 +435,14 @@
     }
 
     label {
+      flex: 1 1 auto;
       display: flex;
       align-items: center;
       gap: 0.5rem;
       font-size: 0.9rem;
       font-weight: 500;
       min-width: 0;
+      cursor: pointer;
     }
   }
 
@@ -415,6 +585,25 @@
     gap: 0.5rem;
     justify-content: center;
   }
+
+  &__success-footer {
+    margin-top: 1.2rem;
+  }
+}
+
+@keyframes createFormSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-form__spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.create-form {
 
   &__link {
     display: block;

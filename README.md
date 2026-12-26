@@ -78,9 +78,21 @@ node --env-file=.env.local scripts/seed-myat-noe.mjs               # seed the My
 | T6b · V7-77 | 6 | Burmese studio UI copy + language toggles on `/create` and `/manage` |
 | T7 · V7-73 | 7 | Seed Myat Noe wish into Supabase Storage, drop heavy media from git, deploy + production smoke |
 
+## Built-in music
+
+`src/lib/music.ts` defines four original, license-free instrumental loops in `public/music/` (each ~30–40 s, 128 kbps MP3, synthesized music-box / marimba arrangements for this project):
+
+| Track | Vibe | File |
+| --- | --- | --- |
+| Blooming Heart (`romantic-bloom`) | Romantic | `public/music/romantic-bloom.mp3` |
+| Lily Lullaby (`romantic-lullaby`) | Romantic | `public/music/romantic-lullaby.mp3` |
+| Sunshine Squad (`bestie-sunshine`) | Bestie | `public/music/bestie-sunshine.mp3` |
+| Confetti Party (`bestie-confetti`) | Bestie | `public/music/bestie-confetti.mp3` |
+
+The wizard's Music step previews them with play/pause buttons, and they loop on the recipient's song page. The seeded Myat Noe wish keeps its original Cloudinary song.
+
 ## Known gaps
 
-- **Built-in music library audio files:** `src/lib/music.ts` defines the four tracks (`romantic-bloom`, `romantic-lullaby`, `bestie-sunshine`, `bestie-confetti`, URLs `/music/<id>.mp3`), but the free-cleared `.mp3` files are not committed to `public/music/` yet. The wizard lists and previews them; playback simply stays silent (404) until the files are added. The seeded Myat Noe wish uses its original Cloudinary song and works.
 - No accounts/dashboard, no video export, no public gallery — by design for v1 (see `docs/product-spec.md`).
 
 ## Credits

@@ -57,6 +57,7 @@ const STRING_KEYS: Exclude<keyof VibeCopy, "photoLabels" | "sentimentalLines">[]
   "songTitle",
   "songSubtitle",
   "backToWishes",
+  "startOver",
   "metaDescription",
 ];
 
@@ -106,6 +107,7 @@ const T1_ROMANTIC_EN_SNAPSHOT: VibeCopy = {
     "Enjoy your special day! {name}!",
   ],
   backToWishes: "Go Back to Wishes",
+  startOver: "Start from the beginning ♥",
   metaDescription: "A birthday letter made for you ♥",
 };
 

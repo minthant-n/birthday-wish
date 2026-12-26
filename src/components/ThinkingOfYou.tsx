@@ -13,6 +13,7 @@ interface ThinkingOfYouProps {
   copy: VibeCopy;
   active: boolean;
   onBack: () => void;
+  onRestart: () => void;
 }
 
 export default function ThinkingOfYou({
@@ -20,6 +21,7 @@ export default function ThinkingOfYou({
   copy,
   active,
   onBack,
+  onRestart,
 }: ThinkingOfYouProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -79,9 +81,18 @@ export default function ThinkingOfYou({
           ))}
         </div>
 
-        <button className="back-btn" onClick={onBack}>
-          {copy.backToWishes}
-        </button>
+        <div className="thinking-actions">
+          <button
+            type="button"
+            className="restart-btn"
+            onClick={onRestart}
+          >
+            {copy.startOver}
+          </button>
+          <button type="button" className="back-btn" onClick={onBack}>
+            {copy.backToWishes}
+          </button>
+        </div>
       </div>
 
       <div className="lily-background-static">

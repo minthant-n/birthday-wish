@@ -19,6 +19,9 @@ interface WishExperienceProps {
 
 export default function WishExperience({ wish }: WishExperienceProps) {
   const [page, setPage] = useState<ExperiencePage>("intro");
+  // Bumping runId remounts the pages so a restart / "back to wishes" always
+  // begins with fresh state (closed envelope, photos unrevealed, audio stopped).
+  const [runId, setRunId] = useState(0);
   const vibe = getVibe(wish.vibe);
   const copy = getVibeCopy(wish.vibe, wish.language);
 
@@ -40,7 +43,13 @@ export default function WishExperience({ wish }: WishExperienceProps) {
   };
 
   const backToWish = () => {
+    setRunId((id) => id + 1);
     setPage("wish");
+  };
+
+  const restartExperience = () => {
+    setRunId((id) => id + 1);
+    setPage("intro");
   };
 
   return (
@@ -49,11 +58,12 @@ export default function WishExperience({ wish }: WishExperienceProps) {
       <PetalParticles colors={vibe.colors.particles} />
 
       <div className={`page-wrapper ${page === "intro" ? "active" : ""}`}>
-        <Intro wish={wish} copy={copy} onOpen={handleOpen} />
+        <Intro key={`intro-${runId}`} wish={wish} copy={copy} onOpen={handleOpen} />
       </div>
 
       <div className={`page-wrapper ${page === "wish" ? "active" : ""}`}>
         <WishView
+          key={`wish-${runId}`}
           wish={wish}
           copy={copy}
           active={page === "wish"}
@@ -65,10 +75,12 @@ export default function WishExperience({ wish }: WishExperienceProps) {
 
       <div className={`page-wrapper ${page === "thinking" ? "active" : ""}`}>
         <ThinkingOfYou
+          key={`thinking-${runId}`}
           wish={wish}
           copy={copy}
           active={page === "thinking"}
           onBack={backToWish}
+          onRestart={restartExperience}
         />
       </div>
     </div>

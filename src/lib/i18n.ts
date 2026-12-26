@@ -39,6 +39,9 @@ export interface UiCopy {
   photosDescription: string;
   photosLabel: string;
   choosePhotos: string;
+  addMorePhotos: string;
+  photosUploadHint: string;
+  compressingPhotos: string;
   photosSelected: string;
   photoCoverLabel: string;
   remove: string;
@@ -82,6 +85,7 @@ export interface UiCopy {
   share: string;
   shareTitle: string;
   createAnother: string;
+  backToHome: string;
   deletedMessage: string;
   deletedCreateLink: string;
   successTitle: string;
@@ -167,6 +171,9 @@ const EN_COPY: UiCopy = {
   photosDescription: "Choose 2 to 6 photos. They are compressed on your phone before uploading.",
   photosLabel: "Photos",
   choosePhotos: "Choose photos",
+  addMorePhotos: "Add more photos",
+  photosUploadHint: "JPG, PNG or WebP · tap to choose",
+  compressingPhotos: "Preparing photos...",
   photosSelected: "{count} / {max} photos",
   photoCoverLabel: "Cover {n}",
   remove: "Remove",
@@ -210,6 +217,7 @@ const EN_COPY: UiCopy = {
   share: "Share",
   shareTitle: "Happy Birthday {name} ♥",
   createAnother: "Create another",
+  backToHome: "Back to WishBooth home",
   deletedMessage: "Your wish has been deleted.",
   deletedCreateLink: "Create a new wish",
   successTitle: "Your wish is ready! ♥",
@@ -300,6 +308,9 @@ const MY_COPY: UiCopy = {
     "ဓာတ်ပုံ 2 ပုံကနေ 6 ပုံအထိ ရွေးပါ။ တင်မယ့်အရင် ဖုန်းထဲမှာ ချုံ့ပေးပါမယ်။",
   photosLabel: "ဓာတ်ပုံများ",
   choosePhotos: "ဓာတ်ပုံ ရွေးပါ",
+  addMorePhotos: "ဓာတ်ပုံ ထပ်ထည့်ပါ",
+  photosUploadHint: "JPG, PNG သို့မဟုတ် WebP · ရွေးရန် နှိပ်ပါ",
+  compressingPhotos: "ဓာတ်ပုံများ ပြင်ဆင်နေပါတယ်...",
   photosSelected: "ဓာတ်ပုံ {count} / {max} ပုံ",
   photoCoverLabel: "မျက်နှာဖုံး {n}",
   remove: "ဖယ်ရှားပါ",
@@ -345,6 +356,7 @@ const MY_COPY: UiCopy = {
   share: "မျှဝေပါ",
   shareTitle: "မွေးနေ့ မင်္ဂလာပါ {name} ♥",
   createAnother: "နောက်တစ်ခု ထပ်ဖန်တီးပါ",
+  backToHome: "WishBooth ပင်မစာမျက်နှာသို့ ပြန်သွားရန်",
   deletedMessage: "မင်းရဲ့ ဆုတောင်းစာကို ဖျက်ပြီးပါပြီ။",
   deletedCreateLink: "ဆုတောင်းစာအသစ် ဖန်တီးပါ",
   successTitle: "မင်းရဲ့ ဆုတောင်းစာ အသင့်ဖြစ်ပြီ! ♥",
