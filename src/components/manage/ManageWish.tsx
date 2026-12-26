@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import LanguageToggle from "../LanguageToggle";
+import StudioTopBar from "../StudioTopBar";
 import WishForm from "../create/WishForm";
 import { formatUiCopy } from "../../lib/i18n";
 import type { Wish } from "../../lib/types";
@@ -32,7 +32,7 @@ function isWish(value: unknown): value is Wish {
 }
 
 export default function ManageWish({ manageToken }: ManageWishProps) {
-  const { t } = useUiLocale();
+  const { locale, t } = useUiLocale();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -73,76 +73,75 @@ export default function ManageWish({ manageToken }: ManageWishProps) {
   };
 
   return (
-    <main className="manage-page">
-      <header className="manage-page__header">
-        <div className="manage-page__topbar">
-          <div className="manage-page__brand">{t.appName}</div>
-          <LanguageToggle />
-        </div>
-        <h1 className="manage-page__title">{t.manageTitle}</h1>
-      </header>
+    <main className="manage-page" lang={locale}>
+      <StudioTopBar />
+      <div className="manage-page__inner">
+        <header className="manage-page__header">
+          <h1 className="manage-page__title">{t.manageTitle}</h1>
+        </header>
 
-      {state.status === "loading" && (
-        <section className="manage-page__card" role="status" aria-live="polite">
-          <p>{t.manageLoading}</p>
-        </section>
-      )}
+        {state.status === "loading" && (
+          <section className="manage-page__card" role="status" aria-live="polite">
+            <p>{t.manageLoading}</p>
+          </section>
+        )}
 
-      {(state.status === "invalid" || state.status === "error") && (
-        <section className="manage-page__card" role="alert">
-          <h2>
-            {state.status === "invalid"
-              ? t.manageInvalidTitle
-              : t.manageErrorTitle}
-          </h2>
-          <p>
-            {state.status === "invalid"
-              ? t.manageInvalidBody
-              : t.manageErrorBody}
-          </p>
-          <div className="manage-page__actions">
-            {state.status === "invalid" ? (
-              <a
-                className="manage-page__button manage-page__button--primary"
-                href="/create"
-              >
-                {t.deletedCreateLink}
-              </a>
-            ) : (
-              <button
-                type="button"
-                className="manage-page__button manage-page__button--primary"
-                onClick={retry}
-              >
-                {t.retry}
-              </button>
-            )}
-          </div>
-        </section>
-      )}
-
-      {state.status === "ready" && (
-        <>
-          <div className="manage-page__subheader">
+        {(state.status === "invalid" || state.status === "error") && (
+          <section className="manage-page__card" role="alert">
             <h2>
-              {formatUiCopy(t.manageEditing, {
-                name: state.wish.recipientName,
-              })}
+              {state.status === "invalid"
+                ? t.manageInvalidTitle
+                : t.manageErrorTitle}
             </h2>
-            <a
-              className="manage-page__view-link"
-              href={`/w/${encodeURIComponent(state.wish.slug)}`}
-            >
-              {t.manageViewLink}
-            </a>
-          </div>
-          <WishForm
-            mode="edit"
-            initialWish={state.wish}
-            manageToken={manageToken}
-          />
-        </>
-      )}
+            <p>
+              {state.status === "invalid"
+                ? t.manageInvalidBody
+                : t.manageErrorBody}
+            </p>
+            <div className="manage-page__actions">
+              {state.status === "invalid" ? (
+                <a
+                  className="manage-page__button manage-page__button--primary"
+                  href="/create"
+                >
+                  {t.deletedCreateLink}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="manage-page__button manage-page__button--primary"
+                  onClick={retry}
+                >
+                  {t.retry}
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
+        {state.status === "ready" && (
+          <>
+            <div className="manage-page__subheader">
+              <h2>
+                {formatUiCopy(t.manageEditing, {
+                  name: state.wish.recipientName,
+                })}
+              </h2>
+              <a
+                className="manage-page__view-link"
+                href={`/w/${encodeURIComponent(state.wish.slug)}`}
+              >
+                {t.manageViewLink}
+              </a>
+            </div>
+            <WishForm
+              mode="edit"
+              initialWish={state.wish}
+              manageToken={manageToken}
+            />
+          </>
+        )}
+      </div>
     </main>
   );
 }

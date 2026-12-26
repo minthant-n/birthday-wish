@@ -3,9 +3,9 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { LANDING_COPY } from "../../lib/landing-copy";
-import type { Locale } from "../../lib/types";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import { VIBE_IDS, VIBES } from "../../lib/vibes";
+import StudioTopBar from "../StudioTopBar";
 import "./LandingPage.scss";
 
 const SWATCH_KEYS = ["cream", "blush", "mutedRose", "gold", "rose"] as const;
@@ -23,50 +23,12 @@ function vibeStyle(vibeId: (typeof VIBE_IDS)[number]): CSSProperties {
 }
 
 export default function LandingPage() {
-  const { locale, setLocale } = useUiLocale();
+  const { locale } = useUiLocale();
   const copy = LANDING_COPY[locale];
 
   return (
     <div className={`landing landing--${locale}`} lang={locale}>
-      <header className="landing__nav">
-        <div className="landing__container landing__nav-inner">
-          <Link className="landing__wordmark" href="/">
-            <span className="landing__wordmark-mark" aria-hidden="true" />
-            <span>{copy.appName}</span>
-          </Link>
-
-          <div className="landing__nav-actions">
-            <div
-              className="landing__toggle"
-              role="group"
-              aria-label={copy.nav.languageLabel}
-            >
-              {(["en", "my"] as const).map((option: Locale) => (
-                <button
-                  key={option}
-                  type="button"
-                  className="landing__toggle-option"
-                  aria-pressed={locale === option}
-                  onClick={() => setLocale(option)}
-                >
-                  {option === "en"
-                    ? copy.nav.languageEnglish
-                    : copy.nav.languageBurmese}
-                </button>
-              ))}
-            </div>
-            <Link
-              className="landing__btn landing__btn--small landing__nav-cta"
-              href="/create"
-            >
-              <span className="landing__nav-cta-full">{copy.nav.createCta}</span>
-              <span className="landing__nav-cta-compact">
-                {copy.nav.createCtaCompact}
-              </span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <StudioTopBar showCreateCta />
 
       <main>
         <section className="landing__hero">
@@ -85,6 +47,12 @@ export default function LandingPage() {
               <div className="landing__hero-actions">
                 <Link className="landing__btn" href="/create">
                   {copy.hero.primaryCta}
+                </Link>
+                <Link
+                  className="landing__btn landing__btn--secondary"
+                  href="/w/myat-noe"
+                >
+                  {copy.hero.liveExampleCta}
                 </Link>
               </div>
               <p className="landing__hero-footnote">{copy.hero.footnote}</p>
@@ -152,11 +120,17 @@ export default function LandingPage() {
                 const vibe = VIBES[vibeId];
                 const starter =
                   vibe.defaultMessages[locale][0].split(/\n\s*\n/)[0] ?? "";
+                const vibeName = vibe.name[locale];
                 return (
-                  <article
+                  <Link
                     className="landing__vibe-card"
                     key={vibeId}
+                    href={`/create?vibe=${vibeId}`}
                     style={vibeStyle(vibeId)}
+                    aria-label={copy.vibes.cardLinkLabel.replace(
+                      "{vibe}",
+                      vibeName,
+                    )}
                   >
                     <div className="landing__vibe-top">
                       <span className="landing__vibe-bloom" aria-hidden="true" />
@@ -175,7 +149,7 @@ export default function LandingPage() {
                         ))}
                       </div>
                     </div>
-                    <h3>{vibe.name[locale]}</h3>
+                    <h3>{vibeName}</h3>
                     <p className="landing__vibe-tagline">{vibe.tagline[locale]}</p>
                     <div className="landing__vibe-note">
                       <span className="landing__vibe-note-label">
@@ -183,7 +157,10 @@ export default function LandingPage() {
                       </span>
                       <p>{starter}</p>
                     </div>
-                  </article>
+                    <span className="landing__vibe-action">
+                      {copy.vibes.cardAffordance.replace("{vibe}", vibeName)}
+                    </span>
+                  </Link>
                 );
               })}
             </div>

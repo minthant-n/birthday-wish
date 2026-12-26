@@ -366,8 +366,8 @@ async function run() {
     );
 
     const badKind = await postJson("/api/uploads/sign", {
-      kind: "audio",
-      contentType: "audio/mpeg",
+      kind: "document",
+      contentType: "application/pdf",
       size: 1024,
     });
     check(

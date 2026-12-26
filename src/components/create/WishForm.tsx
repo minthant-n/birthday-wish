@@ -40,7 +40,7 @@ import {
 import "./WishForm.scss";
 
 export type WishFormProps =
-  | { mode: "create" }
+  | { mode: "create"; initialVibe?: VibeId }
   | { mode: "edit"; initialWish: Wish; manageToken: string };
 
 interface PhotoItem {
@@ -238,6 +238,8 @@ function friendlyErrorMessage(code: string, t: UiCopy): string {
 export default function WishForm(props: WishFormProps) {
   const isEdit = props.mode === "edit";
   const initialWish = props.mode === "edit" ? props.initialWish : null;
+  const initialVibe =
+    props.mode === "create" ? (props.initialVibe ?? "romantic") : null;
   const manageToken = props.mode === "edit" ? props.manageToken : "";
   const { locale, t } = useUiLocale();
 
@@ -255,7 +257,9 @@ export default function WishForm(props: WishFormProps) {
     initialWish?.recipientName ?? "",
   );
   const [senderName, setSenderName] = useState(initialWish?.senderName ?? "");
-  const [vibe, setVibe] = useState<VibeId>(initialWish?.vibe ?? "romantic");
+  const [vibe, setVibe] = useState<VibeId>(
+    initialWish?.vibe ?? initialVibe ?? "romantic",
+  );
   const [wishLanguageOverride, setWishLanguageOverride] = useState<Locale | null>(
     initialWish?.language ?? null,
   );

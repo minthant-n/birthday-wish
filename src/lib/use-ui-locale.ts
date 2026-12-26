@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { getUiCopy } from "./i18n";
 import type { Locale } from "./types";
 
@@ -41,6 +41,11 @@ function subscribe(callback: () => void): () => void {
 /** Studio UI locale, persisted in localStorage and defaulting to browser language. */
 export function useUiLocale() {
   const locale = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
+
+  // Keep <html lang> truthful for screen readers; the server render stays "en".
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
     try {

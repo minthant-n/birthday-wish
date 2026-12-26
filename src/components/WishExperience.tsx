@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import BgLilyPhotos from "./BgLilyPhotos";
 import PetalParticles from "./PetalParticles";
@@ -24,6 +24,16 @@ export default function WishExperience({ wish }: WishExperienceProps) {
   const [runId, setRunId] = useState(0);
   const vibe = getVibe(wish.vibe);
   const copy = getVibeCopy(wish.vibe, wish.language);
+
+  // Document language follows the wish, not the visitor's studio locale;
+  // restore the prior value on unmount so studio pages can re-sync theirs.
+  useEffect(() => {
+    const previous = document.documentElement.lang;
+    document.documentElement.lang = wish.language;
+    return () => {
+      document.documentElement.lang = previous;
+    };
+  }, [wish.language]);
 
   const themeStyle = {
     "--cream": vibe.colors.cream,

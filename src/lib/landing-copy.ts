@@ -31,6 +31,7 @@ export interface LandingCopy {
     headlineAccent: string;
     subcopy: string;
     primaryCta: string;
+    liveExampleCta: string;
     footnote: string;
     visualAlt: string;
     visualTag: string;
@@ -47,6 +48,8 @@ export interface LandingCopy {
     subcopy: string;
     starterLabel: string;
     swatchesLabel: string;
+    cardLinkLabel: string;
+    cardAffordance: string;
   };
   trust: {
     heading: string;
@@ -84,6 +87,7 @@ const EN_LANDING_COPY: LandingCopy = {
     subcopy:
       "Photos, a heartfelt letter, a song and a blooming surprise — wrapped in one private link you can send on Messenger in about a minute.",
     primaryCta: "Create a wish",
+    liveExampleCta: "See live example",
     footnote: "No account needed · Free · Made for phones",
     visualAlt:
       "Coral Happy Birthday lettering above a cream envelope, a lily and keepsake photos",
@@ -116,6 +120,8 @@ const EN_LANDING_COPY: LandingCopy = {
       "Every wish is a gentle, animated journey — the colours, flower and words simply match the mood you choose.",
     starterLabel: "A starter note",
     swatchesLabel: "Vibe palette",
+    cardLinkLabel: "Open the wizard with {vibe} preselected",
+    cardAffordance: "Start with {vibe} →",
   },
   trust: {
     heading: "Made for sharing, not for showing off",
@@ -186,6 +192,7 @@ const MY_LANDING_COPY: LandingCopy = {
     subcopy:
       "ဓာတ်ပုံလေးတွေ၊ ရင်ထဲက စာလေး၊ သီချင်းလေးနဲ့ ပွင့်လန်းလာတဲ့ အံ့အားသင့်စရာတွေကို Messenger ကနေ တစ်မိနစ်လောက်နဲ့ ပို့လို့ရတဲ့ သီးသန့် လင့်ခ်တစ်ခုအဖြစ် စီစဉ်ပေးပါတယ်။",
     primaryCta: "မွေးနေ့ ဆန္ဒ ဖန်တီးရန်",
+    liveExampleCta: "လက်တွေ့ နမူနာ ကြည့်ပါ",
     footnote: "အကောင့်ဖွဲ့စရာ မလို · အခမဲ့ · ဖုန်းမှာ လှပလှပ ကြည့်ရပါတယ်",
     visualAlt:
       "ခရမ်းရောင် Happy Birthday စာလုံး၊ ခရင်မ်ရောင် စာအိတ်၊ နှင်းပန်းနဲ့ အမှတ်တရ ဓာတ်ပုံလေးတွေ",
@@ -218,6 +225,8 @@ const MY_LANDING_COPY: LandingCopy = {
       "ဆန္ဒတိုင်းက ညင်သာပြီး ရွေ့လျားတဲ့ အတွေ့အကြုံလေးပါ။ အရောင်၊ ပန်းပွင့်နဲ့ စကားလုံးတွေက မင်းရွေးတဲ့ ခံစားချက်နဲ့ ကိုက်ညီသွားပါတယ်။",
     starterLabel: "စာစမ်းလေး",
     swatchesLabel: "အရောင်စုံလေးတွေ",
+    cardLinkLabel: "{vibe} ကို ကြိုတင်ရွေးထားပြီး ဆန္ဒဖန်တီးတဲ့ စတင်မျက်နှာပြင်ကို ဖွင့်ပါ",
+    cardAffordance: "{vibe} နဲ့ စတင်ပါ →",
   },
   trust: {
     heading: "မျှဝေဖို့သာ၊ ပြသဖို့ မဟုတ်ပါ",
