@@ -107,8 +107,8 @@ docs/                        product-spec.md, architecture.md
 | T2 | V7-68 | Done | V7-67 | Data layer: types, vibes (EN+MY), validation, store adapters, migration |
 | T3a | V7-69 | Done | V7-68 | Recipient experience: vibe theming (Bestie), Burmese copy wiring, optional sections, WebGL fallback |
 | T3b | V7-74 | Done | V7-68 | Store-backed `/w/[slug]`, wish lookup, metadata + OG image, smoke (part 1) — parallel with T3a |
-| T4a | V7-70 | Ready | V7-68, V7-69, V7-74 | Upload + create APIs and smoke part 2 — parallel with T4b |
-| T4b | V7-75 | Ready | V7-68, V7-69, V7-74 | Creator wizard `/create` UI, browser helpers, English studio copy — parallel with T4a |
+| T4a | V7-70 | Done | V7-68, V7-69, V7-74 | Upload + create APIs and smoke part 2 — parallel with T4b |
+| T4b | V7-75 | Done | V7-68, V7-69, V7-74 | Creator wizard `/create` UI, browser helpers, English studio copy — parallel with T4a |
 | T5 | V7-71 | Backlog | V7-70, V7-75 | Secret manage link: edit/delete APIs, manage page, guardrails |
 | T6 | V7-72 | Backlog | V7-71 | Studio landing page, Burmese studio UI, branding polish |
 | T7 | V7-73 | Backlog | V7-72 | Seed Myat Noe into Supabase, media cleanup, deploy + production smoke |
