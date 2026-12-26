@@ -10,11 +10,23 @@
     margin-bottom: 1.25rem;
   }
 
+  &__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    text-align: left;
+  }
+
   &__brand {
+    min-width: 0;
     font-family: var(--font-cursive);
     font-size: 1.5rem;
+    line-height: 1.2;
     color: var(--rose);
     letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
   }
 
   &__title {

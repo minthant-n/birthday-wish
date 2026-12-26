@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import LanguageToggle from "../LanguageToggle";
 import WishForm from "../create/WishForm";
 import { formatUiCopy } from "../../lib/i18n";
 import type { Wish } from "../../lib/types";
@@ -74,7 +75,10 @@ export default function ManageWish({ manageToken }: ManageWishProps) {
   return (
     <main className="manage-page">
       <header className="manage-page__header">
-        <div className="manage-page__brand">{t.appName}</div>
+        <div className="manage-page__topbar">
+          <div className="manage-page__brand">{t.appName}</div>
+          <LanguageToggle />
+        </div>
         <h1 className="manage-page__title">{t.manageTitle}</h1>
       </header>
 

@@ -258,10 +258,158 @@ const EN_COPY: UiCopy = {
   errorGeneric: "Something went wrong. Please try again.",
 };
 
-/** T6 fills in Burmese studio copy. */
+/** Complete Burmese studio copy. Placeholders must mirror EN_COPY exactly. */
+const MY_COPY: UiCopy = {
+  appName: "WishBooth",
+  createTitle: "မွေးနေ့ ဆုတောင်းစာ ဖန်တီးပါ",
+  createTagline: "အဆင့်လေးအနည်းငယ်နဲ့ ကြီးမားလှပတဲ့ အံ့အားသင့်စရာတစ်ခု ♥",
+  uiLanguageLabel: "စတူဒီယို ဘာသာစကား",
+  languageEnglish: "English",
+  languageBurmese: "မြန်မာ",
+  stepWho: "ဘယ်သူအတွက်",
+  stepMessage: "စာ",
+  stepPhotos: "ဓာတ်ပုံနဲ့ ဗီဒီယို",
+  stepMusic: "သီချင်း",
+  stepReview: "ပြန်ကြည့်ပြီး ထုတ်ဝေပါ",
+  stepCounter: "အဆင့် {total} ခုအနက် {current} ခု",
+  stepsLabel: "အဆင့်များ",
+  previewRecipientName: "မင်း",
+  whoHeading: "ဒီဆုတောင်းစာက ဘယ်သူအတွက်လဲ?",
+  whoDescription: "နာမည်ရေးပြီး အံ့အားသင့်စရာရဲ့ ပုံစံလေးကို ရွေးလိုက်ပါ။",
+  recipientLabel: "မွေးနေ့သမား နာမည်",
+  recipientPlaceholder: "ဥပမာ - မြတ်နိုး",
+  senderLabel: "ပေးပို့သူ (မထည့်လည်း ရပါတယ်)",
+  senderPlaceholder: "ဥပမာ - အောင်",
+  senderHint: "ဖွင့်တဲ့ စာအိတ်ပေါ်မှာ '{name} ထံမှ' ဆိုပြီး ပေါ်ပါမယ်။",
+  vibeLabel: "ဆုတောင်းစာ ပုံစံ ရွေးပါ",
+  wishLanguageLabel: "ဆုတောင်းစာ ဘာသာစကား",
+  messageHeading: "မင်းရဲ့ စာလေးကို ရေးပါ",
+  messageDescription:
+    "စာပိုဒ်တွေကို လိုင်းလွတ်တစ်ကြောင်းနဲ့ ခြားပါ။ နမူနာစာကနေ စပြီး ပြင်လည်း ရပါတယ်။",
+  messageLabel: "မင်းရဲ့ စာသား",
+  messagePlaceholder: "နှလုံးသားထဲက စကားလေးတွေ ရေးလိုက်ပါ...",
+  paragraphCount: "စာပိုဒ် {count} / {max}",
+  starterHeading: "နမူနာစာလေးများ",
+  starterButton: "နမူနာစာ {n} ကို သုံးပါ",
+  confirmReplace:
+    "မင်းရဲ့ စာထဲမှာ စာသားတွေ ရှိပြီးသားပါ။ ဒီနမူနာစာနဲ့ အစားထိုးမလား?",
+  confirmReplaceYes: "အစားထိုးပါ",
+  cancel: "ပယ်ဖျက်ပါ",
+  photosHeading: "မင်းရဲ့ အမှတ်တရတွေ ထည့်ပါ",
+  photosDescription:
+    "ဓာတ်ပုံ 2 ပုံကနေ 6 ပုံအထိ ရွေးပါ။ တင်မယ့်အရင် ဖုန်းထဲမှာ ချုံ့ပေးပါမယ်။",
+  photosLabel: "ဓာတ်ပုံများ",
+  choosePhotos: "ဓာတ်ပုံ ရွေးပါ",
+  photosSelected: "ဓာတ်ပုံ {count} / {max} ပုံ",
+  photoCoverLabel: "မျက်နှာဖုံး {n}",
+  remove: "ဖယ်ရှားပါ",
+  clipLabel: "ဗီဒီယိုတို (မထည့်လည်း ရပါတယ်)",
+  clipDescription: "အများဆုံး 15 စက္ကန့်၊ 20 MB (MP4, WebM ဒါမှမဟုတ် MOV)။",
+  clipSelected: "ဗီဒီယိုတို အဆင်သင့်ဖြစ်ပြီ",
+  chooseClip: "ဗီဒီယိုတို ရွေးပါ",
+  musicHeading: "သီချင်း ရွေးပါ",
+  musicDescription:
+    "ပါဝင်ပြီးသား သီချင်းတွေထဲက တစ်ပုဒ် ရွေးပါ၊ ဒါမှမဟုတ် သီချင်းမပါဘဲ ထားလည်း ရပါတယ်။",
+  noMusic: "သီချင်း မပါ",
+  playPreview: "နမူနာ နားထောင်ပါ",
+  pausePreview: "ခေတ္တရပ်ပါ",
+  reviewHeading: "မျှဝေဖို့ အသင့်ဖြစ်ပြီလား?",
+  reviewDescription: "အံ့အားသင့်စရာကို မထုတ်ဝေခင် အရင်ကြည့်ကြည့်ပါ။",
+  summaryRecipient: "လက်ခံသူ",
+  summaryFrom: "ပေးပို့သူ",
+  summaryVibe: "ပုံစံ",
+  summaryLanguage: "ဘာသာစကား",
+  summaryPhotos: "ဓာတ်ပုံများ",
+  summaryClip: "ဗီဒီယိုတို",
+  summaryMusic: "သီချင်း",
+  yes: "ပါတယ်",
+  no: "မပါဘူး",
+  previewWish: "ဆုတောင်းစာကို အစမ်းကြည့်ပါ",
+  closePreview: "ပိတ်ပါ",
+  back: "ပြန်သွားပါ",
+  next: "ဆက်သွားပါ",
+  publish: "ဆုတောင်းစာ ထုတ်ဝေပါ",
+  save: "ပြောင်းလဲမှုများ သိမ်းဆည်းပါ",
+  saving: "သိမ်းဆည်းနေပါတယ်...",
+  delete: "ဆုတောင်းစာ ဖျက်ပါ",
+  confirmDelete:
+    "ဒီဆုတောင်းစာကို အပြီးတိုင် ဖျက်မှာလား? ဖျက်ပြီးရင် ပြန်လည်ရယူလို့ မရတော့ပါဘူး။",
+  publishing: "ထုတ်ဝေနေပါတယ်...",
+  uploadingPhoto: "ဓာတ်ပုံ {current} / {total} တင်နေပါတယ်...",
+  uploadingClip: "ဗီဒီယိုတို တင်နေပါတယ်...",
+  creatingWish: "မင်းရဲ့ ဆုတောင်းစာကို ဖန်တီးနေပါတယ်...",
+  retry: "ထပ်ကြိုးစားပါ",
+  copyLink: "လင့်ခ် ကူးယူပါ",
+  copyManageLink: "စီမံခန့်ခွဲမှု လင့်ခ် ကူးယူပါ",
+  copied: "ကူးယူပြီးပါပြီ!",
+  share: "မျှဝေပါ",
+  shareTitle: "မွေးနေ့ မင်္ဂလာပါ {name} ♥",
+  createAnother: "နောက်တစ်ခု ထပ်ဖန်တီးပါ",
+  deletedMessage: "မင်းရဲ့ ဆုတောင်းစာကို ဖျက်ပြီးပါပြီ။",
+  deletedCreateLink: "ဆုတောင်းစာအသစ် ဖန်တီးပါ",
+  successTitle: "မင်းရဲ့ ဆုတောင်းစာ အသင့်ဖြစ်ပြီ! ♥",
+  successBody:
+    "ဒီလူသိမများတဲ့ လင့်ခ်ကို {name} ဆီ ပို့ပြီး အံ့အားသင့်စရာကို မျှဝေလိုက်ပါ။",
+  savedTitle: "မင်းရဲ့ ပြောင်းလဲမှုတွေ သိမ်းဆည်းပြီးပါပြီ ♥",
+  savedBody:
+    "{name} အတွက် ဆုတောင်းစာကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။ မျှဝေရန် လင့်ခ်ကတော့ မပြောင်းလဲပါဘူး။",
+  viewWish: "ဆုတောင်းစာကို ကြည့်ပါ",
+  shareLinkLabel: "မျှဝေရန် လင့်ခ်",
+  manageLinkLabel: "မင်းအတွက် လျှို့ဝှက် စီမံခန့်ခွဲမှု လင့်ခ်",
+  keepManageSafe:
+    "စီမံခန့်ခွဲမှု လင့်ခ်ကို သေချာသိမ်းထားပါ — ဒါက တစ်ကြိမ်ပဲ ပြပြီး နောက်ပိုင်း ဒီဆုတောင်းစာကို ပြင်တာ၊ ဖျက်တာ လုပ်ဖို့ သုံးရပါမယ်။",
+  manageTitle: "ဆုတောင်းစာကို စီမံခန့်ခွဲပါ",
+  manageEditing: "{name} အတွက် ဆုတောင်းစာကို ပြင်နေပါတယ်",
+  manageViewLink: "ဆုတောင်းစာကို ကြည့်ပါ →",
+  manageLoading: "မင်းရဲ့ ဆုတောင်းစာကို ဖွင့်နေပါတယ်...",
+  manageInvalidTitle: "ဒီစီမံခန့်ခွဲမှု လင့်ခ်က မမှန်ကန်ပါဘူး",
+  manageInvalidBody:
+    "လင့်ခ် မှားရိုက်မိတာ ဖြစ်နိုင်သလို ဒီဆုတောင်းစာကို ဖျက်လိုက်တာလည်း ဖြစ်နိုင်ပါတယ်။ ဆုတောင်းစာ ဖန်တီးစဉ်က ရခဲ့တဲ့ လျှို့ဝှက်လင့်ခ်နဲ့ပဲ ဒါကို ဖွင့်နိုင်ပါမယ်။",
+  manageErrorTitle: "မင်းရဲ့ ဆုတောင်းစာကို ဖွင့်လို့ မရပါဘူး",
+  manageErrorBody:
+    "ဆုတောင်းစာကို ဖွင့်နေစဉ် တစ်ခုခု မှားယွင်းသွားပါတယ်။ ထပ်ကြိုးစားကြည့်ပါ။",
+  errorTitle: "တစ်ခုခု မှားယွင်းသွားပါတယ်",
+  errorRecipientRequired: "ဒီဆုတောင်းစာက ဘယ်သူအတွက်လဲဆိုတာ ထည့်ပေးပါ။",
+  errorRecipientTooLong: "လက်ခံသူရဲ့ နာမည်က စာလုံး 60 လုံးထက် မပိုရပါဘူး။",
+  errorSenderTooLong: "ပေးပို့သူရဲ့ နာမည်က စာလုံး 60 လုံးထက် မပိုရပါဘူး။",
+  errorMessageRequired: "စာအတွက် စာသားလေး ရေးပေးပါ။",
+  errorMessageTooLong: "မင်းရဲ့ စာသားက စာလုံး 2000 လုံးထက် မပိုရပါဘူး။",
+  errorMessageTooManyParagraphs:
+    "စာပိုဒ် 6 ပိုဒ်ထက် မပိုအောင် ရေးပါ (စာပိုဒ်တွေကို လိုင်းလွတ်နဲ့ ခြားပါ)။",
+  errorParagraphTooLong: "စာပိုဒ်တစ်ပိုဒ်စီက စာလုံး 600 လုံးထက် မပိုရပါဘူး။",
+  errorPhotosMin: "ဆက်သွားဖို့ ဓာတ်ပုံ အနည်းဆုံး {min} ပုံ ထည့်ပေးပါ။",
+  errorPhotosMax: "ဓာတ်ပုံ {max} ပုံအထိပဲ ထည့်လို့ ရပါမယ်။",
+  errorUnsupportedImage:
+    "ဒီပုံကို ဖတ်လို့ မရပါဘူး။ JPEG, PNG ဒါမှမဟုတ် WebP ဓာတ်ပုံကို ရွေးပေးပါ။",
+  errorVideoTooLarge:
+    "ဒီဗီဒီယိုက 20 MB ထက် ကြီးနေပါတယ်။ ပိုတိုတဲ့ ဗီဒီယိုတိုလေး ရွေးပေးပါ။",
+  errorVideoTooLong:
+    "ဒီဗီဒီယိုက 15 စက္ကန့်ထက် ပိုရှည်နေပါတယ်။ ပိုတိုတဲ့ ဗီဒီယိုတိုလေး ရွေးပေးပါ။",
+  errorUnsupportedVideo:
+    "ဒီဗီဒီယို ဖော်မတ်ကို မပံ့ပိုးထားပါဘူး။ MP4, WebM ဒါမှမဟုတ် MOV ဗီဒီယိုတိုလေး ရွေးပေးပါ။",
+  errorRateLimited:
+    "မကြာသေးခင်က ဆုတောင်းစာတွေ အများကြီး ဖန်တီးထားပါတယ်။ နောက်မှ ထပ်ကြိုးစားကြည့်ပါ။",
+  errorInvalidInput: "အချက်အလက်တွေကို ပြန်စစ်ပြီး ထပ်ကြိုးစားကြည့်ပါ။",
+  errorInvalidCover: "တင်ထားတဲ့ ဓာတ်ပုံတွေထဲကနေ မျက်နှာဖုံးပုံကို ရွေးပေးပါ။",
+  errorStoreUnconfigured:
+    "အခုအချိန်မှာ ထုတ်ဝေမှုကို မသတ်မှတ်ရသေးပါဘူး။ နောက်မှ ထပ်ကြိုးစားကြည့်ပါ။",
+  errorServer: "ဆာဗာမှာ ပြဿနာတစ်ခု ဖြစ်သွားပါတယ်။ ထပ်ကြိုးစားကြည့်ပါ။",
+  errorFileTooLarge: "ဒီဖိုင်က ကြီးလွန်းနေပါတယ်။ ပိုသေးငယ်တဲ့ ဖိုင်ကို ရွေးပေးပါ။",
+  errorUnsupportedType: "ဒီဖိုင် အမျိုးအစားကို မပံ့ပိုးထားပါဘူး။",
+  errorInvalidUpload: "ဒီဖိုင်တင်မှုကို စလို့ မရပါဘူး။ ထပ်ကြိုးစားကြည့်ပါ။",
+  errorManageNotFound:
+    "ဒီစီမံခန့်ခွဲမှု လင့်ခ်က မမှန်ကန်တာ ဒါမှမဟုတ် ဆုတောင်းစာကို ဖျက်လိုက်တာ ဖြစ်နိုင်ပါတယ်။",
+  errorUploadFailed: "မီဒီယာဖိုင် တင်တာ မအောင်မြင်ပါဘူး။ ထပ်ကြိုးစားကြည့်ပါ။",
+  errorUploadUnconfigured:
+    "အခုအချိန်မှာ ဖိုင်တင်မှုကို မသတ်မှတ်ရသေးပါဘူး။ နောက်မှ ထပ်ကြိုးစားကြည့်ပါ။",
+  errorNetwork:
+    "ဆာဗာနဲ့ ချိတ်ဆက်လို့ မရပါဘူး။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်ကြိုးစားကြည့်ပါ။",
+  errorGeneric: "တစ်ခုခု မှားယွင်းသွားပါတယ်။ ထပ်ကြိုးစားကြည့်ပါ။",
+};
+
 export const UI_COPY: Record<Locale, Partial<UiCopy>> = {
   en: EN_COPY,
-  my: {},
+  my: MY_COPY,
 };
 
 /** Returns complete English copy with any locale overrides merged on top. */
