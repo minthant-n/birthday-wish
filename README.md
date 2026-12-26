@@ -49,7 +49,8 @@ npm run smoke        # E2E HTTP smoke test against a running server (BASE_URL)
 | T4b | 4 | Creator wizard `/create` UI, browser helpers, English studio copy (V7-75) — parallel with T4a |
 | T5a | 5 | Manage APIs (GET/PUT/DELETE by secret link) and smoke part 3 (V7-71) — parallel with T5b |
 | T5b | 5 | Secret manage page `/manage/[token]` + edit-mode polish (V7-76) — parallel with T5a |
-| T6 | 6 | Bilingual landing page, Burmese UI copy, branding/readme polish |
+| T6a | 6 | Studio landing page (bilingual) + home metadata (V7-72) — parallel with T6b |
+| T6b | 6 | Burmese studio UI copy + language toggles on `/create` and `/manage` (V7-77) — parallel with T6a |
 | T7 | 7 | Seed Myat Noe wish into Supabase Storage, drop heavy media from git, deploy + production smoke |
 
 ## Credits
