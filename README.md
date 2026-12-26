@@ -1,16 +1,56 @@
-# React + Vite
+# WishBooth
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A public, self-serve **birthday wish studio** (born from the original personal
+`birthday-wish` letter site). Anyone can make a lovely animated birthday-wish
+page — names, a message, 2–6 photos, an optional short clip and a song — and
+share the unlisted link on Messenger. The recipient opens an envelope, reveals
+photos, reads a typed letter, watches the clip, sees a flower bloom and lands on
+a song page.
 
-Currently, two official plugins are available:
+- **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · SCSS · Supabase (Postgres + Storage) · Vercel
+- **Status:** Slice 0 (setup, docs, tracker) is in place; tickets `V7-*` in DoneWhen drive the build slice by slice.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Docs
 
-## React Compiler
+| File | What it covers |
+| --- | --- |
+| [`docs/product-spec.md`](docs/product-spec.md) | Locked product decisions, scope, out-of-scope, success bar |
+| [`docs/architecture.md`](docs/architecture.md) | Routes, data model, API contract, storage adapters, upload caps, env vars, verification |
+| [`AGENTS.md`](AGENTS.md) | Instructions for coding agents working tickets in this repo |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Quickstart
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+No Supabase setup is needed for local dev: API routes automatically use a
+filesystem store in `.data/` (gitignored). Production requires the Supabase
+variables listed in `docs/architecture.md` §13 (put local values in `.env.local`).
+
+```bash
+npm run typecheck    # next typegen && tsc --noEmit
+npm run lint
+npm run build
+npm test             # unit tests (tests/*.test.ts via tsx)
+npm run smoke        # E2E HTTP smoke test against a running server (BASE_URL)
+```
+
+## Build slices (DoneWhen tickets)
+
+| Ticket | Slice | Deliverable |
+| --- | --- | --- |
+| T1 | 1 | Next.js + TypeScript port of the Romantic wish experience, seeded at `/w/myat-noe` |
+| T2 | 2 | Domain model, vibe configs (romantic + bestie, en + my), validation, local + Supabase store adapters, SQL migration |
+| T3a | 3 | Recipient experience: Bestie palette/theming, Burmese copy wiring, optional sections, WebGL fallback (V7-69) |
+| T3b | 3 | Store-backed `/w/[slug]`, wish lookup, per-wish metadata + OG image, smoke part 1 (V7-74) — parallel with T3a |
+| T4 | 4 | `/create` wizard (compress, upload, preview, publish), upload + create APIs, success screen |
+| T5 | 5 | `/manage/[token]` edit/delete, manage APIs, guardrails |
+| T6 | 6 | Bilingual landing page, Burmese UI copy, branding/readme polish |
+| T7 | 7 | Seed Myat Noe wish into Supabase Storage, drop heavy media from git, deploy + production smoke |
+
+## Credits
+
+The original personal birthday page for Myat Noe lives on as the seeded wish at
+`/w/myat-noe`; her photos, letter, clip, cover and friends' wishes are preserved.

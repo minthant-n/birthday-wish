@@ -4,9 +4,9 @@
   --rose: #8b4a5a;
   --gold: #c9a96e;
   --muted-rose: #d4a0b0;
-  --font-heading: 'Playfair Display', serif;
-  --font-body: 'Inter', sans-serif;
-  --font-cursive: 'Dancing Script', cursive;
+  --font-heading: 'Playfair Display', 'Noto Serif Myanmar', serif;
+  --font-body: 'Inter', 'Noto Sans Myanmar', sans-serif;
+  --font-cursive: 'Dancing Script', 'Noto Serif Myanmar', cursive;
 }
 
 * {
@@ -15,10 +15,9 @@
   box-sizing: border-box;
 }
 
-html, body, #root {
+html, body {
   height: 100%;
   width: 100%;
-  overflow: hidden;
 }
 
 body {
@@ -27,10 +26,9 @@ body {
   color: var(--rose);
 }
 
-.app {
-  height: 100%;
-  width: 100%;
-  position: relative;
+.wish-experience {
+  position: fixed;
+  inset: 0;
   overflow: hidden;
 }
 

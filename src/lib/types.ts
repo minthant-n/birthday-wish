@@ -1,0 +1,53 @@
+export type VibeId = "romantic" | "bestie";
+export type Locale = "en" | "my";
+export type PhotoSide = "left" | "right" | "center";
+
+export interface WishPhoto {
+  url: string;
+  label: string;
+  side: PhotoSide;
+}
+
+export interface FriendWish {
+  name: string;
+  message: string;
+  avatar?: string;
+}
+
+/** Public, render-ready wish — never contains secrets. */
+export interface Wish {
+  slug: string;
+  vibe: VibeId;
+  language: Locale;
+  recipientName: string;
+  senderName: string;
+  messageParagraphs: string[];
+  photos: WishPhoto[];
+  videoUrl: string | null;
+  coverUrl: string | null;
+  musicId: string | null;
+  songUrl?: string | null;
+  friendsWishes?: FriendWish[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Input accepted by POST /api/wishes and PUT /api/manage/[token]. */
+export interface WishInput {
+  vibe: VibeId;
+  language: Locale;
+  recipientName: string;
+  senderName?: string;
+  message: string;
+  photoUrls: string[];
+  videoUrl?: string | null;
+  coverUrl?: string | null;
+  musicId?: string | null;
+}
+
+/** Server-only record — never send to a client. */
+export interface WishRecord extends Wish {
+  id: string;
+  manageTokenHash: string;
+  ipHash: string | null;
+}

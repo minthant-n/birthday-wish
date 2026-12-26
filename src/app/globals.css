@@ -1,0 +1,15 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Inter", "Noto Sans Myanmar", system-ui, sans-serif;
+  background: #fdf6ee;
+  color: #8b4a5a;
+}

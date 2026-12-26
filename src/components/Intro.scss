@@ -28,6 +28,14 @@
   animation: fadeDown 1s ease-out 0.15s both;
 }
 
+.intro-from {
+  font-family: var(--font-cursive);
+  font-size: 0.95rem;
+  color: var(--muted-rose);
+  margin-top: -2rem;
+  animation: fadeDown 1s ease-out 0.15s both;
+}
+
 .envelope-wrapper {
   cursor: pointer;
   position: relative;
