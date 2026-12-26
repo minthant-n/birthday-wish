@@ -325,6 +325,7 @@ export default function WishView({
       {showBloom && (
         <BloomingFlower
           copy={copy}
+          vibeId={wish.vibe}
           flower={flower}
           onComplete={onThinking}
           onBack={() => setShowBloom(false)}

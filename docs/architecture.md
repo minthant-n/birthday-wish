@@ -414,6 +414,7 @@ The ported `App.jsx` becomes a client component:
     - else → bloom trigger (`Something Special...` button)
   - friends' wishes (only when `wish.friendsWishes?.length`) → onDone → clip section if `hasVideo`, else bloom trigger
   - clip section (only when `hasVideo`): `<video controls playsInline preload="metadata">` + `Something Special...` button → `BloomingFlower`
+  - `BloomingFlower` renders a **bouquet that pops up one flower at a time** (9 heads; stems draw just before their head, spring pop, leaves, ribbon at the tied base, sparks, gentle sway; `prefers-reduced-motion` shows it instantly). Bouquet recipe by vibe (`BloomingFlower` receives `vibeId`): **romantic** = 3 lilies + 4 roses + 2 tulips; **bestie** = 3 sunflowers + 4 daisies + 2 tulips. Colors still come from `vibe.colors.flower`. Buttons appear after the last pop (~3.4 s).
   - `BloomingFlower` onComplete → Thinking page; onBack → back to wish page
   - `ThinkingOfYou` page: CD disc + play/pause + `<audio loop src={songUrl}>` when `songUrl`; copy from vibe; recipient name interpolation; `Start from the beginning ♥` button (remounts the experience back to the intro envelope via a run key in `WishExperience`) and `Go Back to Wishes` (restarts the wish pages).
 - `preview` mode: same visuals; disables analytics; nothing persisted.
