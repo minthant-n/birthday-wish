@@ -1,12 +1,15 @@
 #!/usr/bin/env node
-// WishBooth smoke test — part 1 (T3b): wish lookup, metadata + OG image, fixture store read.
-// Upload / create / manage checks arrive with T4 and T5.
+// WishBooth smoke test — part 2 (T4a): part 1 checks (wish lookup, metadata + OG
+// image, fixture store read) plus the create flow over HTTP: upload sign → local
+// PUT sink → GET media (bytes, content-type, Range), upload-sign errors, create a
+// wish from two uploaded photos, created-wish page + OG image, invalid creates.
+// Manage checks arrive with T5.
 //
 // Run against a built server in local-store mode. The server needs
 // ALLOW_LOCAL_STORE=true (production build) and the SAME WISH_DATA_DIR that
 // this script uses:
 //
-//   npm run build
+//   NEXT_PUBLIC_SITE_URL=http://localhost:3100 npm run build
 //   DATA_DIR="$(mktemp -d)"
 //   ALLOW_LOCAL_STORE=true WISH_DATA_DIR="$DATA_DIR" npx next start -p 3100 &
 //   BASE_URL=http://localhost:3100 WISH_DATA_DIR="$DATA_DIR" npm run smoke
@@ -14,7 +17,8 @@
 // Env: BASE_URL (default http://localhost:3000), WISH_DATA_DIR (default ./.data).
 //
 // Note: NEXT_PUBLIC_SITE_URL is baked in at build time, so the real seed-cover
-// OG image only renders when the build's site URL matches this server's origin.
+// and created-wish OG images only render when the build's site URL matches this
+// server's origin.
 
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -25,6 +29,12 @@ const fixtureSlug = "smokefixture";
 const fixtureName = "Smoke Fixture";
 const fixtureFile = path.join(dataDir, "wishes", `${fixtureSlug}.json`);
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const VIDEO_MAX_BYTES = 20 * 1024 * 1024;
+
+// Small valid JPEG (128x96, colorful pattern) used as the uploaded smoke photo.
+// Its detail keeps the rendered OG cover PNG comfortably above 5KB.
+const JPEG_FIXTURE_B64 = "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";
+const JPEG_BYTES = Buffer.from(JPEG_FIXTURE_B64, "base64");
 
 let passed = 0;
 let failed = 0;
@@ -45,11 +55,30 @@ async function fetchText(route) {
   return { status: response.status, body: await response.text() };
 }
 
-async function fetchBinary(route) {
-  const response = await fetch(new URL(route, baseUrl), { redirect: "manual" });
+async function fetchBinary(route, headers = {}) {
+  const response = await fetch(new URL(route, baseUrl), { redirect: "manual", headers });
   const contentType = response.headers.get("content-type") ?? "";
+  const contentRange = response.headers.get("content-range");
+  const acceptRanges = response.headers.get("accept-ranges");
   const bytes = new Uint8Array(await response.arrayBuffer());
-  return { status: response.status, contentType, bytes };
+  return { status: response.status, contentType, contentRange, acceptRanges, bytes };
+}
+
+async function postJson(route, body) {
+  const response = await fetch(new URL(route, baseUrl), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    redirect: "manual",
+  });
+  const text = await response.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+  return { status: response.status, json, text };
 }
 
 function decodeEntities(value) {
@@ -109,7 +138,7 @@ function buildFixture() {
 }
 
 async function run() {
-  console.log(`WishBooth smoke (part 1) — ${baseUrl}`);
+  console.log(`WishBooth smoke (part 2) — ${baseUrl}`);
   console.log(`WISH_DATA_DIR=${dataDir}`);
 
   // 1. Landing page
@@ -197,6 +226,265 @@ async function run() {
     );
   } finally {
     await rm(fixtureFile, { force: true });
+  }
+
+  // 4. Upload flow: sign → local PUT sink → GET media (part 2)
+  const uploadedNames = [];
+  let createdWishFile = null;
+  try {
+    const signResponse = await postJson("/api/uploads/sign", {
+      kind: "photo",
+      contentType: "image/jpeg",
+      size: JPEG_BYTES.byteLength,
+    });
+    check(
+      "POST /api/uploads/sign (photo) -> 200",
+      signResponse.status === 200,
+      `status ${signResponse.status} body ${signResponse.text}`,
+    );
+    const signTarget = signResponse.json ?? {};
+    const hasLocalTarget =
+      signTarget.mode === "local" &&
+      typeof signTarget.uploadUrl === "string" &&
+      signTarget.uploadUrl.startsWith("/api/uploads/local/") &&
+      typeof signTarget.publicUrl === "string" &&
+      signTarget.publicUrl.startsWith("/api/media/");
+    check("sign returns a local upload target", hasLocalTarget, JSON.stringify(signTarget));
+
+    if (hasLocalTarget) {
+      uploadedNames.push(signTarget.publicUrl.slice("/api/media/".length));
+
+      const putResponse = await fetch(new URL(signTarget.uploadUrl, baseUrl), {
+        method: "PUT",
+        headers: { "content-type": "image/jpeg" },
+        body: JPEG_BYTES,
+        redirect: "manual",
+      });
+      const putText = await putResponse.text();
+      let putJson = null;
+      try {
+        putJson = putText ? JSON.parse(putText) : null;
+      } catch {
+        putJson = null;
+      }
+      check("PUT local upload sink -> 201", putResponse.status === 201, `status ${putResponse.status} body ${putText}`);
+      check("PUT returns { url: publicUrl }", putJson?.url === signTarget.publicUrl, `body ${putText}`);
+
+      const media = await fetchBinary(signTarget.publicUrl);
+      check("GET media -> 200", media.status === 200, `status ${media.status}`);
+      check(
+        "GET media bytes identical to upload",
+        Buffer.compare(Buffer.from(media.bytes), JPEG_BYTES) === 0,
+        `${media.bytes.byteLength} bytes vs ${JPEG_BYTES.byteLength}`,
+      );
+      check(
+        "GET media content-type is image/jpeg",
+        media.contentType.split(";")[0].trim() === "image/jpeg",
+        `content-type ${media.contentType}`,
+      );
+      check(
+        "GET media Accept-Ranges is bytes",
+        media.acceptRanges === "bytes",
+        `accept-ranges ${JSON.stringify(media.acceptRanges)}`,
+      );
+
+      const range = await fetchBinary(signTarget.publicUrl, { Range: "bytes=0-3" });
+      check("GET media Range bytes=0-3 -> 206", range.status === 206, `status ${range.status}`);
+      check(
+        `Range response Content-Range is bytes 0-3/${JPEG_BYTES.byteLength}`,
+        range.contentRange === `bytes 0-3/${JPEG_BYTES.byteLength}`,
+        `content-range ${JSON.stringify(range.contentRange)}`,
+      );
+      check(
+        "Range response body is the first 4 bytes",
+        Buffer.compare(Buffer.from(range.bytes), JPEG_BYTES.subarray(0, 4)) === 0,
+        `${range.bytes.byteLength} bytes`,
+      );
+    }
+
+    // 4b. Upload-sign errors
+    const tooLarge = await postJson("/api/uploads/sign", {
+      kind: "video",
+      contentType: "video/mp4",
+      size: VIDEO_MAX_BYTES + 1,
+    });
+    check(
+      "sign video > 20MB -> 413 file_too_large",
+      tooLarge.status === 413 && tooLarge.json?.error === "file_too_large",
+      `status ${tooLarge.status} body ${tooLarge.text}`,
+    );
+
+    const unsupported = await postJson("/api/uploads/sign", {
+      kind: "photo",
+      contentType: "text/plain",
+      size: JPEG_BYTES.byteLength,
+    });
+    check(
+      "sign photo text/plain -> 415 unsupported_type",
+      unsupported.status === 415 && unsupported.json?.error === "unsupported_type",
+      `status ${unsupported.status} body ${unsupported.text}`,
+    );
+
+    const badKind = await postJson("/api/uploads/sign", {
+      kind: "audio",
+      contentType: "audio/mpeg",
+      size: 1024,
+    });
+    check(
+      "sign unknown kind -> 400 invalid_upload",
+      badKind.status === 400 && badKind.json?.error === "invalid_upload",
+      `status ${badKind.status} body ${badKind.text}`,
+    );
+
+    const uploadPhoto = async (label) => {
+      const sign = await postJson("/api/uploads/sign", {
+        kind: "photo",
+        contentType: "image/jpeg",
+        size: JPEG_BYTES.byteLength,
+      });
+      const target = sign.json;
+      if (
+        sign.status !== 200 ||
+        typeof target?.uploadUrl !== "string" ||
+        typeof target?.publicUrl !== "string"
+      ) {
+        check(`${label} upload: sign -> 200`, false, `status ${sign.status} body ${sign.text}`);
+        return null;
+      }
+      const put = await fetch(new URL(target.uploadUrl, baseUrl), {
+        method: "PUT",
+        headers: { "content-type": "image/jpeg" },
+        body: JPEG_BYTES,
+        redirect: "manual",
+      });
+      if (put.status !== 201) {
+        check(`${label} upload: PUT -> 201`, false, `status ${put.status}`);
+        return null;
+      }
+      uploadedNames.push(target.publicUrl.slice("/api/media/".length));
+      check(`${label} uploaded via sign + PUT`, true);
+      return target.publicUrl;
+    };
+
+    // 5. Create wish from two uploaded photos (part 2)
+    const photoOne = await uploadPhoto("photo 1");
+    const photoTwo = await uploadPhoto("photo 2");
+    if (photoOne && photoTwo) {
+      const created = await postJson("/api/wishes", {
+        recipientName: "Smoke Created",
+        vibe: "bestie",
+        language: "en",
+        message:
+          "Happy birthday from the WishBooth smoke test!\n\nSecond paragraph for the created wish.",
+        photoUrls: [photoOne, photoTwo],
+        musicId: null,
+      });
+      check("POST /api/wishes -> 201", created.status === 201, `status ${created.status} body ${created.text}`);
+      const createdSlug = created.json?.slug;
+      const createdToken = created.json?.manageToken;
+      const createdKeys =
+        created.json && typeof created.json === "object"
+          ? Object.keys(created.json).sort().join(",")
+          : "";
+      check(
+        "created slug matches /^[a-z0-9]{12}$/",
+        typeof createdSlug === "string" && /^[a-z0-9]{12}$/.test(createdSlug),
+        `got ${JSON.stringify(createdSlug)}`,
+      );
+      check(
+        "created manageToken is 32 chars",
+        typeof createdToken === "string" && createdToken.length === 32,
+        `got ${typeof createdToken === "string" ? `${createdToken.length} chars` : typeof createdToken}`,
+      );
+      check(
+        "create response exposes only slug + manageToken",
+        createdKeys === "manageToken,slug",
+        `keys ${createdKeys}`,
+      );
+
+      if (typeof createdSlug === "string" && /^[a-z0-9]{12}$/.test(createdSlug)) {
+        createdWishFile = path.join(dataDir, "wishes", `${createdSlug}.json`);
+
+        const createdPage = await fetchText(`/w/${createdSlug}`);
+        check(`GET /w/${createdSlug} -> 200`, createdPage.status === 200, `status ${createdPage.status}`);
+        check("created wish page contains recipient name", createdPage.body.includes("Smoke Created"));
+        const createdOgTitle = metaContent(createdPage.body, "property", "og:title");
+        check(
+          "created wish og:title is \"Happy Birthday Smoke Created ♥\"",
+          createdOgTitle === "Happy Birthday Smoke Created ♥",
+          `got ${JSON.stringify(createdOgTitle)}`,
+        );
+
+        const createdOg = await fetchBinary(`/w/${createdSlug}/opengraph-image`);
+        check(
+          `GET /w/${createdSlug}/opengraph-image -> 200`,
+          createdOg.status === 200,
+          `status ${createdOg.status}`,
+        );
+        check(
+          "created wish OG image content-type is image/png",
+          createdOg.contentType.startsWith("image/png"),
+          `content-type ${createdOg.contentType}`,
+        );
+        check(
+          "created wish OG image is a PNG > 5KB (uploaded photo is the cover)",
+          isPng(createdOg.bytes) && createdOg.bytes.byteLength > 5 * 1024,
+          `${createdOg.bytes.byteLength} bytes, png=${isPng(createdOg.bytes)}`,
+        );
+      }
+
+      // 5b. Invalid creates -> 400
+      const validBase = {
+        recipientName: "Smoke Invalid",
+        vibe: "bestie",
+        language: "en",
+        message: "One paragraph is enough for the invalid-create checks.",
+        photoUrls: [photoOne, photoTwo],
+        musicId: null,
+      };
+
+      const onePhoto = await postJson("/api/wishes", { ...validBase, photoUrls: [photoOne] });
+      check(
+        "POST /api/wishes with 1 photo -> 400 invalid_input",
+        onePhoto.status === 400 && onePhoto.json?.error === "invalid_input",
+        `status ${onePhoto.status} body ${onePhoto.text}`,
+      );
+
+      const badUrl = await postJson("/api/wishes", {
+        ...validBase,
+        photoUrls: [photoOne, "https://evil.example/photo.jpg"],
+      });
+      check(
+        "POST /api/wishes with disallowed photo URL -> 400 invalid_input",
+        badUrl.status === 400 && badUrl.json?.error === "invalid_input",
+        `status ${badUrl.status} body ${badUrl.text}`,
+      );
+
+      const badMusic = await postJson("/api/wishes", {
+        ...validBase,
+        musicId: "not-a-real-track",
+      });
+      check(
+        "POST /api/wishes with unknown musicId -> 400 invalid_input",
+        badMusic.status === 400 && badMusic.json?.error === "invalid_input",
+        `status ${badMusic.status} body ${badMusic.text}`,
+      );
+
+      const badCover = await postJson("/api/wishes", {
+        ...validBase,
+        coverUrl: "/api/media/not-in-photo-urls.jpg",
+      });
+      check(
+        "POST /api/wishes with coverUrl not in photoUrls -> 400 invalid_cover",
+        badCover.status === 400 && badCover.json?.error === "invalid_cover",
+        `status ${badCover.status} body ${badCover.text}`,
+      );
+    }
+  } finally {
+    if (createdWishFile) await rm(createdWishFile, { force: true });
+    for (const name of uploadedNames) {
+      await rm(path.join(dataDir, "uploads", name), { force: true });
+    }
   }
 }
 
