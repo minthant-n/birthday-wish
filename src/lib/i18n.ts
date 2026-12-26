@@ -68,6 +68,7 @@ export interface UiCopy {
   next: string;
   publish: string;
   save: string;
+  saving: string;
   delete: string;
   confirmDelete: string;
   publishing: string;
@@ -82,11 +83,23 @@ export interface UiCopy {
   shareTitle: string;
   createAnother: string;
   deletedMessage: string;
+  deletedCreateLink: string;
   successTitle: string;
   successBody: string;
+  savedTitle: string;
+  savedBody: string;
+  viewWish: string;
   shareLinkLabel: string;
   manageLinkLabel: string;
   keepManageSafe: string;
+  manageTitle: string;
+  manageEditing: string;
+  manageViewLink: string;
+  manageLoading: string;
+  manageInvalidTitle: string;
+  manageInvalidBody: string;
+  manageErrorTitle: string;
+  manageErrorBody: string;
   errorTitle: string;
   errorRecipientRequired: string;
   errorRecipientTooLong: string;
@@ -109,6 +122,7 @@ export interface UiCopy {
   errorFileTooLarge: string;
   errorUnsupportedType: string;
   errorInvalidUpload: string;
+  errorManageNotFound: string;
   errorUploadFailed: string;
   errorUploadUnconfigured: string;
   errorNetwork: string;
@@ -182,6 +196,7 @@ const EN_COPY: UiCopy = {
   next: "Next",
   publish: "Publish wish",
   save: "Save changes",
+  saving: "Saving...",
   delete: "Delete wish",
   confirmDelete: "Delete this wish permanently? This cannot be undone.",
   publishing: "Publishing...",
@@ -196,11 +211,24 @@ const EN_COPY: UiCopy = {
   shareTitle: "Happy Birthday {name} ♥",
   createAnother: "Create another",
   deletedMessage: "Your wish has been deleted.",
+  deletedCreateLink: "Create a new wish",
   successTitle: "Your wish is ready! ♥",
   successBody: "Send this unlisted link to {name} to share the surprise.",
+  savedTitle: "Your changes are saved ♥",
+  savedBody: "Your wish for {name} is updated. The share link has not changed.",
+  viewWish: "View wish",
   shareLinkLabel: "Share link",
   manageLinkLabel: "Your secret manage link",
   keepManageSafe: "Keep your manage link safe — it is shown only once and lets you edit or delete this wish later.",
+  manageTitle: "Manage your wish",
+  manageEditing: "Editing {name}",
+  manageViewLink: "View your wish →",
+  manageLoading: "Loading your wish...",
+  manageInvalidTitle: "This manage link isn't valid",
+  manageInvalidBody:
+    "The link may be mistyped, or this wish was deleted. Only the secret link from when the wish was created can open it.",
+  manageErrorTitle: "Could not load your wish",
+  manageErrorBody: "Something went wrong while loading your wish. Please try again.",
   errorTitle: "Something went wrong",
   errorRecipientRequired: "Please enter who this wish is for.",
   errorRecipientTooLong: "Recipient name must be 60 characters or fewer.",
@@ -223,6 +251,7 @@ const EN_COPY: UiCopy = {
   errorFileTooLarge: "That file is too large. Please choose a smaller one.",
   errorUnsupportedType: "That file type is not supported.",
   errorInvalidUpload: "That upload could not be started. Please try again.",
+  errorManageNotFound: "This manage link is invalid or the wish was deleted.",
   errorUploadFailed: "Uploading your media failed. Please try again.",
   errorUploadUnconfigured: "Uploads are not configured right now. Please try again later.",
   errorNetwork: "Could not reach the server. Check your connection and try again.",

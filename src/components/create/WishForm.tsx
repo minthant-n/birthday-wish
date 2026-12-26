@@ -100,6 +100,23 @@ function saveManagedEntry(slug: string, manageToken: string): void {
   }
 }
 
+function removeManagedEntry(manageToken: string): void {
+  try {
+    const raw = window.localStorage.getItem(MANAGED_KEY);
+    if (!raw) return;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+    const remaining = parsed.filter((item) => {
+      if (!item || typeof item !== "object") return true;
+      const candidate = item as Partial<ManagedEntry>;
+      return candidate.manageToken !== manageToken;
+    });
+    window.localStorage.setItem(MANAGED_KEY, JSON.stringify(remaining));
+  } catch {
+    // localStorage is a convenience only; deletion still succeeds.
+  }
+}
+
 async function copyToClipboard(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
@@ -165,6 +182,9 @@ function friendlyErrorMessage(code: string, t: UiCopy): string {
       return t.errorNetwork;
     case "errorInvalidUpload":
       return t.errorInvalidUpload;
+    case "not_found":
+    case "http_404":
+      return t.errorManageNotFound;
     default:
       return t.errorGeneric;
   }
@@ -232,6 +252,7 @@ export default function WishForm(props: WishFormProps) {
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [stepError, setStepError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorAction, setErrorAction] = useState<"save" | "delete" | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [progressText, setProgressText] = useState<string | null>(null);
   const [success, setSuccess] = useState<PublishResult | null>(null);
@@ -404,17 +425,15 @@ export default function WishForm(props: WishFormProps) {
   };
 
   const removePhoto = (index: number) => {
-    setPhotos((previous) => {
-      const removed = previous[index];
-      revokeObjectUrl(removed?.objectUrl ?? null);
-      const next = previous.filter((_, itemIndex) => itemIndex !== index);
-      setCoverIndex((current) => {
-        if (next.length === 0) return 0;
-        if (index < current) return current - 1;
-        if (index === current) return Math.min(current, next.length - 1);
-        return current;
-      });
-      return next;
+    const removed = photos[index];
+    revokeObjectUrl(removed?.objectUrl ?? null);
+    const next = photos.filter((_, itemIndex) => itemIndex !== index);
+    setPhotos(next);
+    setCoverIndex((current) => {
+      if (next.length === 0) return 0;
+      if (index < current) return current - 1;
+      if (index === current) return Math.min(current, next.length - 1);
+      return current;
     });
     setStepError(null);
     setMediaError(null);
@@ -516,11 +535,12 @@ export default function WishForm(props: WishFormProps) {
 
     setPublishing(true);
     setError(null);
+    setErrorAction(null);
     setStepError(null);
-    setProgressText(t.creatingWish);
+    setProgressText(isEdit ? t.saving : t.creatingWish);
     try {
       const { photoUrls, videoUrl } = await uploadPhotosAndClip();
-      setProgressText(t.creatingWish);
+      setProgressText(isEdit ? t.saving : t.creatingWish);
       const input: WishInput = {
         vibe,
         language,
@@ -580,6 +600,7 @@ export default function WishForm(props: WishFormProps) {
           : caught instanceof Error
             ? caught.message
             : "errorGeneric";
+      setErrorAction("save");
       setError(friendlyErrorMessage(code, t));
     } finally {
       setPublishing(false);
@@ -587,10 +608,11 @@ export default function WishForm(props: WishFormProps) {
     }
   };
 
-  const handleDelete = async () => {
-    if (!isEdit || !window.confirm(t.confirmDelete)) return;
+  const handleDelete = async (skipConfirm = false) => {
+    if (!isEdit || (!skipConfirm && !window.confirm(t.confirmDelete))) return;
     setPublishing(true);
     setError(null);
+    setErrorAction(null);
     try {
       const response = await fetch(
         `/api/manage/${encodeURIComponent(manageToken)}`,
@@ -602,12 +624,14 @@ export default function WishForm(props: WishFormProps) {
           responseErrorCode(body) ?? `http_${response.status}`,
         );
       }
+      removeManagedEntry(manageToken);
       setDeleted(true);
     } catch (caught) {
       const code =
         caught instanceof PublishApiError
           ? caught.code
           : "errorNetwork";
+      setErrorAction("delete");
       setError(friendlyErrorMessage(code, t));
     } finally {
       setPublishing(false);
@@ -654,6 +678,7 @@ export default function WishForm(props: WishFormProps) {
     setMediaError(null);
     setStepError(null);
     setError(null);
+    setErrorAction(null);
     setPublishing(false);
     setProgressText(null);
     setSuccess(null);
@@ -667,7 +692,14 @@ export default function WishForm(props: WishFormProps) {
     return (
       <section className="create-form create-form__success" role="status">
         <h2>{t.deletedMessage}</h2>
-        {!isEdit && (
+        {isEdit ? (
+          <a
+            className="create-form__button create-form__button--primary create-form__button--link"
+            href="/create"
+          >
+            {t.deletedCreateLink}
+          </a>
+        ) : (
           <button
             type="button"
             className="create-form__button create-form__button--primary"
@@ -681,6 +713,44 @@ export default function WishForm(props: WishFormProps) {
   }
 
   if (success) {
+    if (isEdit) {
+      return (
+        <section className="create-form create-form__success" role="status">
+          <h2>{t.savedTitle}</h2>
+          <p>{formatUiCopy(t.savedBody, { name: recipientName.trim() })}</p>
+          <div className="create-form__field">
+            <span className="create-form__label">{t.viewWish}</span>
+            <a className="create-form__link" href={success.shareUrl}>
+              {success.shareUrl}
+            </a>
+            <div className="create-form__success-actions">
+              <a
+                className="create-form__button create-form__button--primary create-form__button--link"
+                href={success.shareUrl}
+              >
+                {t.viewWish}
+              </a>
+              <button
+                type="button"
+                className="create-form__button"
+                onClick={() => handleCopy("share")}
+              >
+                {copiedKind === "share" ? t.copied : t.copyLink}
+              </button>
+              {nativeShareSupported && (
+                <button
+                  type="button"
+                  className="create-form__button"
+                  onClick={handleNativeShare}
+                >
+                  {t.share}
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    }
     return (
       <section className="create-form create-form__success" role="status">
         <h2>{t.successTitle}</h2>
@@ -1144,7 +1214,9 @@ export default function WishForm(props: WishFormProps) {
               type="button"
               className="create-form__link-button"
               disabled={publishing}
-              onClick={handlePublish}
+              onClick={() =>
+                errorAction === "delete" ? handleDelete(true) : handlePublish()
+              }
             >
               {t.retry}
             </button>
@@ -1186,7 +1258,9 @@ export default function WishForm(props: WishFormProps) {
                 onClick={handlePublish}
               >
                 {publishing
-                  ? t.publishing
+                  ? isEdit
+                    ? t.saving
+                    : t.publishing
                   : isEdit
                     ? t.save
                     : t.publish}
@@ -1196,7 +1270,7 @@ export default function WishForm(props: WishFormProps) {
                   type="button"
                   className="create-form__button create-form__button--danger"
                   disabled={publishing}
-                  onClick={handleDelete}
+                  onClick={() => handleDelete()}
                 >
                   {t.delete}
                 </button>
