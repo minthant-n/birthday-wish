@@ -443,7 +443,7 @@ The ported `App.jsx` becomes a client component:
   - `musicId: null`, `songUrl`: the original Cloudinary audio URL from the Vite app's `content.js`
   - `friendsWishes`: the 3 original entries with avatar URLs under `/seed/myat-noe/avatars/`
   - `createdAt`/`updatedAt`: fixed ISO timestamps; `slug: "myat-noe"`
-- `getWishForSlug(slug)`: validate slug `/^[a-z0-9]{6,20}$/`; `store.getWishBySlug` → if null, `SEED_WISHES[slug]` → public Wish or null. (Seed fallback keeps `/w/myat-noe` working before Supabase is provisioned.)
+- `getWishForSlug(slug)`: validate slug `/^[a-z0-9][a-z0-9-]{4,18}[a-z0-9]$/` (6–20 chars, lowercase alnum + hyphen, alnum at both ends — must accept the seeded `myat-noe`); `store.getWishBySlug` → if null, `SEED_WISHES[slug]` → public Wish or null. (Seed fallback keeps `/w/myat-noe` working before Supabase is provisioned.)
 
 ## 12. Landing, manage & copy (T6, T5)
 
