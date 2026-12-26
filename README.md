@@ -47,7 +47,8 @@ npm run smoke        # E2E HTTP smoke test against a running server (BASE_URL)
 | T3b | 3 | Store-backed `/w/[slug]`, wish lookup, per-wish metadata + OG image, smoke part 1 (V7-74) — parallel with T3a |
 | T4a | 4 | Upload + create APIs and smoke part 2 (V7-70) — parallel with T4b |
 | T4b | 4 | Creator wizard `/create` UI, browser helpers, English studio copy (V7-75) — parallel with T4a |
-| T5 | 5 | `/manage/[token]` edit/delete, manage APIs, guardrails (V7-71) |
+| T5a | 5 | Manage APIs (GET/PUT/DELETE by secret link) and smoke part 3 (V7-71) — parallel with T5b |
+| T5b | 5 | Secret manage page `/manage/[token]` + edit-mode polish (V7-76) — parallel with T5a |
 | T6 | 6 | Bilingual landing page, Burmese UI copy, branding/readme polish |
 | T7 | 7 | Seed Myat Noe wish into Supabase Storage, drop heavy media from git, deploy + production smoke |
 

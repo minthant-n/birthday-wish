@@ -109,12 +109,13 @@ docs/                        product-spec.md, architecture.md
 | T3b | V7-74 | Done | V7-68 | Store-backed `/w/[slug]`, wish lookup, metadata + OG image, smoke (part 1) — parallel with T3a |
 | T4a | V7-70 | Done | V7-68, V7-69, V7-74 | Upload + create APIs and smoke part 2 — parallel with T4b |
 | T4b | V7-75 | Done | V7-68, V7-69, V7-74 | Creator wizard `/create` UI, browser helpers, English studio copy — parallel with T4a |
-| T5 | V7-71 | Backlog | V7-70, V7-75 | Secret manage link: edit/delete APIs, manage page, guardrails |
-| T6 | V7-72 | Backlog | V7-71 | Studio landing page, Burmese studio UI, branding polish |
+| T5a | V7-71 | Ready | V7-70, V7-75 | Manage APIs (GET/PUT/DELETE by secret link) and smoke part 3 — parallel with T5b |
+| T5b | V7-76 | Ready | V7-70, V7-75 | Secret manage page /manage/[token] + edit-mode polish — parallel with T5a |
+| T6 | V7-72 | Backlog | V7-71, V7-76 | Studio landing page, Burmese studio UI, branding polish |
 | T7 | V7-73 | Backlog | V7-72 | Seed Myat Noe into Supabase, media cleanup, deploy + production smoke |
 
 - Primary checkout for workers: `/Users/minthant/code/personal-project/birthday-wish` (run commands from there). A temporary symlink at the old scratch path points here while the V7-67 worker finishes; ignore it.
-- T4a and T4b run in parallel in separate git worktrees; promote the next slice to Ready once its blockers are Done and reviewed by the owner.
+- T5a and T5b run in parallel in separate git worktrees; promote the next slice to Ready once its blockers are Done and reviewed by the owner.
 - Mirrored in-repo: `docs/product-spec.md`, `docs/architecture.md`.
 
 ## Hard rules (never break)
