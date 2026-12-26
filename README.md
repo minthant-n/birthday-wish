@@ -78,7 +78,9 @@ node --env-file=.env.local scripts/seed-myat-noe.mjs               # seed the My
 | T6b · V7-77 | 6 | Burmese studio UI copy + language toggles on `/create` and `/manage` |
 | T7 · V7-73 | 7 | Seed Myat Noe wish into Supabase Storage, drop heavy media from git, deploy + production smoke |
 
-## Built-in music
+## Music
+
+The Music step offers built-in songs, **upload your own music** (MP3 / M4A / WAV / OGG, up to 30 seconds and 5 MB; duration checked in the browser, type/size on the server, stored in Supabase Storage `wish-media/audio/…`), or no music. Whichever is chosen plays on the recipient's "Memory of You" page and is removed with the wish on delete.
 
 `src/lib/music.ts` defines four original, license-free instrumental loops in `public/music/` (each ~30–40 s, 128 kbps MP3, synthesized music-box / marimba arrangements for this project):
 
@@ -89,7 +91,7 @@ node --env-file=.env.local scripts/seed-myat-noe.mjs               # seed the My
 | Sunshine Squad (`bestie-sunshine`) | Bestie | `public/music/bestie-sunshine.mp3` |
 | Confetti Party (`bestie-confetti`) | Bestie | `public/music/bestie-confetti.mp3` |
 
-The wizard's Music step previews them with play/pause buttons, and they loop on the recipient's song page. The seeded Myat Noe wish keeps its original Cloudinary song.
+Each track has a round play/pause preview button in the wizard, and loops on the recipient's song page. The seeded Myat Noe wish keeps its original Cloudinary song.
 
 ## Known gaps
 

@@ -26,7 +26,8 @@ export default function ThinkingOfYou({
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const audioUrl = getMusicTrack(wish.musicId)?.url ?? wish.songUrl ?? null;
+  const audioUrl =
+    wish.musicUrl ?? getMusicTrack(wish.musicId)?.url ?? wish.songUrl ?? null;
   const coverUrl =
     wish.coverUrl ?? wish.photos[0]?.url ?? "/images/cd-cover.jpg";
 

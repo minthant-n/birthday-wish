@@ -249,7 +249,7 @@ test("validateUpload enforces type and size caps with API error codes", () => {
     "file_too_large",
   );
   assert.equal(
-    uploadError(() => validateUpload("audio" as UploadKind, "image/jpeg", 1000)).code,
+    uploadError(() => validateUpload("document" as unknown as UploadKind, "image/jpeg", 1000)).code,
     "invalid_upload",
   );
   assert.equal(

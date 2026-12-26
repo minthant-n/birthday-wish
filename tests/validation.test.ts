@@ -323,6 +323,7 @@ test("wishInputSchema strips legacy fields so they can never be accepted from in
     "language",
     "messageParagraphs",
     "musicId",
+    "musicUrl",
     "photos",
     "recipientName",
     "senderName",

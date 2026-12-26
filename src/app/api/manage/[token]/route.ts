@@ -56,6 +56,7 @@ function collectOwnedMediaUrls(record: WishRecord): string[] {
     ...record.photos.map((photo) => photo.url),
     record.videoUrl,
     record.coverUrl,
+    record.musicUrl ?? null,
   ];
   const urls: string[] = [];
   for (const candidate of candidates) {

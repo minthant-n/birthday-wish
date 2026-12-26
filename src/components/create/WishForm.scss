@@ -446,6 +446,37 @@
     }
   }
 
+  &__custom-music {
+    margin-top: 0.85rem;
+
+    .create-form__dropzone-title {
+      font-size: 0.88rem;
+    }
+  }
+
+  &__custom-track {
+    cursor: default;
+  }
+
+  &__custom-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__custom-name {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__custom-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
   &__summary {
     margin: 0.85rem 0 1rem;
     border: 1px solid rgba(139, 74, 90, 0.14);

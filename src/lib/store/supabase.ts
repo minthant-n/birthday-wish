@@ -46,6 +46,7 @@ interface WishRow {
   video_url: string | null;
   cover_url: string | null;
   music_id: string | null;
+  music_url: string | null;
   song_url: string | null;
   friends_wishes: FriendWish[] | null;
   manage_token_hash: string;
@@ -92,6 +93,7 @@ function rowToRecord(row: WishRow): WishRecord {
     videoUrl: row.video_url,
     coverUrl: row.cover_url,
     musicId: row.music_id,
+    musicUrl: row.music_url ?? null,
     songUrl: row.song_url,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -116,6 +118,7 @@ function createDataToRow(data: CreateWishData) {
     video_url: data.videoUrl,
     cover_url: data.coverUrl,
     music_id: data.musicId,
+    music_url: data.musicUrl ?? null,
     song_url: data.songUrl ?? null,
     friends_wishes: data.friendsWishes ?? null,
     manage_token_hash: data.manageTokenHash,
@@ -138,6 +141,7 @@ function updateDataToRow(data: UpdateWishData) {
     video_url: data.videoUrl,
     cover_url: data.coverUrl,
     music_id: data.musicId,
+    music_url: data.musicUrl ?? null,
     updated_at: new Date().toISOString(),
   };
 }
@@ -259,7 +263,7 @@ export function createSupabaseUploadSigner(
           "unsupported content type",
         );
       }
-      const folder = kind === "video" ? "videos" : "photos";
+      const folder = kind === "video" ? "videos" : kind === "audio" ? "audio" : "photos";
       const objectPath = `${folder}/${randomUUID()}.${extension}`;
 
       const { data: signed, error } = await bucket.createSignedUploadUrl(

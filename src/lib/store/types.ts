@@ -20,6 +20,7 @@ export interface CreateWishData {
   videoUrl: string | null;
   coverUrl: string | null;
   musicId: string | null;
+  musicUrl?: string | null;
   songUrl?: string | null;
   friendsWishes?: FriendWish[] | null;
   manageTokenHash: string;

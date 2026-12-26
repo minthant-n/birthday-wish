@@ -26,6 +26,8 @@ export interface Wish {
   videoUrl: string | null;
   coverUrl: string | null;
   musicId: string | null;
+  /** Custom uploaded song (audio URL); mutually exclusive with musicId. */
+  musicUrl?: string | null;
   songUrl?: string | null;
   friendsWishes?: FriendWish[];
   createdAt: string;
@@ -43,6 +45,7 @@ export interface WishInput {
   videoUrl?: string | null;
   coverUrl?: string | null;
   musicId?: string | null;
+  musicUrl?: string | null;
 }
 
 /** Server-only record — never send to a client. */

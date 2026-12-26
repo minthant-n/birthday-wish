@@ -42,14 +42,14 @@ song page).
 - Message: free text; paragraphs split on blank lines; **2–3 prewritten starter messages per vibe** to insert and edit
 - Photos: **2–6**, each compressed in the browser
 - Optional video clip (short)
-- Music: chosen from a **built-in library** (1–2 free-cleared tracks per vibe) or "no music"
+- Music: a built-in library track (1–2 per vibe), a **custom uploaded song** (MP3/M4A/WAV/OGG, ≤30 s, ≤5 MB), or "no music"; the chosen song plays on the recipient's "Memory of You" page
 - Cover: chosen among the uploaded photos (default = first photo); used for the song-page disc art and the link preview image
 - Photo labels come from the vibe template (not user-editable in v1)
 
 ### Cut from v1 (explicitly out of scope)
 
 - Friend-wishes in the creator form or wizard (render-only legacy data stays for the seeded Myat Noe wish)
-- Music uploads (built-in library only)
+- Full-length music uploads (custom songs are capped at 30 s and 5 MB; checked in-browser for duration and server-side for type/size)
 - Custom themes / design editor
 - Public gallery, explore, search
 - User accounts / dashboards
@@ -79,12 +79,13 @@ song page).
 | --- | --- |
 | Photos | 2–6; compressed in-browser to long edge ~1600px, target ~≤500 KB; accepted upload ≤1.5 MB; JPEG/PNG/WebP only |
 | Clip | ≤15 seconds, ≤20 MB; MP4/WebM/MOV; rejected (not transcoded) above caps |
-| Music | built-in library files only |
+| Music | built-in library tracks, or a custom upload: MP3/M4A/WAV/OGG, ≤30 s, ≤5 MB |
 
 ### Music
 
-- Built-in library, free-cleared instrumental tracks, 1–2 per vibe + "No music".
-- Audio files live in `public/music/<track-id>.mp3`; metadata in `src/lib/music.ts`.
+- Built-in library, free-cleared instrumental tracks, 1–2 per vibe + "Upload your own music" + "No music".
+- Built-in audio files live in `public/music/<track-id>.mp3`; metadata in `src/lib/music.ts`.
+- Custom songs upload to Supabase Storage `wish-media/audio/…` (local: `.data/uploads/`) and are stored in `wishes.music_url` (mutually exclusive with `music_id`); the song page plays `musicUrl` when set, else the built-in track / legacy seed URL. Custom songs are removed with the wish on delete.
 - Missing/forbidden playback fails silently (never crashes the page).
 
 ### Seeded wish
@@ -118,4 +119,4 @@ song page).
 
 ## Out of scope for v1 roadmap notes
 
-- v2 candidates: video export, friend-wishes creator flow, music uploads, theme gallery, expiry options, accounts/dashboard, view counts, paid extras.
+- v2 candidates: video export, friend-wishes creator flow, theme gallery, expiry options, accounts/dashboard, view counts, paid extras.

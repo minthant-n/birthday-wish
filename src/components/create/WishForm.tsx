@@ -4,9 +4,16 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import type { ChangeEvent } from "react";
 import Link from "next/link";
 import WishExperience from "../WishExperience";
-import { compressImage, validateVideoFile } from "../../lib/image-compress";
+import {
+  compressImage,
+  validateAudioFile,
+  validateVideoFile,
+} from "../../lib/image-compress";
 import { formatUiCopy, type UiCopy } from "../../lib/i18n";
 import {
+  AUDIO_MAX_BYTES,
+  AUDIO_MAX_SECONDS,
+  AUDIO_TYPES,
   MAX_PHOTOS,
   MIN_PHOTOS,
   PHOTO_TYPES,
@@ -49,6 +56,33 @@ interface ClipItem {
   objectUrl: string | null;
   existingUrl?: string;
   previewUrl: string;
+}
+
+interface CustomMusicItem {
+  file: File | null;
+  objectUrl: string | null;
+  existingUrl?: string;
+  name: string;
+  durationSeconds: number | null;
+  previewUrl: string;
+}
+
+const CUSTOM_AUDIO_TRACK_ID = "__custom_audio__";
+
+function formatAudioDuration(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return `${minutes}:${String(rest).padStart(2, "0")}`;
+}
+
+function customMusicNameFromUrl(url: string): string {
+  try {
+    const raw = url.split("/").pop() || "music";
+    return decodeURIComponent(raw).replace(/\.[a-z0-9]+$/i, "");
+  } catch {
+    return "music";
+  }
 }
 
 interface PublishResult {
@@ -186,6 +220,16 @@ function friendlyErrorMessage(code: string, t: UiCopy): string {
     case "not_found":
     case "http_404":
       return t.errorManageNotFound;
+    case "audio_too_large":
+      return formatUiCopy(t.errorAudioTooLarge, {
+        mb: AUDIO_MAX_BYTES / (1024 * 1024),
+      });
+    case "audio_too_long":
+      return formatUiCopy(t.errorAudioTooLong, {
+        seconds: AUDIO_MAX_SECONDS,
+      });
+    case "unsupported_audio":
+      return t.errorUnsupportedAudio;
     default:
       return t.errorGeneric;
   }
@@ -248,6 +292,19 @@ export default function WishForm(props: WishFormProps) {
   const [musicId, setMusicId] = useState<string | null>(
     initialWish?.musicId ?? null,
   );
+  const [customMusic, setCustomMusic] = useState<CustomMusicItem | null>(() => {
+    const url = initialWish?.musicUrl ?? null;
+    if (!url) return null;
+    return {
+      file: null,
+      objectUrl: null,
+      existingUrl: url,
+      name: customMusicNameFromUrl(url),
+      durationSeconds: null,
+      previewUrl: url,
+    };
+  });
+  const [validatingAudio, setValidatingAudio] = useState(false);
 
   const [compressing, setCompressing] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
@@ -313,7 +370,8 @@ export default function WishForm(props: WishFormProps) {
       })),
       videoUrl: clip?.previewUrl ?? null,
       coverUrl: photos[coverIndex]?.previewUrl ?? photos[0]?.previewUrl ?? null,
-      musicId,
+      musicId: customMusic ? null : musicId,
+      musicUrl: customMusic?.previewUrl ?? null,
       createdAt: now,
       updatedAt: now,
     };
@@ -328,6 +386,7 @@ export default function WishForm(props: WishFormProps) {
     clip,
     coverIndex,
     musicId,
+    customMusic,
     t.previewRecipientName,
   ]);
 
@@ -496,9 +555,93 @@ export default function WishForm(props: WishFormProps) {
       .catch(() => setPlayingTrackId(null));
   };
 
+  const stopCustomPreview = () => {
+    if (playingTrackId === CUSTOM_AUDIO_TRACK_ID) {
+      audioRef.current?.pause();
+      setPlayingTrackId(null);
+    }
+  };
+
+  const selectMusicChoice = (id: string | null) => {
+    if (customMusic) {
+      if (customMusic.objectUrl) revokeObjectUrl(customMusic.objectUrl);
+      stopCustomPreview();
+      setCustomMusic(null);
+    }
+    setMusicId(id);
+  };
+
+  const removeCustomMusic = () => {
+    if (customMusic?.objectUrl) revokeObjectUrl(customMusic.objectUrl);
+    stopCustomPreview();
+    setCustomMusic(null);
+    setMediaError(null);
+  };
+
+  const toggleCustomPreview = () => {
+    const audio = audioRef.current;
+    if (!audio || !customMusic) return;
+    if (playingTrackId === CUSTOM_AUDIO_TRACK_ID) {
+      audio.pause();
+      setPlayingTrackId(null);
+      return;
+    }
+    audio.pause();
+    audio.src = customMusic.previewUrl;
+    audio.currentTime = 0;
+    void audio
+      .play()
+      .then(() => setPlayingTrackId(CUSTOM_AUDIO_TRACK_ID))
+      .catch(() => setPlayingTrackId(null));
+  };
+
+  const handleAudioInput = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setMediaError(null);
+    setStepError(null);
+    setValidatingAudio(true);
+    try {
+      const { durationSeconds } = await validateAudioFile(file);
+      if (customMusic?.objectUrl) revokeObjectUrl(customMusic.objectUrl);
+      stopCustomPreview();
+      const objectUrl = URL.createObjectURL(file);
+      objectUrlsRef.current.push(objectUrl);
+      setMusicId(null);
+      setCustomMusic({
+        file,
+        objectUrl,
+        name: file.name.replace(/\.[^.]+$/, "") || "music",
+        durationSeconds,
+        previewUrl: objectUrl,
+      });
+    } catch (audioError) {
+      const code = audioError instanceof Error ? audioError.message : "";
+      if (code === "audio_too_large") {
+        setMediaError(
+          formatUiCopy(t.errorAudioTooLarge, {
+            mb: AUDIO_MAX_BYTES / (1024 * 1024),
+          }),
+        );
+      } else if (code === "audio_too_long") {
+        setMediaError(
+          formatUiCopy(t.errorAudioTooLong, {
+            seconds: AUDIO_MAX_SECONDS,
+          }),
+        );
+      } else {
+        setMediaError(t.errorUnsupportedAudio);
+      }
+    } finally {
+      setValidatingAudio(false);
+    }
+  };
+
   const uploadPhotosAndClip = async (): Promise<{
     photoUrls: string[];
     videoUrl: string | null;
+    musicUrl: string | null;
   }> => {
     const photoUrls: string[] = [];
     for (let i = 0; i < photos.length; i++) {
@@ -521,7 +664,12 @@ export default function WishForm(props: WishFormProps) {
       setProgressText(t.uploadingClip);
       videoUrl = await uploadMedia(clip.file, "video");
     }
-    return { photoUrls, videoUrl };
+    let musicUrl: string | null = customMusic?.existingUrl ?? null;
+    if (customMusic?.file) {
+      setProgressText(t.uploadingMusic);
+      musicUrl = await uploadMedia(customMusic.file, "audio");
+    }
+    return { photoUrls, videoUrl, musicUrl };
   };
 
   const handlePublish = async () => {
@@ -540,7 +688,7 @@ export default function WishForm(props: WishFormProps) {
     setStepError(null);
     setProgressText(isEdit ? t.saving : t.creatingWish);
     try {
-      const { photoUrls, videoUrl } = await uploadPhotosAndClip();
+      const { photoUrls, videoUrl, musicUrl } = await uploadPhotosAndClip();
       setProgressText(isEdit ? t.saving : t.creatingWish);
       const input: WishInput = {
         vibe,
@@ -551,7 +699,8 @@ export default function WishForm(props: WishFormProps) {
         photoUrls,
         videoUrl,
         coverUrl: photoUrls[coverIndex] ?? photoUrls[0] ?? null,
-        musicId,
+        musicId: musicUrl ? null : musicId,
+        musicUrl,
       };
       const endpoint = isEdit
         ? `/api/manage/${encodeURIComponent(manageToken)}`
@@ -675,6 +824,8 @@ export default function WishForm(props: WishFormProps) {
     setCoverIndex(0);
     setClip(null);
     setMusicId(null);
+    setCustomMusic(null);
+    setValidatingAudio(false);
     setCompressing(false);
     setMediaError(null);
     setStepError(null);
@@ -1189,14 +1340,14 @@ export default function WishForm(props: WishFormProps) {
             <p className="create-form__hint">{t.musicDescription}</p>
             <div className="create-form__tracks">
               <div
-                className={`create-form__track ${musicId === null ? "is-selected" : ""}`}
+                className={`create-form__track ${musicId === null && customMusic === null ? "is-selected" : ""}`}
               >
                 <label>
                   <input
                     type="radio"
                     name="wish-music"
-                    checked={musicId === null}
-                    onChange={() => setMusicId(null)}
+                    checked={musicId === null && customMusic === null}
+                    onChange={() => selectMusicChoice(null)}
                   />
                   {t.noMusic}
                 </label>
@@ -1204,14 +1355,14 @@ export default function WishForm(props: WishFormProps) {
               {tracks.map((track) => (
                 <div
                   key={track.id}
-                  className={`create-form__track ${musicId === track.id ? "is-selected" : ""}`}
+                  className={`create-form__track ${customMusic === null && musicId === track.id ? "is-selected" : ""}`}
                 >
                   <label>
                     <input
                       type="radio"
                       name="wish-music"
-                      checked={musicId === track.id}
-                      onChange={() => setMusicId(track.id)}
+                      checked={customMusic === null && musicId === track.id}
+                      onChange={() => selectMusicChoice(track.id)}
                     />
                     {track.title[language]}
                   </label>
@@ -1252,6 +1403,128 @@ export default function WishForm(props: WishFormProps) {
                   </button>
                 </div>
               ))}
+            </div>
+
+            <div className="create-form__field create-form__custom-music">
+              {customMusic ? (
+                <>
+                  <div className="create-form__upload-head">
+                    <span className="create-form__label">
+                      {t.uploadMusicTitle}
+                    </span>
+                    {customMusic.durationSeconds !== null && (
+                      <span className="create-form__count has-photos">
+                        {formatAudioDuration(customMusic.durationSeconds)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="create-form__track create-form__custom-track is-selected">
+                    <div className="create-form__custom-meta">
+                      <span className="create-form__custom-name">
+                        {customMusic.name}
+                      </span>
+                    </div>
+                    <div className="create-form__custom-actions">
+                      <button
+                        type="button"
+                        className={`create-form__play-button${playingTrackId === CUSTOM_AUDIO_TRACK_ID ? " is-playing" : ""}`}
+                        onClick={toggleCustomPreview}
+                        aria-label={`${playingTrackId === CUSTOM_AUDIO_TRACK_ID ? t.pausePreview : t.playPreview}: ${customMusic.name}`}
+                        aria-pressed={
+                          playingTrackId === CUSTOM_AUDIO_TRACK_ID
+                        }
+                        title={
+                          playingTrackId === CUSTOM_AUDIO_TRACK_ID
+                            ? t.pausePreview
+                            : t.playPreview
+                        }
+                      >
+                        {playingTrackId === CUSTOM_AUDIO_TRACK_ID ? (
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <rect x="6" y="5" width="4" height="14" rx="1.2" />
+                            <rect x="14" y="5" width="4" height="14" rx="1.2" />
+                          </svg>
+                        ) : (
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.5-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z" />
+                          </svg>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="create-form__link-button"
+                        onClick={removeCustomMusic}
+                      >
+                        {t.remove}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <input
+                    id="wish-music-input"
+                    data-testid="music-input"
+                    className="create-form__file-input"
+                    type="file"
+                    accept={`${AUDIO_TYPES.join(",")},.mp3,.m4a,.wav,.ogg`}
+                    disabled={validatingAudio}
+                    onChange={handleAudioInput}
+                  />
+                  <label
+                    htmlFor="wish-music-input"
+                    className={`create-form__dropzone create-form__dropzone--compact${validatingAudio ? " is-disabled" : ""}`}
+                    aria-disabled={validatingAudio}
+                  >
+                    <span
+                      className="create-form__dropzone-icon"
+                      aria-hidden="true"
+                    >
+                      {validatingAudio ? (
+                        <span className="create-form__spinner" />
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="22"
+                          height="22"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M9 18V6l10-2v12" />
+                          <circle cx="6.5" cy="18" r="2.5" />
+                          <circle cx="16.5" cy="16" r="2.5" />
+                        </svg>
+                      )}
+                    </span>
+                    <span className="create-form__dropzone-text">
+                      <span className="create-form__dropzone-title">
+                        {t.uploadMusicTitle}
+                      </span>
+                      <span className="create-form__dropzone-hint">
+                        {formatUiCopy(t.uploadMusicHint, {
+                          seconds: AUDIO_MAX_SECONDS,
+                          mb: AUDIO_MAX_BYTES / (1024 * 1024),
+                        })}
+                      </span>
+                    </span>
+                  </label>
+                </>
+              )}
             </div>
             <audio
               ref={audioRef}
@@ -1297,7 +1570,15 @@ export default function WishForm(props: WishFormProps) {
               <div>
                 <dt>{t.summaryMusic}</dt>
                 <dd>
-                  {selectedTrack ? selectedTrack.title[language] : t.noMusic}
+                  {customMusic
+                    ? `${customMusic.name}${
+                        customMusic.durationSeconds !== null
+                          ? ` · ${formatAudioDuration(customMusic.durationSeconds)}`
+                          : ""
+                      }`
+                    : selectedTrack
+                      ? selectedTrack.title[language]
+                      : t.noMusic}
                 </dd>
               </div>
             </dl>

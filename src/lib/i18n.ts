@@ -54,6 +54,12 @@ export interface UiCopy {
   noMusic: string;
   playPreview: string;
   pausePreview: string;
+  uploadMusicTitle: string;
+  uploadMusicHint: string;
+  uploadingMusic: string;
+  errorAudioTooLarge: string;
+  errorAudioTooLong: string;
+  errorUnsupportedAudio: string;
   reviewHeading: string;
   reviewDescription: string;
   summaryRecipient: string;
@@ -182,10 +188,16 @@ const EN_COPY: UiCopy = {
   clipSelected: "Clip ready",
   chooseClip: "Choose a clip",
   musicHeading: "Pick a song",
-  musicDescription: "Choose one of the built-in songs, or leave it silent.",
+  musicDescription: "Pick a built-in song, upload your own, or leave it silent.",
   noMusic: "No music",
   playPreview: "Play preview",
   pausePreview: "Pause preview",
+  uploadMusicTitle: "Upload your own music",
+  uploadMusicHint: "MP3, M4A, WAV or OGG · up to {seconds} seconds and {mb} MB",
+  uploadingMusic: "Uploading your music...",
+  errorAudioTooLarge: "That audio file is larger than {mb} MB. Please choose a shorter track.",
+  errorAudioTooLong: "That track is longer than {seconds} seconds. Please choose a shorter one.",
+  errorUnsupportedAudio: "That audio format is not supported. Please choose an MP3, M4A, WAV or OGG file.",
   reviewHeading: "Ready to share?",
   reviewDescription: "Take a peek before you publish your surprise.",
   summaryRecipient: "For",
@@ -320,10 +332,20 @@ const MY_COPY: UiCopy = {
   chooseClip: "ဗီဒီယိုတို ရွေးပါ",
   musicHeading: "သီချင်း ရွေးပါ",
   musicDescription:
-    "ပါဝင်ပြီးသား သီချင်းတွေထဲက တစ်ပုဒ် ရွေးပါ၊ ဒါမှမဟုတ် သီချင်းမပါဘဲ ထားလည်း ရပါတယ်။",
+    "ပါဝင်ပြီးသား သီချင်းတွေထဲက တစ်ပုဒ် ရွေးပါ၊ ကိုယ်ပိုင်သီချင်း တင်လည်း ရတယ်၊ ဒါမှမဟုတ် သီချင်းမပါဘဲ ထားလည်း ရပါတယ်။",
   noMusic: "သီချင်း မပါ",
   playPreview: "နမူနာ နားထောင်ပါ",
   pausePreview: "ခေတ္တရပ်ပါ",
+  uploadMusicTitle: "ကိုယ်ပိုင် သီချင်း တင်မယ်",
+  uploadMusicHint:
+    "MP3, M4A, WAV သို့မဟုတ် OGG · အများဆုံး {seconds} စက္ကန့်၊ {mb} MB",
+  uploadingMusic: "သီချင်း တင်နေပါတယ်...",
+  errorAudioTooLarge:
+    "ဒီအသံဖိုင်က {mb} MB ထက် ကြီးနေပါတယ်။ ပိုတိုတဲ့ သီချင်းလေး ရွေးပေးပါ။",
+  errorAudioTooLong:
+    "ဒီသီချင်းက {seconds} စက္ကန့်ထက် ရှည်နေပါတယ်။ ပိုတိုတဲ့ သီချင်းလေး ရွေးပေးပါ။",
+  errorUnsupportedAudio:
+    "ဒီအသံဖိုင် ဖော်မတ်ကို မပံ့ပိုးထားပါဘူး။ MP3, M4A, WAV သို့မဟုတ် OGG ဖိုင် ရွေးပေးပါ။",
   reviewHeading: "မျှဝေဖို့ အသင့်ဖြစ်ပြီလား?",
   reviewDescription: "အံ့အားသင့်စရာကို မထုတ်ဝေခင် အရင်ကြည့်ကြည့်ပါ။",
   summaryRecipient: "လက်ခံသူ",

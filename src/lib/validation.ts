@@ -90,6 +90,17 @@ const nullableMusicIdSchema = z
   .optional()
   .transform((value) => value ?? null);
 
+const nullableMusicUrlSchema = z
+  .preprocess(
+    normalizeOptionalString,
+    z
+      .string()
+      .refine(isAllowedMediaUrl, "music URL is not an allowed media URL")
+      .nullable(),
+  )
+  .optional()
+  .transform((value) => value ?? null);
+
 /**
  * Validates the shape of a `WishInput`. Unknown keys (e.g. `friendsWishes`,
  * `songUrl`) are stripped, empty media/music values become `null`, and cover
@@ -114,6 +125,7 @@ export const wishInputSchema = z.object({
     .optional()
     .transform((value) => value ?? null),
   musicId: nullableMusicIdSchema,
+  musicUrl: nullableMusicUrlSchema,
 });
 
 export type ParsedWishInput = z.infer<typeof wishInputSchema>;
@@ -143,6 +155,8 @@ export interface NormalizedWishInput {
   /** Provided cover (member of `photoUrls`) or `photoUrls[0]`. */
   coverUrl: string | null;
   musicId: string | null;
+  /** Custom uploaded song URL; null when a built-in track (or nothing) is selected. */
+  musicUrl: string | null;
 }
 
 /** Validates any input and maps it to the normalized wish fields. */
@@ -159,6 +173,12 @@ export function normalizeWishInput(input: unknown): NormalizedWishInput {
 
   if (data.coverUrl !== null && !data.photoUrls.includes(data.coverUrl)) {
     throw new WishInputError("invalid_cover", "coverUrl must be one of photoUrls");
+  }
+  if (data.musicUrl !== null && data.musicId !== null) {
+    throw new WishInputError(
+      "invalid_input",
+      "choose either musicId or musicUrl, not both",
+    );
   }
 
   const copy = getVibeCopy(data.vibe, data.language);
@@ -178,6 +198,7 @@ export function normalizeWishInput(input: unknown): NormalizedWishInput {
     photos,
     videoUrl: data.videoUrl,
     coverUrl: data.coverUrl ?? data.photoUrls[0],
-    musicId: data.musicId,
+    musicId: data.musicUrl === null ? data.musicId : null,
+    musicUrl: data.musicUrl,
   };
 }

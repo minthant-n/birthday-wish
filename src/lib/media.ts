@@ -5,20 +5,41 @@ export const PHOTO_TARGET_BYTES = 500_000;
 export const PHOTO_MAX_BYTES = 1_500_000;
 export const VIDEO_MAX_BYTES = 20 * 1024 * 1024;
 export const VIDEO_MAX_SECONDS = 15;
+export const AUDIO_MAX_BYTES = 5 * 1024 * 1024;
+export const AUDIO_MAX_SECONDS = 30;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"] as const;
+export const AUDIO_TYPES = [
+  "audio/mpeg",
+  "audio/mp4",
+  "audio/wav",
+  "audio/ogg",
+] as const;
 
 export const WISH_MEDIA_BUCKET = "wish-media";
 export const SUPABASE_STORAGE_PUBLIC_SEGMENT = `/storage/v1/object/public/${WISH_MEDIA_BUCKET}/`;
 
 export type PhotoContentType = (typeof PHOTO_TYPES)[number];
 export type VideoContentType = (typeof VIDEO_TYPES)[number];
-export type MediaContentType = PhotoContentType | VideoContentType;
-export type UploadKind = "photo" | "video";
+export type AudioContentType = (typeof AUDIO_TYPES)[number];
+export type MediaContentType = PhotoContentType | VideoContentType | AudioContentType;
+export type UploadKind = "photo" | "video" | "audio";
 
-const MEDIA_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "mp4", "webm", "mov"] as const;
+const MEDIA_EXTENSIONS = [
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "mp4",
+  "webm",
+  "mov",
+  "mp3",
+  "m4a",
+  "wav",
+  "ogg",
+] as const;
 
-/** Local uploads are named `<uuid>-photo.<ext>` / `<uuid>-video.<ext>`; this is the generic media name pattern. */
+/** Local uploads are named `<uuid>-photo.<ext>` / `<uuid>-video.<ext>` / `<uuid>-audio.<ext>`. */
 export const UPLOAD_NAME_PATTERN = new RegExp(
   `^[a-z0-9-]+\\.(?:${MEDIA_EXTENSIONS.join("|")})$`,
 );
@@ -33,6 +54,10 @@ const CONTENT_TYPE_TO_EXTENSION: Record<MediaContentType, string> = {
   "video/mp4": "mp4",
   "video/webm": "webm",
   "video/quicktime": "mov",
+  "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/wav": "wav",
+  "audio/ogg": "ogg",
 };
 
 const EXTENSION_TO_CONTENT_TYPE: Record<string, MediaContentType> = {
@@ -43,6 +68,22 @@ const EXTENSION_TO_CONTENT_TYPE: Record<string, MediaContentType> = {
   mp4: "video/mp4",
   webm: "video/webm",
   mov: "video/quicktime",
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+};
+
+/** Common browser/OS aliases for the canonical audio types above. */
+const CONTENT_TYPE_ALIASES: Record<string, string> = {
+  "audio/x-m4a": "audio/mp4",
+  "audio/m4a": "audio/mp4",
+  "audio/x-wav": "audio/wav",
+  "audio/wave": "audio/wav",
+  "audio/vnd.wave": "audio/wav",
+  "audio/mp3": "audio/mpeg",
+  "audio/x-mp3": "audio/mpeg",
+  "audio/x-ogg": "audio/ogg",
 };
 
 export type UploadValidationErrorCode =
@@ -60,14 +101,15 @@ export class UploadValidationError extends Error {
   }
 }
 
-/** Lowercase the MIME type and drop any parameters (e.g. `; charset=...`). */
+/** Lowercase the MIME type, drop parameters and fold common audio aliases. */
 export function normalizeContentType(contentType: string): string {
-  return contentType.split(";")[0].trim().toLowerCase();
+  const base = contentType.split(";")[0].trim().toLowerCase();
+  return CONTENT_TYPE_ALIASES[base] ?? base;
 }
 
 export function extensionForContentType(contentType: string): string | null {
   const normalized = normalizeContentType(contentType);
-  if (!isPhotoOrVideoType(normalized)) return null;
+  if (!isMediaContentType(normalized)) return null;
   return CONTENT_TYPE_TO_EXTENSION[normalized];
 }
 
@@ -82,9 +124,9 @@ export function kindFromUploadName(name: string): UploadKind | null {
   if (!isValidUploadName(name)) return null;
   const contentType = contentTypeForUploadName(name);
   if (!contentType) return null;
-  return (VIDEO_TYPES as readonly string[]).includes(contentType)
-    ? "video"
-    : "photo";
+  if ((VIDEO_TYPES as readonly string[]).includes(contentType)) return "video";
+  if ((AUDIO_TYPES as readonly string[]).includes(contentType)) return "audio";
+  return "photo";
 }
 
 export function isValidUploadName(name: string): boolean {
@@ -102,11 +144,16 @@ export function isAllowedContentType(
   if (kind === "video") {
     return (VIDEO_TYPES as readonly string[]).includes(normalized);
   }
+  if (kind === "audio") {
+    return (AUDIO_TYPES as readonly string[]).includes(normalized);
+  }
   return false;
 }
 
 export function maxBytesForKind(kind: UploadKind): number {
-  return kind === "video" ? VIDEO_MAX_BYTES : PHOTO_MAX_BYTES;
+  if (kind === "video") return VIDEO_MAX_BYTES;
+  if (kind === "audio") return AUDIO_MAX_BYTES;
+  return PHOTO_MAX_BYTES;
 }
 
 export function maxBytesForUploadName(name: string): number | null {
@@ -124,7 +171,7 @@ export function validateUpload(
   contentType: string,
   size: number,
 ): MediaContentType {
-  if (kind !== "photo" && kind !== "video") {
+  if (kind !== "photo" && kind !== "video" && kind !== "audio") {
     throw new UploadValidationError("invalid_upload", "unknown upload kind");
   }
   if (
@@ -145,7 +192,7 @@ export function validateUpload(
   return normalizeContentType(contentType) as MediaContentType;
 }
 
-function isPhotoOrVideoType(value: string): value is MediaContentType {
+function isMediaContentType(value: string): value is MediaContentType {
   return Object.prototype.hasOwnProperty.call(CONTENT_TYPE_TO_EXTENSION, value);
 }
 

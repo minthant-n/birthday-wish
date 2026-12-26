@@ -35,7 +35,7 @@ function parseSignBody(value: unknown): SignUploadBody | null {
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
   const { kind, contentType, size } = record;
-  if (kind !== "photo" && kind !== "video") return null;
+  if (kind !== "photo" && kind !== "video" && kind !== "audio") return null;
   if (typeof contentType !== "string" || typeof size !== "number") return null;
   return { kind, contentType, size };
 }

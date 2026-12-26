@@ -55,6 +55,7 @@ export interface Wish {
   videoUrl: string | null;
   coverUrl: string | null;       // render falls back to photos[0].url
   musicId: string | null;        // id in MUSIC_TRACKS or null
+  musicUrl?: string | null;      // custom uploaded song URL (mutually exclusive with musicId)
   songUrl?: string | null;       // legacy/seed direct URL only (Myat Noe seed)
   friendsWishes?: FriendWish[];  // legacy/seed only, render-only
   createdAt: string;             // ISO 8601
@@ -72,6 +73,7 @@ export interface WishInput {
   videoUrl?: string | null;
   coverUrl?: string | null; // must be one of photoUrls or null/omitted → photos[0]
   musicId?: string | null;  // MUSIC_TRACKS id or null/omitted
+  musicUrl?: string | null; // custom audio media URL; mutually exclusive with musicId
 }
 
 /** Server-only record — never send to a client. */
@@ -97,6 +99,7 @@ export interface NormalizedWishInput {
   videoUrl: string | null;
   coverUrl: string | null;    // provided (must be in photoUrls) or photoUrls[0]
   musicId: string | null;
+  musicUrl: string | null;    // custom uploaded song URL, or null
 }
 ```
 
@@ -107,6 +110,7 @@ Rules:
 - `videoUrl`: empty string → `null`; otherwise must pass `isAllowedMediaUrl`.
 - `coverUrl`: empty/omitted → `photoUrls[0]`; if present it must be one of `photoUrls` (else 400 `invalid_cover`).
 - `musicId`: empty/omitted → `null`; otherwise must exist in `MUSIC_TRACKS` (else 400).
+- `musicUrl`: empty/omitted → `null`; otherwise must pass `isAllowedMediaUrl` (audio extensions included). Supplying both `musicId` and `musicUrl` → 400 `invalid_input`; when `musicUrl` is set the normalized `musicId` becomes `null`.
 - `senderName`: omitted/empty → `""`.
 - On update, `vibe`/`language`/`photoUrls` may change; `friendsWishes` and `songUrl` are never accepted from input and are preserved from the existing record by the store update.
 
@@ -128,15 +132,18 @@ export const PHOTO_TARGET_BYTES = 500_000;   // browser compression target
 export const PHOTO_MAX_BYTES = 1_500_000;    // accepted upload hard limit
 export const VIDEO_MAX_BYTES = 20 * 1024 * 1024;
 export const VIDEO_MAX_SECONDS = 15;
+export const AUDIO_MAX_BYTES = 5 * 1024 * 1024;   // custom song hard limit
+export const AUDIO_MAX_SECONDS = 30;             // enforced in the browser (duration metadata); server checks type + size
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"] as const;
-export type UploadKind = "photo" | "video";
+export const AUDIO_TYPES = ["audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg"] as const;
+export type UploadKind = "photo" | "video" | "audio";
 export function isAllowedMediaUrl(url: string): boolean;
 ```
 
 `isAllowedMediaUrl` accepts exactly:
 
-1. Local fallback: `/api/media/<name>` where `<name>` matches `/^[a-z0-9-]+\.(jpg|jpeg|png|webp|mp4|webm|mov)$/`.
+1. Local fallback: `/api/media/<name>` where `<name>` matches `/^[a-z0-9-]+\.(jpg|jpeg|png|webp|mp4|webm|mov|mp3|m4a|wav|ogg)$/` (content-type aliases like `audio/x-m4a`, `audio/x-wav`, `audio/mp3` fold to the canonical `AUDIO_TYPES` values).
 2. Supabase Storage (when `NEXT_PUBLIC_SUPABASE_URL` is set): prefix `${NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/wish-media/` followed by a safe path (no `..`, no whitespace/newlines).
 
 ## 3. Store & upload adapters
@@ -207,8 +214,8 @@ export interface UploadSigner {
 
 - `import "server-only"`; never imported by client components.
 - Client: `createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })`.
-- Table `public.wishes` (snake_case columns): `id, slug, vibe, language, recipient_name, sender_name, message_paragraphs (jsonb), photos (jsonb), video_url, cover_url, music_id, song_url, friends_wishes (jsonb), manage_token_hash, ip_hash, created_at, updated_at`.
-- Storage bucket `wish-media` (public). Upload path: `photos/<uuid>.<ext>` or `videos/<uuid>.<ext>`.
+- Table `public.wishes` (snake_case columns): `id, slug, vibe, language, recipient_name, sender_name, message_paragraphs (jsonb), photos (jsonb), video_url, cover_url, music_id, music_url, song_url, friends_wishes (jsonb), manage_token_hash, ip_hash, created_at, updated_at` (`music_url` added by `0002_music_url.sql`).
+- Storage bucket `wish-media` (public). Upload path: `photos/<uuid>.<ext>`, `videos/<uuid>.<ext>` or `audio/<uuid>.<ext>`.
 - `createUploadTarget`: validate kind/contentType/size against caps first (also done in route), then `supabase.storage.from("wish-media").createSignedUploadUrl(path)` and `getPublicUrl(path)`. Return the Supabase target shape above using the signed-upload data (path + uploadToken) and the public URL.
 - `deleteByUrls`: derive storage paths from public URLs with the bucket prefix, then `storage.from("wish-media").remove(paths)`; ignore errors.
 - Migration SQL in `supabase/migrations/0001_init.sql`:
@@ -375,8 +382,10 @@ export function getTracksForVibe(vibe: VibeId): MusicTrack[];
 
 - Files: `public/music/<id>.mp3` — four original, license-free synthesized loops (romantic-bloom, romantic-lullaby, bestie-sunshine, bestie-confetti), ~30–40 s, 128 kbps MP3; served as static assets.
 - Planned ids: `romantic-bloom`, `romantic-lullaby` (vibes: romantic), `bestie-sunshine`, `bestie-confetti` (vibes: bestie).
-- The wizard offers `getTracksForVibe(vibe)` + "No music" (`musicId = null`), each track with a round play/pause preview button (`create-form__play-button`).
-- The recipient song page resolves the track (`getMusicTrack(wish.musicId)?.url ?? wish.songUrl ?? null`); `null` hides the CD player controls but still shows the page + lines.
+- The wizard offers `getTracksForVibe(vibe)` + "No music" (`musicId = null`) + **"Upload your own music"** (custom song, `musicUrl`), each built-in track and the custom item with a round play/pause preview button (`create-form__play-button`).
+- Custom songs: `validateAudioFile(file)` (browser: canonical audio type via `isAllowedContentType("audio", …)`, size ≤ `AUDIO_MAX_BYTES`, duration via `<audio>` metadata ≤ `AUDIO_MAX_SECONDS`, returns `{ durationSeconds }`; error codes `unsupported_audio` / `audio_too_large` / `audio_too_long`), uploaded with `uploadMedia(file, "audio")`. Selecting a built-in track or "No music" clears the uploaded item; uploading a custom song clears `musicId`.
+- The recipient song page resolves audio as `wish.musicUrl ?? getMusicTrack(wish.musicId)?.url ?? wish.songUrl ?? null`; `null` hides the CD player controls but still shows the page + lines.
+- The manage DELETE route collects `musicUrl` among owned media so custom songs are removed from Storage/local uploads with the wish.
 
 ## 7. i18n for studio UI (`src/lib/i18n.ts`, `src/lib/use-ui-locale.ts`)
 
@@ -420,9 +429,9 @@ The ported `App.jsx` becomes a client component:
   1. **Who** — recipientName*, senderName, vibe cards (name + tagline + palette dots), wish language (English / မြန်မာ, default = UI locale).
   2. **Message** — textarea (max 2000, shows paragraph count), 3 starter-message buttons from `vibe.defaultMessages[language]` (replace textarea content after confirm if non-empty).
   3. **Photos & clip** — photo file input (multiple, `image/jpeg,image/png,image/webp`), each compressed with `compressImage(file)` → preview thumbnails, remove, cover selector (default first). Clip input (`video/mp4,video/webm,video/quicktime`): if size > 20 MB or duration > 15 s reject with a clear message; preview + remove.
-  4. **Music** — `getTracksForVibe(vibe)` + "No music"; each row has play/pause preview (one `<audio>` at a time).
+  4. **Music** — `getTracksForVibe(vibe)` + "No music" + "Upload your own music" dropzone (`data-testid="music-input"`, accepts MP3/M4A/WAV/OGG; shows name + duration chip + play/pause preview + remove once uploaded); one `<audio>` at a time; validation errors appear in the step alert.
   5. **Review & publish** — summary; "Preview wish" opens a full-screen overlay with `<WishExperience wish={draftWish} preview />` (draft photos = blob URLs for local files or existing URLs; labels/sides computed like the server); Publish button.
-- Publish: `uploadMedia` sequentially for photos (in order) + clip (progress text), then `POST /api/wishes` with `WishInput`; on success show the **Success screen** (same page, state): share link `${origin}/w/${slug}`, Copy link, native share button when `navigator.share` exists, manage link `${origin}/manage/${manageToken}`, save `{ slug, manageToken }` to `localStorage["wishbooth:managed"]`, "Create another" resets. Errors keep the user's inputs and allow retry.
+- Publish: `uploadMedia` sequentially for photos (in order), clip, and custom song (progress text; `musicId` is sent as `null` when `musicUrl` is uploaded), then `POST /api/wishes` with `WishInput`; on success show the **Success screen** (same page, state): share link `${origin}/w/${slug}`, Copy link, native share button when `navigator.share` exists, manage link `${origin}/manage/${manageToken}`, save `{ slug, manageToken }` to `localStorage["wishbooth:managed"]`, "Create another" resets. Errors keep the user's inputs and allow retry.
 - Edit mode (T5): prefill from `initialWish`; existing media shown as URLs; adding new media compresses + uploads on save; removing existing media just drops the URL from the payload; cover falls back to first remaining photo; Save → `PUT /api/manage/[token]`; Delete → confirm → `DELETE /api/manage/[token]`.
 - `compressImage(file)` (`src/lib/image-compress.ts`, browser-only): decode via `createImageBitmap` (fallback `Image`), scale so max edge ≤ 1600 px, encode JPEG (quality 0.82, step down to 0.75/0.65/0.55, then dims 1280/1024) until ≤ 500 KB; returns a new `File` named `*.jpg`. Decode failure → throw `Error("unsupported_image")`.
 - `validateVideoFile(file)` (browser): size ≤ 20 MB, type allowed, duration via `<video>` metadata ≤ 15 s.

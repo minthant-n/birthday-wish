@@ -1,10 +1,13 @@
 import {
+  AUDIO_MAX_BYTES,
+  AUDIO_MAX_SECONDS,
   PHOTO_MAX_EDGE,
   PHOTO_TARGET_BYTES,
   PHOTO_TYPES,
   VIDEO_MAX_BYTES,
   VIDEO_MAX_SECONDS,
   VIDEO_TYPES,
+  isAllowedContentType,
 } from "./media";
 
 interface DecodedImage {
@@ -176,4 +179,61 @@ export async function validateVideoFile(file: File): Promise<void> {
     video.onerror = () => finish(new Error("unsupported_video"));
     video.src = objectUrl;
   });
+}
+
+/** Read an audio file's duration in seconds via metadata (browser-only). */
+function readAudioDuration(file: File): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const audio = document.createElement("audio");
+    const objectUrl = URL.createObjectURL(file);
+    let settled = false;
+    let timer = 0;
+
+    const finish = (value?: number, error?: Error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      audio.removeAttribute("src");
+      audio.load();
+      URL.revokeObjectURL(objectUrl);
+      if (error) reject(error);
+      else resolve(value ?? 0);
+    };
+
+    timer = window.setTimeout(
+      () => finish(undefined, new Error("unsupported_audio")),
+      15000,
+    );
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () => {
+      const duration = audio.duration;
+      if (!Number.isFinite(duration) || duration <= 0) {
+        finish(undefined, new Error("unsupported_audio"));
+      } else {
+        finish(duration);
+      }
+    };
+    audio.onerror = () => finish(undefined, new Error("unsupported_audio"));
+    audio.src = objectUrl;
+  });
+}
+
+/**
+ * Validate a custom song upload (type, size and duration caps).
+ * Returns the duration in seconds so the wizard can show it.
+ */
+export async function validateAudioFile(
+  file: File,
+): Promise<{ durationSeconds: number }> {
+  if (!isAllowedContentType("audio", file.type)) {
+    throw new Error("unsupported_audio");
+  }
+  if (file.size > AUDIO_MAX_BYTES) {
+    throw new Error("audio_too_large");
+  }
+  const durationSeconds = await readAudioDuration(file);
+  if (durationSeconds > AUDIO_MAX_SECONDS) {
+    throw new Error("audio_too_long");
+  }
+  return { durationSeconds };
 }

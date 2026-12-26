@@ -27,6 +27,7 @@ export function toPublicWish(record: WishRecord): Wish {
     videoUrl: record.videoUrl,
     coverUrl: record.coverUrl,
     musicId: record.musicId,
+    musicUrl: record.musicUrl ?? null,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   };
