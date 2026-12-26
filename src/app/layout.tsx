@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
+import { getSiteUrl } from "../lib/site";
 import "./globals.css";
 import "../styles.scss";
 
 export const metadata: Metadata = {
+  // Resolves relative OG/Twitter image URLs for every route, including the
+  // not-found render where the wish page's generateMetadata returns {}.
+  metadataBase: getSiteUrl(),
   title: "WishBooth — Birthday wish studio",
   description:
     "Make a lovely animated birthday wish page with photos, a letter and a song — share it with a link.",
@@ -24,7 +29,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
