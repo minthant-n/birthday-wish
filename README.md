@@ -45,8 +45,9 @@ npm run smoke        # E2E HTTP smoke test against a running server (BASE_URL)
 | T2 | 2 | Domain model, vibe configs (romantic + bestie, en + my), validation, local + Supabase store adapters, SQL migration |
 | T3a | 3 | Recipient experience: Bestie palette/theming, Burmese copy wiring, optional sections, WebGL fallback (V7-69) |
 | T3b | 3 | Store-backed `/w/[slug]`, wish lookup, per-wish metadata + OG image, smoke part 1 (V7-74) — parallel with T3a |
-| T4 | 4 | `/create` wizard (compress, upload, preview, publish), upload + create APIs, success screen |
-| T5 | 5 | `/manage/[token]` edit/delete, manage APIs, guardrails |
+| T4a | 4 | Upload + create APIs and smoke part 2 (V7-70) — parallel with T4b |
+| T4b | 4 | Creator wizard `/create` UI, browser helpers, English studio copy (V7-75) — parallel with T4a |
+| T5 | 5 | `/manage/[token]` edit/delete, manage APIs, guardrails (V7-71) |
 | T6 | 6 | Bilingual landing page, Burmese UI copy, branding/readme polish |
 | T7 | 7 | Seed Myat Noe wish into Supabase Storage, drop heavy media from git, deploy + production smoke |
 
