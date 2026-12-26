@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// WishBooth smoke test — part 2 (T4a): part 1 checks (wish lookup, metadata + OG
-// image, fixture store read) plus the create flow over HTTP: upload sign → local
-// PUT sink → GET media (bytes, content-type, Range), upload-sign errors, create a
-// wish from two uploaded photos, created-wish page + OG image, invalid creates.
-// Manage checks arrive with T5.
+// WishBooth smoke test — part 3 (T5a): part 1 checks (wish lookup, metadata + OG
+// image, fixture store read), part 2 create flow over HTTP (upload sign → local
+// PUT sink → GET media with bytes/content-type/Range, upload-sign errors, create
+// a wish from two uploaded photos, created-wish page + OG image, invalid
+// creates), and part 3 manage flow on the created wish (GET manage view with no
+// secret fields, PUT edit reflected on the live page, invalid PUTs, unknown
+// token 404s, DELETE 204 + media cleanup + subsequent 404s).
 //
 // Run against a built server in local-store mode. The server needs
 // ALLOW_LOCAL_STORE=true (production build) and the SAME WISH_DATA_DIR that
@@ -20,7 +22,7 @@
 // and created-wish OG images only render when the build's site URL matches this
 // server's origin.
 
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const baseUrl = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -81,6 +83,44 @@ async function postJson(route, body) {
   return { status: response.status, json, text };
 }
 
+/** JSON request for any method (GET/DELETE send no body unless rawBody is set). */
+async function sendJson(method, route, body, options = {}) {
+  const payload =
+    options.rawBody !== undefined
+      ? options.rawBody
+      : body === undefined
+        ? undefined
+        : JSON.stringify(body);
+  const response = await fetch(new URL(route, baseUrl), {
+    method,
+    headers: payload === undefined ? undefined : { "content-type": "application/json" },
+    body: payload,
+    redirect: "manual",
+  });
+  const text = await response.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+  return {
+    status: response.status,
+    json,
+    text,
+    cacheControl: response.headers.get("cache-control") ?? "",
+  };
+}
+
+async function fileExists(filePath) {
+  try {
+    await stat(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function decodeEntities(value) {
   return value
     .replace(/&lt;/g, "<")
@@ -138,7 +178,7 @@ function buildFixture() {
 }
 
 async function run() {
-  console.log(`WishBooth smoke (part 2) — ${baseUrl}`);
+  console.log(`WishBooth smoke (part 3) — ${baseUrl}`);
   console.log(`WISH_DATA_DIR=${dataDir}`);
 
   // 1. Landing page
@@ -479,6 +519,217 @@ async function run() {
         badCover.status === 400 && badCover.json?.error === "invalid_cover",
         `status ${badCover.status} body ${badCover.text}`,
       );
+
+      // 6. Manage APIs by secret link (part 3)
+      if (typeof createdSlug === "string" && typeof createdToken === "string") {
+        const manageRoute = `/api/manage/${createdToken}`;
+        const uploadsDir = path.join(dataDir, "uploads");
+        const mediaNames = [photoOne, photoTwo].map((url) =>
+          url.slice("/api/media/".length),
+        );
+
+        // 6a. GET manage view: public wish payload only
+        const view = await sendJson("GET", manageRoute);
+        check(
+          "GET /api/manage/<token> -> 200 { wish } for the created slug",
+          view.status === 200 && view.json?.wish?.slug === createdSlug,
+          `status ${view.status} body ${view.text}`,
+        );
+        check(
+          "GET /api/manage/<token> returns the created wish fields",
+          view.json?.wish?.recipientName === "Smoke Created" &&
+            view.json?.wish?.senderName === "" &&
+            Array.isArray(view.json?.wish?.photos) &&
+            view.json.wish.photos.length === 2 &&
+            Array.isArray(view.json?.wish?.messageParagraphs) &&
+            view.json.wish.messageParagraphs.length === 2,
+          `body ${view.text}`,
+        );
+        check(
+          "manage GET response has Cache-Control no-store",
+          view.cacheControl === "no-store",
+          `cache-control ${JSON.stringify(view.cacheControl)}`,
+        );
+        const viewWishKeys =
+          view.json?.wish && typeof view.json.wish === "object"
+            ? Object.keys(view.json.wish)
+            : [];
+        check(
+          "manage GET exposes no manageTokenHash, ipHash, id or raw token",
+          viewWishKeys.length > 0 &&
+            !viewWishKeys.includes("manageTokenHash") &&
+            !viewWishKeys.includes("ipHash") &&
+            !viewWishKeys.includes("id") &&
+            !view.text.includes("manageTokenHash") &&
+            !view.text.includes("ipHash") &&
+            !view.text.includes(createdToken),
+          `keys ${viewWishKeys.join(",")}`,
+        );
+
+        const editBody = {
+          recipientName: "Smoke Edited",
+          senderName: "Edited",
+          vibe: "bestie",
+          language: "en",
+          message:
+            "An edited birthday message from the WishBooth smoke test!\n\nSecond paragraph after the edit.",
+          photoUrls: [photoOne, photoTwo],
+          musicId: null,
+        };
+
+        // 6b. Malformed JSON -> 400 invalid_input
+        const badJson = await sendJson("PUT", manageRoute, undefined, {
+          rawBody: "{not-json",
+        });
+        check(
+          "PUT /api/manage/<token> with malformed JSON -> 400 invalid_input",
+          badJson.status === 400 && badJson.json?.error === "invalid_input",
+          `status ${badJson.status} body ${badJson.text}`,
+        );
+
+        // 6c. Valid edit -> 200, reflected on the live wish page
+        const edited = await sendJson("PUT", manageRoute, editBody);
+        check(
+          "PUT /api/manage/<token> -> 200 { wish } with new recipientName + senderName",
+          edited.status === 200 &&
+            edited.json?.wish?.slug === createdSlug &&
+            edited.json?.wish?.recipientName === "Smoke Edited" &&
+            edited.json?.wish?.senderName === "Edited",
+          `status ${edited.status} body ${edited.text}`,
+        );
+        check(
+          "PUT preserves slug, createdAt and photo URLs; updates paragraphs",
+          edited.json?.wish?.createdAt === view.json?.wish?.createdAt &&
+            JSON.stringify(edited.json?.wish?.photos?.map((photo) => photo.url)) ===
+              JSON.stringify([photoOne, photoTwo]) &&
+            Array.isArray(edited.json?.wish?.messageParagraphs) &&
+            edited.json.wish.messageParagraphs.length === 2 &&
+            edited.json.wish.messageParagraphs[0] ===
+              "An edited birthday message from the WishBooth smoke test!",
+          `body ${edited.text}`,
+        );
+
+        const editedPage = await fetchText(`/w/${createdSlug}`);
+        check(
+          `GET /w/${createdSlug} after edit -> 200 containing "Smoke Edited"`,
+          editedPage.status === 200 && editedPage.body.includes("Smoke Edited"),
+          `status ${editedPage.status}`,
+        );
+        const editedOgTitle = metaContent(editedPage.body, "property", "og:title");
+        check(
+          "edited wish og:title is \"Happy Birthday Smoke Edited ♥\"",
+          editedOgTitle === "Happy Birthday Smoke Edited ♥",
+          `got ${JSON.stringify(editedOgTitle)}`,
+        );
+
+        // 6d. Invalid edits -> 400 and no state change
+        const onePhotoEdit = await sendJson("PUT", manageRoute, {
+          ...editBody,
+          photoUrls: [photoOne],
+        });
+        check(
+          "PUT /api/manage/<token> with 1 photo -> 400 invalid_input",
+          onePhotoEdit.status === 400 && onePhotoEdit.json?.error === "invalid_input",
+          `status ${onePhotoEdit.status} body ${onePhotoEdit.text}`,
+        );
+
+        const badCoverEdit = await sendJson("PUT", manageRoute, {
+          ...editBody,
+          coverUrl: "/api/media/not-in-photo-urls.jpg",
+        });
+        check(
+          "PUT /api/manage/<token> with coverUrl not in photoUrls -> 400 invalid_cover",
+          badCoverEdit.status === 400 && badCoverEdit.json?.error === "invalid_cover",
+          `status ${badCoverEdit.status} body ${badCoverEdit.text}`,
+        );
+
+        const afterInvalidEdits = await sendJson("GET", manageRoute);
+        check(
+          "invalid PUTs leave the wish unchanged",
+          afterInvalidEdits.status === 200 &&
+            afterInvalidEdits.json?.wish?.recipientName === "Smoke Edited" &&
+            afterInvalidEdits.json?.wish?.photos?.length === 2,
+          `status ${afterInvalidEdits.status} body ${afterInvalidEdits.text}`,
+        );
+
+        // 6e. Unknown 32-char token -> 404 on GET/PUT/DELETE
+        const unknownManageRoute = `/api/manage/${"a".repeat(32)}`;
+        const unknownGet = await sendJson("GET", unknownManageRoute);
+        check(
+          "GET /api/manage/<unknown 32-char token> -> 404 not_found",
+          unknownGet.status === 404 && unknownGet.json?.error === "not_found",
+          `status ${unknownGet.status} body ${unknownGet.text}`,
+        );
+        const unknownPut = await sendJson("PUT", unknownManageRoute, editBody);
+        check(
+          "PUT /api/manage/<unknown 32-char token> -> 404 not_found",
+          unknownPut.status === 404 && unknownPut.json?.error === "not_found",
+          `status ${unknownPut.status} body ${unknownPut.text}`,
+        );
+        const unknownDelete = await sendJson("DELETE", unknownManageRoute);
+        check(
+          "DELETE /api/manage/<unknown 32-char token> -> 404 not_found",
+          unknownDelete.status === 404 && unknownDelete.json?.error === "not_found",
+          `status ${unknownDelete.status} body ${unknownDelete.text}`,
+        );
+
+        // 6f. DELETE -> 204, then 404s and local media cleanup
+        const mediaBeforeDelete = await Promise.all(
+          mediaNames.map((name) => fileExists(path.join(uploadsDir, name))),
+        );
+        check(
+          "uploaded media files exist before DELETE",
+          mediaBeforeDelete.every(Boolean),
+          mediaNames.join(","),
+        );
+
+        const deleted = await sendJson("DELETE", manageRoute);
+        check(
+          "DELETE /api/manage/<token> -> 204 empty body",
+          deleted.status === 204 && deleted.text === "",
+          `status ${deleted.status} body ${JSON.stringify(deleted.text)}`,
+        );
+        check(
+          "manage DELETE response has Cache-Control no-store",
+          deleted.cacheControl === "no-store",
+          `cache-control ${JSON.stringify(deleted.cacheControl)}`,
+        );
+
+        const gonePage = await fetchText(`/w/${createdSlug}`);
+        check(
+          `GET /w/${createdSlug} after DELETE -> 404`,
+          gonePage.status === 404,
+          `status ${gonePage.status}`,
+        );
+        const goneManage = await sendJson("GET", manageRoute);
+        check(
+          "GET /api/manage/<token> after DELETE -> 404 not_found",
+          goneManage.status === 404 && goneManage.json?.error === "not_found",
+          `status ${goneManage.status} body ${goneManage.text}`,
+        );
+        const repeatPut = await sendJson("PUT", manageRoute, editBody);
+        check(
+          "repeated PUT /api/manage/<token> after DELETE -> 404 not_found",
+          repeatPut.status === 404 && repeatPut.json?.error === "not_found",
+          `status ${repeatPut.status} body ${repeatPut.text}`,
+        );
+        const repeatDelete = await sendJson("DELETE", manageRoute);
+        check(
+          "repeated DELETE /api/manage/<token> -> 404 not_found",
+          repeatDelete.status === 404 && repeatDelete.json?.error === "not_found",
+          `status ${repeatDelete.status} body ${repeatDelete.text}`,
+        );
+
+        const mediaRemaining = [];
+        for (const name of mediaNames) {
+          if (await fileExists(path.join(uploadsDir, name))) mediaRemaining.push(name);
+        }
+        check(
+          "DELETE removed the uploaded media files from the local uploads dir",
+          mediaRemaining.length === 0,
+          `still present: ${mediaRemaining.join(",")}`,
+        );
+      }
     }
   } finally {
     if (createdWishFile) await rm(createdWishFile, { force: true });
