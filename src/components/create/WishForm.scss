@@ -367,6 +367,13 @@
       border-color: #a1465f;
       color: #a1465f;
     }
+
+    &--link {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
   }
 
   &__link-button {

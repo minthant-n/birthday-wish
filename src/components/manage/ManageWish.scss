@@ -1,0 +1,112 @@
+.manage-page {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  overflow-x: hidden;
+
+  &__header {
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+
+  &__brand {
+    font-family: var(--font-cursive);
+    font-size: 1.5rem;
+    color: var(--rose);
+    letter-spacing: 0.02em;
+  }
+
+  &__title {
+    font-family: var(--font-heading);
+    font-size: 1.65rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    line-height: 1.25;
+  }
+
+  &__card {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(139, 74, 90, 0.14);
+    border-radius: 20px;
+    padding: 1.25rem 1rem 1.4rem;
+    box-shadow: 0 12px 32px rgba(139, 74, 90, 0.08);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      opacity: 0.85;
+    }
+  }
+
+  &__subheader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+    text-align: center;
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__view-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--rose);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  &__button {
+    display: inline-block;
+    border: 1px solid rgba(139, 74, 90, 0.3);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--rose);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.65rem 1rem;
+    text-decoration: none;
+    cursor: pointer;
+
+    &--primary {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: var(--cream);
+    }
+  }
+}
+
+@media (min-width: 720px) {
+  .manage-page {
+    padding: 2rem 1.5rem 4rem;
+
+    &__title {
+      font-size: 2.1rem;
+    }
+  }
+}
