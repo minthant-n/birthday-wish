@@ -110,7 +110,7 @@ docs/                        product-spec.md, architecture.md
 | T4a | V7-70 | Done | V7-68, V7-69, V7-74 | Upload + create APIs and smoke part 2 — parallel with T4b |
 | T4b | V7-75 | Done | V7-68, V7-69, V7-74 | Creator wizard `/create` UI, browser helpers, English studio copy — parallel with T4a |
 | T5a | V7-71 | Done | V7-70, V7-75 | Manage APIs (GET/PUT/DELETE by secret link) and smoke part 3 — parallel with T5b |
-| T5b | V7-76 | Ready | V7-70, V7-75 | Secret manage page /manage/[token] + edit-mode polish — parallel with T5a |
+| T5b | V7-76 | Done | V7-70, V7-75 | Secret manage page /manage/[token] + edit-mode polish — parallel with T5a |
 | T6 | V7-72 | Backlog | V7-71, V7-76 | Studio landing page, Burmese studio UI, branding polish |
 | T7 | V7-73 | Backlog | V7-72 | Seed Myat Noe into Supabase, media cleanup, deploy + production smoke |
 
