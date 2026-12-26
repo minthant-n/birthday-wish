@@ -1,5 +1,9 @@
 .thinking-page {
-  background: linear-gradient(135deg, #fff5f7 0%, #fdf6ee 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--blush) 10%, var(--cream)) 0%,
+    var(--page-gradient-end) 100%
+  );
   padding: 1.25rem;
   padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
   text-align: center;
@@ -14,7 +18,7 @@
   backdrop-filter: blur(10px);
   padding: 1.75rem 1.25rem;
   border-radius: 28px;
-  box-shadow: 0 20px 40px rgba(139, 74, 90, 0.1);
+  box-shadow: 0 20px 40px color-mix(in srgb, var(--rose) 10%, transparent);
   max-width: 500px;
   width: 100%;
   border: 2px solid white;
@@ -62,6 +66,10 @@
 
   &.spinning {
     animation: cdSpin 4s linear infinite;
+  }
+
+  &--static {
+    cursor: default;
   }
 }
 
@@ -133,11 +141,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(139, 74, 90, 0.3);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--rose) 30%, transparent);
 
   &:hover {
     transform: scale(1.05);
-    box-shadow: 0 6px 20px rgba(139, 74, 90, 0.4);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--rose) 40%, transparent);
   }
 
   &.playing {

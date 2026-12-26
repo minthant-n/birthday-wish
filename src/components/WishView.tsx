@@ -7,7 +7,7 @@ import FriendWishes from "./FriendWishes";
 import BloomingFlower from "./BloomingFlower";
 import JourneyProgress from "./JourneyProgress";
 import type { Wish } from "../lib/types";
-import type { VibeCopy } from "../lib/vibes";
+import type { VibeColors, VibeCopy } from "../lib/vibes";
 import "./Wish.scss";
 
 function LilyDrop({ delay = 0, size = 28 }: { delay?: number; size?: number }) {
@@ -37,12 +37,16 @@ function LilyDrop({ delay = 0, size = 28 }: { delay?: number; size?: number }) {
   );
 }
 
-function burstConfetti(originX = 0.5, originY = 0.5) {
+function burstConfetti(
+  colors: string[],
+  originX = 0.5,
+  originY = 0.5,
+) {
   confetti({
     particleCount: 40,
     spread: 70,
     origin: { x: originX, y: originY },
-    colors: ["#e8a4b8", "#c9a96e", "#8b4a5a", "#d4a0b0", "#fdf6ee"],
+    colors,
   });
 }
 
@@ -81,6 +85,8 @@ interface WishViewProps {
   wish: Wish;
   copy: VibeCopy;
   active: boolean;
+  confettiColors: string[];
+  flower: VibeColors["flower"];
   onThinking: () => void;
 }
 
@@ -88,6 +94,8 @@ export default function WishView({
   wish,
   copy,
   active,
+  confettiColors,
+  flower,
   onThinking,
 }: WishViewProps) {
   const [revealedPhotos, setRevealedPhotos] = useState(0);
@@ -115,9 +123,9 @@ export default function WishView({
   useEffect(() => {
     if (!active || startedRef.current) return;
     startedRef.current = true;
-    burstConfetti(0.2, 0.55);
-    burstConfetti(0.8, 0.55);
-  }, [active]);
+    burstConfetti(confettiColors, 0.2, 0.55);
+    burstConfetti(confettiColors, 0.8, 0.55);
+  }, [active, confettiColors]);
 
   const handleTypingDone = useCallback(() => {
     setParaTypingDone(true);
@@ -130,10 +138,10 @@ export default function WishView({
       const rect = event.currentTarget.getBoundingClientRect();
       const x = (rect.left + rect.width / 2) / window.innerWidth;
       const y = (rect.top + rect.height / 2) / window.innerHeight;
-      burstConfetti(x, y);
+      burstConfetti(confettiColors, x, y);
       setRevealedPhotos((n) => n + 1);
     },
-    [revealedPhotos],
+    [revealedPhotos, confettiColors],
   );
 
   const handleNextParagraph = useCallback(() => {
@@ -317,6 +325,7 @@ export default function WishView({
       {showBloom && (
         <BloomingFlower
           copy={copy}
+          flower={flower}
           onComplete={onThinking}
           onBack={() => setShowBloom(false)}
         />

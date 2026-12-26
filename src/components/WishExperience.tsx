@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import BgLilyPhotos from "./BgLilyPhotos";
 import PetalParticles from "./PetalParticles";
 import Intro from "./Intro";
 import WishView from "./WishView";
 import ThinkingOfYou from "./ThinkingOfYou";
 import type { Wish } from "../lib/types";
-import { getVibeCopy } from "../lib/vibes";
+import { getVibe, getVibeCopy } from "../lib/vibes";
 
 type ExperiencePage = "intro" | "wish" | "thinking";
 
@@ -18,7 +19,17 @@ interface WishExperienceProps {
 
 export default function WishExperience({ wish }: WishExperienceProps) {
   const [page, setPage] = useState<ExperiencePage>("intro");
+  const vibe = getVibe(wish.vibe);
   const copy = getVibeCopy(wish.vibe, wish.language);
+
+  const themeStyle = {
+    "--cream": vibe.colors.cream,
+    "--blush": vibe.colors.blush,
+    "--rose": vibe.colors.rose,
+    "--gold": vibe.colors.gold,
+    "--muted-rose": vibe.colors.mutedRose,
+    "--page-gradient-end": vibe.colors.pageGradientEnd,
+  } as CSSProperties;
 
   const handleOpen = () => {
     setPage("wish");
@@ -33,9 +44,9 @@ export default function WishExperience({ wish }: WishExperienceProps) {
   };
 
   return (
-    <div className="wish-experience">
+    <div className="wish-experience" style={themeStyle}>
       <BgLilyPhotos />
-      <PetalParticles />
+      <PetalParticles colors={vibe.colors.particles} />
 
       <div className={`page-wrapper ${page === "intro" ? "active" : ""}`}>
         <Intro wish={wish} copy={copy} onOpen={handleOpen} />
@@ -46,6 +57,8 @@ export default function WishExperience({ wish }: WishExperienceProps) {
           wish={wish}
           copy={copy}
           active={page === "wish"}
+          confettiColors={vibe.colors.confetti}
+          flower={vibe.colors.flower}
           onThinking={goToWishes}
         />
       </div>

@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const COLORS = ["#e8a4b8", "#d4a0b0", "#c9a96e", "#fdf6ee", "#ecc5d0"];
+interface PetalParticlesProps {
+  colors: string[];
+}
 
 interface Petal {
   mesh: THREE.Mesh;
@@ -25,7 +27,7 @@ function createPetalShape(): THREE.Shape {
   return shape;
 }
 
-export default function PetalParticles() {
+export default function PetalParticles({ colors }: PetalParticlesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,59 +37,86 @@ export default function PetalParticles() {
     const w = window.innerWidth;
     const h = window.innerHeight;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 1000);
-    camera.position.z = 35;
-
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    const shape = createPetalShape();
-    const petalCount = window.innerWidth < 768 ? 28 : 60;
+    let renderer: THREE.WebGLRenderer | null = null;
+    let scene: THREE.Scene | null = null;
+    let camera: THREE.PerspectiveCamera | null = null;
     const petals: Petal[] = [];
 
-    for (let i = 0; i < petalCount; i++) {
-      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-      const geometry = new THREE.ShapeGeometry(shape);
-      const material = new THREE.MeshBasicMaterial({
-        color: color,
-        transparent: true,
-        opacity: 0.15 + Math.random() * 0.25,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
+    try {
+      // Probe before constructing WebGLRenderer so Three does not log a
+      // console error on devices without WebGL.
+      const probe = document.createElement("canvas");
+      const gl = probe.getContext("webgl2") ?? probe.getContext("webgl");
+      if (!gl) return;
 
-      const mesh = new THREE.Mesh(geometry, material);
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 1000);
+      camera.position.z = 35;
 
-      const scale = 0.15 + Math.random() * 0.35;
-      mesh.scale.set(scale, scale, scale);
-      mesh.position.set(
-        (Math.random() - 0.5) * 60,
-        (Math.random() - 0.5) * 40,
-        (Math.random() - 0.5) * 20 - 5,
-      );
-      mesh.rotation.set(
-        Math.random() * Math.PI * 2,
-        Math.random() * Math.PI * 2,
-        Math.random() * Math.PI * 2,
-      );
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
 
-      petals.push({
-        mesh,
-        rotSpeed: {
-          x: (Math.random() - 0.5) * 0.02,
-          y: (Math.random() - 0.5) * 0.02,
-          z: (Math.random() - 0.5) * 0.02,
-        },
-        driftX: (Math.random() - 0.5) * 0.01,
-        driftY: 0.005 + Math.random() * 0.01,
-        phase: Math.random() * Math.PI * 2,
-      });
+      const shape = createPetalShape();
+      const petalCount = w < 768 ? 28 : 60;
+      const palette = colors.length > 0 ? colors : ["#ffffff"];
 
-      scene.add(mesh);
+      for (let i = 0; i < petalCount; i++) {
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        const geometry = new THREE.ShapeGeometry(shape);
+        const material = new THREE.MeshBasicMaterial({
+          color: color,
+          transparent: true,
+          opacity: 0.15 + Math.random() * 0.25,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+
+        const mesh = new THREE.Mesh(geometry, material);
+
+        const scale = 0.15 + Math.random() * 0.35;
+        mesh.scale.set(scale, scale, scale);
+        mesh.position.set(
+          (Math.random() - 0.5) * 60,
+          (Math.random() - 0.5) * 40,
+          (Math.random() - 0.5) * 20 - 5,
+        );
+        mesh.rotation.set(
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2,
+        );
+
+        petals.push({
+          mesh,
+          rotSpeed: {
+            x: (Math.random() - 0.5) * 0.02,
+            y: (Math.random() - 0.5) * 0.02,
+            z: (Math.random() - 0.5) * 0.02,
+          },
+          driftX: (Math.random() - 0.5) * 0.01,
+          driftY: 0.005 + Math.random() * 0.01,
+          phase: Math.random() * Math.PI * 2,
+        });
+
+        scene.add(mesh);
+      }
+    } catch {
+      // WebGL is unavailable: leave the container empty without crashing.
+      if (renderer) {
+        if (container.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
+        }
+        renderer.dispose();
+      }
+      return;
     }
+
+    const activeRenderer = renderer;
+    const activeScene = scene;
+    const activeCamera = camera;
+    if (!activeRenderer || !activeScene || !activeCamera) return;
 
     let animId = 0;
 
@@ -106,7 +135,7 @@ export default function PetalParticles() {
         }
       });
 
-      renderer.render(scene, camera);
+      activeRenderer.render(activeScene, activeCamera);
       animId = requestAnimationFrame(animate);
     };
 
@@ -115,9 +144,9 @@ export default function PetalParticles() {
     const handleResize = () => {
       const ww = window.innerWidth;
       const wh = window.innerHeight;
-      camera.aspect = ww / wh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(ww, wh);
+      activeCamera.aspect = ww / wh;
+      activeCamera.updateProjectionMatrix();
+      activeRenderer.setSize(ww, wh);
     };
 
     window.addEventListener("resize", handleResize);
@@ -125,12 +154,12 @@ export default function PetalParticles() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
+      if (container.contains(activeRenderer.domElement)) {
+        container.removeChild(activeRenderer.domElement);
       }
-      renderer.dispose();
+      activeRenderer.dispose();
     };
-  }, []);
+  }, [colors]);
 
   return <div ref={containerRef} className="petal-particles" />;
 }

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { Wish } from "../lib/types";
+import { getMusicTrack } from "../lib/music";
 import type { VibeCopy } from "../lib/vibes";
 import "./ThinkingOfYou.scss";
 
@@ -23,10 +24,9 @@ export default function ThinkingOfYou({
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  // T1: direct legacy/seed URL only. T3 switches to musicId track lookup
-  // with songUrl as fallback.
-  const audioUrl = wish.songUrl ?? null;
-  const coverUrl = wish.coverUrl ?? wish.photos[0]?.url ?? null;
+  const audioUrl = getMusicTrack(wish.musicId)?.url ?? wish.songUrl ?? null;
+  const coverUrl =
+    wish.coverUrl ?? wish.photos[0]?.url ?? "/images/cd-cover.jpg";
 
   const togglePlay = () => {
     if (!audioRef.current) return;
@@ -46,12 +46,14 @@ export default function ThinkingOfYou({
 
         <div className="cd-player">
           <div
-            className={`cd-disc ${isPlaying ? "spinning" : ""}`}
+            className={`cd-disc ${isPlaying ? "spinning" : ""} ${audioUrl ? "" : "cd-disc--static"}`}
             onClick={audioUrl ? togglePlay : undefined}
           >
-            {coverUrl && (
-              <img src={coverUrl} alt="Cover" className="cd-cover-art" />
-            )}
+            <img
+              src={coverUrl}
+              alt={copy.photoAlt.replace("{n}", "1")}
+              className="cd-cover-art"
+            />
             <div className="cd-ring"></div>
             <div className="cd-hole"></div>
             <div className="cd-shine"></div>
