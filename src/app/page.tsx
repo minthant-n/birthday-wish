@@ -1,23 +1,32 @@
+import type { Metadata } from "next";
+import LandingPage from "../components/landing/LandingPage";
+import { getSiteUrl } from "../lib/site";
+
+const siteUrl = getSiteUrl();
+const title = "WishBooth — Make a birthday wish they'll never forget";
+const description =
+  "Turn photos, a heartfelt letter, a song and a blooming surprise into one private birthday wish link you can share on Messenger. No account needed, completely free.";
+const ogImage = `${siteUrl}/og-cover.png`;
+
+export const metadata: Metadata = {
+  metadataBase: siteUrl,
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    title,
+    description,
+    images: [{ url: ogImage, width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [ogImage],
+  },
+};
+
 export default function HomePage() {
-  return (
-    <main
-      style={{
-        minHeight: "100dvh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "0.75rem",
-        padding: "2rem",
-        textAlign: "center",
-      }}
-    >
-      <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "2.5rem", margin: 0 }}>
-        WishBooth
-      </h1>
-      <p style={{ margin: 0, opacity: 0.8 }}>
-        The birthday wish studio is being built here, one slice at a time.
-      </p>
-    </main>
-  );
+  return <LandingPage />;
 }
