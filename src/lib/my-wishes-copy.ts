@@ -32,6 +32,7 @@ export interface MyWishesCopy {
   deleteAria: string;
   deleting: string;
   confirmDelete: string;
+  deleteWarning: string;
   deleteError: string;
   deletedNotice: string;
   goneTitle: string;
@@ -78,7 +79,8 @@ const EN_MY_WISHES: MyWishesCopy = {
   delete: "Delete",
   deleteAria: "Delete wish for {name}",
   deleting: "Deleting...",
-  confirmDelete: "Delete the wish for {name}? This cannot be undone.",
+  confirmDelete: "Delete the wish for {name}?",
+  deleteWarning: "The shared link and QR code will stop working. This cannot be undone.",
   deleteError: "Couldn't delete this wish. Check your connection and try again.",
   deletedNotice: "Deleted the wish for {name}.",
   goneTitle: "This wish is no longer available",
@@ -128,8 +130,9 @@ const MY_MY_WISHES: MyWishesCopy = {
   delete: "ဖျက်ပါ",
   deleteAria: "{name} အတွက် ဆုတောင်းစာကို ဖျက်ပါ",
   deleting: "ဖျက်နေပါတယ်...",
-  confirmDelete:
-    "{name} အတွက် ဆုတောင်းစာကို ဖျက်မှာလား? ဖျက်ပြီးရင် ပြန်လည်ရယူလို့ မရတော့ပါဘူး။",
+  confirmDelete: "{name} အတွက် ဆုတောင်းစာကို ဖျက်မှာလား။",
+  deleteWarning:
+    "မျှဝေထားတဲ့ လင့်ခ်နဲ့ QR ကုဒ်ကို သုံးလို့ရတော့မှာ မဟုတ်ပါဘူး။ ဖျက်ပြီးရင် ပြန်လည်ရယူလို့ မရတော့ပါဘူး။",
   deleteError:
     "ဒီဆုတောင်းစာကို ဖျက်လို့မရပါဘူး။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်ကြိုးစားကြည့်ပါ။",
   deletedNotice: "{name} အတွက် ဆုတောင်းစာကို ဖျက်ပြီးပါပြီ။",

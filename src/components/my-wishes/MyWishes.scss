@@ -294,6 +294,48 @@
     }
   }
 
+  &__dialog {
+    width: min(25rem, calc(100% - 2rem));
+    margin: auto;
+    padding: clamp(1.25rem, 5vw, 1.75rem);
+    border: 1px solid var(--mw-line);
+    border-radius: 22px;
+    background: var(--cream);
+    color: var(--rose);
+    box-shadow: 0 22px 70px rgba(67, 27, 40, 0.24);
+    overflow-wrap: anywhere;
+
+    &::backdrop {
+      background: rgba(51, 25, 33, 0.46);
+      backdrop-filter: blur(4px);
+    }
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: 1.45rem;
+      line-height: 1.45;
+    }
+
+    p {
+      margin: 0.6rem 0 1.25rem;
+      color: var(--mw-ink);
+      line-height: 1.7;
+    }
+
+    .my-wishes__actions {
+      justify-content: flex-end;
+    }
+
+    .my-wishes__button--confirm {
+      color: white;
+      background: #9b3d4a;
+
+      &:hover:not(:disabled) {
+        background: #812f3b;
+      }
+    }
+  }
+
   &__error {
     font-size: 0.84rem;
     line-height: 1.55;

@@ -90,8 +90,12 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
+function openDialog(dialog: HTMLDialogElement | null) {
+  dialog?.showModal();
+}
+
 export default function MyWishes() {
-  const { locale } = useUiLocale();
+  const { locale, t } = useUiLocale();
   const copy = MY_WISHES_COPY[locale];
   const [read, setRead] = useState<ManagedWishesRead | { status: "loading" }>({
     status: "loading",
@@ -99,6 +103,10 @@ export default function MyWishes() {
   const [entries, setEntries] = useState<ManagedWishEntry[]>([]);
   const [details, setDetails] = useState<Record<string, DetailState>>({});
   const [origin, setOrigin] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<{
+    entry: ManagedWishEntry;
+    name: string;
+  } | null>(null);
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
   const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -214,7 +222,6 @@ export default function MyWishes() {
   };
 
   const handleDelete = async (entry: ManagedWishEntry, name: string) => {
-    if (!window.confirm(formatUiCopy(copy.confirmDelete, { name }))) return;
     const key = entry.manageToken;
     setDeletingKey(key);
     clearActionError(key);
@@ -452,8 +459,9 @@ export default function MyWishes() {
           <button
             type="button"
             className="my-wishes__button my-wishes__button--danger"
-            disabled={deleting}
-            onClick={() => void handleDelete(entry, wish.recipientName)}
+            disabled={deletingKey !== null}
+            aria-haspopup="dialog"
+            onClick={() => setPendingDelete({ entry, name: wish.recipientName })}
             aria-label={formatUiCopy(copy.deleteAria, {
               name: wish.recipientName,
             })}
@@ -537,6 +545,32 @@ export default function MyWishes() {
             <ul className="my-wishes__list">{entries.map(renderCard)}</ul>
           )}
         </div>
+        {pendingDelete && (
+          <dialog
+            ref={openDialog}
+            className="my-wishes__dialog"
+            aria-labelledby="delete-wish-title"
+            aria-describedby="delete-wish-warning"
+            onClose={() => setPendingDelete(null)}
+          >
+            <h2 id="delete-wish-title">
+              {formatUiCopy(copy.confirmDelete, { name: pendingDelete.name })}
+            </h2>
+            <p id="delete-wish-warning">{copy.deleteWarning}</p>
+            <form method="dialog" className="my-wishes__actions">
+              <button className="my-wishes__button" type="submit">
+                {t.cancel}
+              </button>
+              <button
+                className="my-wishes__button my-wishes__button--confirm"
+                type="submit"
+                onClick={() => void handleDelete(pendingDelete.entry, pendingDelete.name)}
+              >
+                {copy.delete}
+              </button>
+            </form>
+          </dialog>
+        )}
       </main>
     </>
   );
