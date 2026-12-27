@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { MAX_PHOTOS, MIN_PHOTOS, isAllowedMediaUrl } from "./media";
 import { getMusicTrack } from "./music";
+import { FEATURED_FLOWERS, type FlowerGift } from "./types";
 import type { Locale, PhotoSide, VibeId, WishPhoto } from "./types";
 import { getVibeCopy } from "./vibes";
 
 export const RECIPIENT_NAME_MAX = 60;
+export const FLOWER_NOTE_MAX = 100;
 export const SENDER_NAME_MAX = 60;
 export const MESSAGE_MAX_CHARS = 2000;
 export const PARAGRAPH_MAX_CHARS = 600;
@@ -124,6 +126,8 @@ export const wishInputSchema = z.object({
     .preprocess(normalizeOptionalString, z.string().nullable())
     .optional()
     .transform((value) => value ?? null),
+  featuredFlower: z.enum(FEATURED_FLOWERS).nullish(),
+  flowerNote: z.string().trim().max(FLOWER_NOTE_MAX).optional(),
   musicId: nullableMusicIdSchema,
   musicUrl: nullableMusicUrlSchema,
 });
@@ -143,7 +147,7 @@ export class WishInputError extends Error {
   }
 }
 
-export interface NormalizedWishInput {
+export interface NormalizedWishInput extends FlowerGift {
   vibe: VibeId;
   language: Locale;
   recipientName: string;
@@ -198,6 +202,8 @@ export function normalizeWishInput(input: unknown): NormalizedWishInput {
     photos,
     videoUrl: data.videoUrl,
     coverUrl: data.coverUrl ?? data.photoUrls[0],
+    featuredFlower: data.featuredFlower ?? null,
+    flowerNote: data.flowerNote ?? "",
     musicId: data.musicUrl === null ? data.musicId : null,
     musicUrl: data.musicUrl,
   };

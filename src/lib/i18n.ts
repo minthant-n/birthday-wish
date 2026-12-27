@@ -30,6 +30,12 @@ export interface UiCopy {
   messageLabel: string;
   messagePlaceholder: string;
   paragraphCount: string;
+  bouquet: string;
+  bouquetDefault: string;
+  rose: string;
+  tulip: string;
+  lily: string;
+  flowerNote: string;
   starterHeading: string;
   starterButton: string;
   confirmReplace: string;
@@ -168,6 +174,12 @@ const EN_COPY: UiCopy = {
   messageLabel: "Your message",
   messagePlaceholder: "Write something from the heart...",
   paragraphCount: "{count} / {max} paragraphs",
+  bouquet: "Choose a bouquet",
+  bouquetDefault: "Original",
+  rose: "Rose",
+  tulip: "Tulip",
+  lily: "Lily",
+  flowerNote: "Gift note (optional)",
   starterHeading: "Starter messages",
   starterButton: "Use starter {n}",
   confirmReplace: "Your message already has text. Replace it with this starter?",
@@ -309,6 +321,12 @@ const MY_COPY: UiCopy = {
   messageLabel: "မင်းရဲ့ စာသား",
   messagePlaceholder: "နှလုံးသားထဲက စကားလေးတွေ ရေးလိုက်ပါ...",
   paragraphCount: "စာပိုဒ် {count} / {max}",
+  bouquet: "ပန်းစည်း ရွေးပါ",
+  bouquetDefault: "မူရင်း",
+  rose: "နှင်းဆီ",
+  tulip: "ကျူးလစ်",
+  lily: "လီလီ",
+  flowerNote: "ပန်းစည်းနဲ့အတူ ပေးမယ့်စာတို (မထည့်လည်း ရပါတယ်)",
   starterHeading: "နမူနာစာလေးများ",
   starterButton: "နမူနာစာ {n} ကို သုံးပါ",
   confirmReplace:

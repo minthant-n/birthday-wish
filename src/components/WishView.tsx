@@ -381,6 +381,8 @@ export default function WishView({
           vibeId={wish.vibe}
           flower={flower}
           recipientName={wish.recipientName}
+          featuredFlower={wish.featuredFlower}
+          flowerNote={wish.flowerNote}
           hasSong={hasSong}
           onComplete={onThinking}
           onBack={goBack}

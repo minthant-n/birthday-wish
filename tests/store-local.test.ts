@@ -409,3 +409,16 @@ test("deleteByUrls removes local upload files and ignores foreign or unsafe URLs
   // Deleting again is a harmless no-op.
   await signer.deleteByUrls([photoOne.publicUrl]);
 });
+
+test("a flower gift survives reopening, editing and resetting to the original bouquet", async () => {
+  const { slug } = await store.createWish(createData({ featuredFlower: "rose", flowerNote: "For you" }));
+  const first = await store.getWishBySlug(slug);
+  assert.equal(first?.featuredFlower, "rose");
+  assert.equal(first?.flowerNote, "For you");
+  await store.updateWish(slug, updateData({ featuredFlower: "tulip", flowerNote: "Always" }));
+  assert.equal((await store.getWishBySlug(slug))?.featuredFlower, "tulip");
+  await store.updateWish(slug, updateData({ featuredFlower: null, flowerNote: "" }));
+  const reset = await store.getWishBySlug(slug);
+  assert.equal(reset?.featuredFlower, null);
+  assert.equal(reset?.flowerNote, "");
+});

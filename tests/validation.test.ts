@@ -320,6 +320,8 @@ test("wishInputSchema strips legacy fields so they can never be accepted from in
   });
   assert.deepEqual(Object.keys(normalized).sort(), [
     "coverUrl",
+    "featuredFlower",
+    "flowerNote",
     "language",
     "messageParagraphs",
     "musicId",
@@ -344,4 +346,17 @@ test("wishInputSchema reports basic failures and leaves cover membership to norm
     wishInputSchema.safeParse(validInput({ coverUrl: PHOTO_C })).success,
     true,
   );
+});
+
+test("bouquets are optional, allow only the offered flowers and trim gift notes", () => {
+  const original = normalizeWishInput(validInput());
+  assert.equal(original.featuredFlower, null);
+  assert.equal(original.flowerNote, "");
+  for (const featuredFlower of ["rose", "tulip", "lily"] as const) {
+    const gift = normalizeWishInput(validInput({ featuredFlower, flowerNote: "  ချစ်တယ်  " }));
+    assert.equal(gift.featuredFlower, featuredFlower);
+    assert.equal(gift.flowerNote, "ချစ်တယ်");
+  }
+  assert.throws(() => normalizeWishInput({ ...validInput(), featuredFlower: "oak" }), WishInputError);
+  assert.throws(() => normalizeWishInput(validInput({ flowerNote: "a".repeat(101) })), WishInputError);
 });
