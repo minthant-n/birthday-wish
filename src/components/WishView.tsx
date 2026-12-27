@@ -368,6 +368,8 @@ export default function WishView({
           recipientName={wish.recipientName}
           featuredFlower={wish.featuredFlower}
           flowerNote={wish.flowerNote}
+          photos={photos}
+          booth={booth}
           hasSong={hasSong}
           onComplete={onThinking}
           onBack={goBack}

@@ -3,7 +3,14 @@
 import { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { VibeColors, VibeCopy } from "../lib/vibes";
-import type { FeaturedFlower, FlowerGift, VibeId } from "../lib/types";
+import type {
+  BoothSettings,
+  FeaturedFlower,
+  FlowerGift,
+  VibeId,
+  WishPhoto,
+} from "../lib/types";
+import FloatingPhotos from "./FloatingPhotos";
 import "./BloomingFlower.scss";
 
 type FlowerKind = "lily" | "rose" | "daisy" | "sunflower" | "tulip";
@@ -658,6 +665,8 @@ interface BloomingFlowerProps extends FlowerGift {
   flower: VibeColors["flower"];
   vibeId: VibeId;
   recipientName: string;
+  photos: WishPhoto[];
+  booth?: BoothSettings | null;
   hasSong: boolean;
   onComplete: () => void;
   onBack?: () => void;
@@ -671,6 +680,8 @@ export default function BloomingFlower({
   recipientName,
   featuredFlower,
   flowerNote,
+  photos,
+  booth,
   hasSong,
   onComplete,
   onBack,
@@ -692,6 +703,7 @@ export default function BloomingFlower({
     <div
       className={`blooming-flower-container${hasSong ? "" : " blooming-flower-container--finale"}`}
     >
+      <FloatingPhotos photos={photos} booth={booth} visible={bloomDone} />
       <div className="bloom-stage">
         <BouquetArt
           vibeId={vibeId}

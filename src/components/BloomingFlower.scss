@@ -17,6 +17,14 @@
   backdrop-filter: blur(5px);
 }
 
+.bloom-stage,
+.bloom-note,
+.bloom-closing,
+.bloom-actions {
+  position: relative;
+  z-index: 1;
+}
+
 .bloom-stage {
   width: min(430px, 94vw);
   height: min(62vh, 520px);
