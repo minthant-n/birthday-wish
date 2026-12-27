@@ -271,6 +271,7 @@ async function run() {
   // 4. Upload flow: sign → local PUT sink → GET media (part 2)
   const uploadedNames = [];
   let createdWishFile = null;
+  let anniversaryWishFile = null;
   try {
     const signResponse = await postJson("/api/uploads/sign", {
       kind: "photo",
@@ -520,6 +521,82 @@ async function run() {
         `status ${badCover.status} body ${badCover.text}`,
       );
 
+      const badOccasion = await postJson("/api/wishes", {
+        ...validBase,
+        occasion: "wedding",
+      });
+      check(
+        "POST /api/wishes with invalid occasion -> 400 invalid_input",
+        badOccasion.status === 400 && badOccasion.json?.error === "invalid_input",
+        `status ${badOccasion.status} body ${badOccasion.text}`,
+      );
+
+      // 5c. Anniversary create, page metadata, meta description and OG image.
+      const anniversaryCreated = await postJson("/api/wishes", {
+        recipientName: "Smoke Anniversary",
+        vibe: "romantic",
+        language: "my",
+        occasion: "anniversary",
+        message:
+          "နှစ်ပတ်လည် မင်္ဂလာပါ!\n\nဒီနေ့လေးက မင်းနဲ့ ငါ့အတွက်ပါ။",
+        photoUrls: [photoOne, photoTwo],
+        musicId: null,
+      });
+      check(
+        "POST /api/wishes with occasion anniversary -> 201",
+        anniversaryCreated.status === 201,
+        `status ${anniversaryCreated.status} body ${anniversaryCreated.text}`,
+      );
+      const anniversarySlug = anniversaryCreated.json?.slug;
+      if (
+        typeof anniversarySlug === "string" &&
+        /^[a-z0-9]{12}$/.test(anniversarySlug)
+      ) {
+        anniversaryWishFile = path.join(dataDir, "wishes", `${anniversarySlug}.json`);
+        const anniversaryPage = await fetchText(`/w/${anniversarySlug}`);
+        check(
+          `GET /w/${anniversarySlug} (anniversary) -> 200`,
+          anniversaryPage.status === 200,
+          `status ${anniversaryPage.status}`,
+        );
+        const anniversaryOgTitle = metaContent(
+          anniversaryPage.body,
+          "property",
+          "og:title",
+        );
+        check(
+          "anniversary og:title is \"Happy Anniversary Smoke Anniversary ♥\"",
+          anniversaryOgTitle === "Happy Anniversary Smoke Anniversary ♥",
+          `got ${JSON.stringify(anniversaryOgTitle)}`,
+        );
+        const anniversaryDescription = metaContent(
+          anniversaryPage.body,
+          "name",
+          "description",
+        );
+        check(
+          "anniversary meta description uses Burmese anniversary copy",
+          anniversaryDescription ===
+            "မင်းအတွက် ဖန်တီးထားတဲ့ နှစ်ပတ်လည်စာတစ်စောင် ♥",
+          `got ${JSON.stringify(anniversaryDescription)}`,
+        );
+        check(
+          "anniversary page contains no birthday-only wording",
+          !anniversaryPage.body.includes("Happy Birthday") &&
+            !anniversaryPage.body.includes("မွေးနေ့"),
+        );
+        const anniversaryOg = await fetchBinary(
+          `/w/${anniversarySlug}/opengraph-image`,
+        );
+        check(
+          "anniversary OG image -> 200 image/png",
+          anniversaryOg.status === 200 &&
+            anniversaryOg.contentType.startsWith("image/png") &&
+            isPng(anniversaryOg.bytes),
+          `status ${anniversaryOg.status} type ${anniversaryOg.contentType}`,
+        );
+      }
+
       // 6. Manage APIs by secret link (part 3)
       if (typeof createdSlug === "string" && typeof createdToken === "string") {
         const manageRoute = `/api/manage/${createdToken}`;
@@ -549,6 +626,11 @@ async function run() {
           "manage GET response has Cache-Control no-store",
           view.cacheControl === "no-store",
           `cache-control ${JSON.stringify(view.cacheControl)}`,
+        );
+        check(
+          "manage GET defaults absent occasion to birthday",
+          view.json?.wish?.occasion === "birthday",
+          `body ${view.text}`,
         );
         const viewWishKeys =
           view.json?.wish && typeof view.json.wish === "object"
@@ -622,6 +704,44 @@ async function run() {
           `got ${JSON.stringify(editedOgTitle)}`,
         );
 
+        const anniversaryEdit = await sendJson("PUT", manageRoute, {
+          ...editBody,
+          occasion: "anniversary",
+        });
+        check(
+          "PUT /api/manage/<token> with occasion anniversary -> 200",
+          anniversaryEdit.status === 200 &&
+            anniversaryEdit.json?.wish?.occasion === "anniversary",
+          `status ${anniversaryEdit.status} body ${anniversaryEdit.text}`,
+        );
+        const anniversaryEditedPage = await fetchText(`/w/${createdSlug}`);
+        const anniversaryEditedTitle = metaContent(
+          anniversaryEditedPage.body,
+          "property",
+          "og:title",
+        );
+        const anniversaryEditedDescription = metaContent(
+          anniversaryEditedPage.body,
+          "name",
+          "description",
+        );
+        check(
+          "anniversary edit updates og:title + description with no birthday wording",
+          anniversaryEditedTitle === "Happy Anniversary Smoke Edited ♥" &&
+            anniversaryEditedDescription ===
+              "An anniversary surprise made for you ♥" &&
+            !anniversaryEditedPage.body.includes("Happy Birthday") &&
+            !anniversaryEditedPage.body.includes("မွေးနေ့"),
+          `title ${JSON.stringify(anniversaryEditedTitle)} desc ${JSON.stringify(anniversaryEditedDescription)}`,
+        );
+        const reopenedAnniversary = await sendJson("GET", manageRoute);
+        check(
+          "reopened manage view keeps occasion anniversary",
+          reopenedAnniversary.status === 200 &&
+            reopenedAnniversary.json?.wish?.occasion === "anniversary",
+          `status ${reopenedAnniversary.status} body ${reopenedAnniversary.text}`,
+        );
+
         // 6d. Invalid edits -> 400 and no state change
         const onePhotoEdit = await sendJson("PUT", manageRoute, {
           ...editBody,
@@ -643,11 +763,23 @@ async function run() {
           `status ${badCoverEdit.status} body ${badCoverEdit.text}`,
         );
 
+        const badOccasionEdit = await sendJson("PUT", manageRoute, {
+          ...editBody,
+          occasion: "wedding",
+        });
+        check(
+          "PUT /api/manage/<token> with invalid occasion -> 400 invalid_input",
+          badOccasionEdit.status === 400 &&
+            badOccasionEdit.json?.error === "invalid_input",
+          `status ${badOccasionEdit.status} body ${badOccasionEdit.text}`,
+        );
+
         const afterInvalidEdits = await sendJson("GET", manageRoute);
         check(
           "invalid PUTs leave the wish unchanged",
           afterInvalidEdits.status === 200 &&
             afterInvalidEdits.json?.wish?.recipientName === "Smoke Edited" &&
+            afterInvalidEdits.json?.wish?.occasion === "anniversary" &&
             afterInvalidEdits.json?.wish?.photos?.length === 2,
           `status ${afterInvalidEdits.status} body ${afterInvalidEdits.text}`,
         );
@@ -733,6 +865,7 @@ async function run() {
     }
   } finally {
     if (createdWishFile) await rm(createdWishFile, { force: true });
+    if (anniversaryWishFile) await rm(anniversaryWishFile, { force: true });
     for (const name of uploadedNames) {
       await rm(path.join(dataDir, "uploads", name), { force: true });
     }

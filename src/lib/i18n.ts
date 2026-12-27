@@ -23,6 +23,9 @@ export interface UiCopy {
   senderLabel: string;
   senderPlaceholder: string;
   senderHint: string;
+  occasionLabel: string;
+  occasionBirthday: string;
+  occasionAnniversary: string;
   vibeLabel: string;
   wishLanguageLabel: string;
   messageHeading: string;
@@ -64,6 +67,7 @@ export interface UiCopy {
   reviewDescription: string;
   summaryRecipient: string;
   summaryFrom: string;
+  summaryOccasion: string;
   summaryVibe: string;
   summaryLanguage: string;
   summaryPhotos: string;
@@ -90,6 +94,7 @@ export interface UiCopy {
   copied: string;
   share: string;
   shareTitle: string;
+  shareTitleAnniversary: string;
   createAnother: string;
   backToHome: string;
   deletedMessage: string;
@@ -141,7 +146,7 @@ export interface UiCopy {
 
 const EN_COPY: UiCopy = {
   appName: "WishBooth",
-  createTitle: "Create a birthday wish",
+  createTitle: "Create a wish",
   createTagline: "A few little steps to a big, lovely surprise ♥",
   uiLanguageLabel: "Studio language",
   languageEnglish: "English",
@@ -161,6 +166,9 @@ const EN_COPY: UiCopy = {
   senderLabel: "From (optional)",
   senderPlaceholder: "e.g. Aung",
   senderHint: "Shown as 'from {name}' on the opening envelope.",
+  occasionLabel: "Occasion",
+  occasionBirthday: "Birthday",
+  occasionAnniversary: "Anniversary",
   vibeLabel: "Choose a vibe",
   wishLanguageLabel: "Wish language",
   messageHeading: "Write your letter",
@@ -202,6 +210,7 @@ const EN_COPY: UiCopy = {
   reviewDescription: "Take a peek before you publish your surprise.",
   summaryRecipient: "For",
   summaryFrom: "From",
+  summaryOccasion: "Occasion",
   summaryVibe: "Vibe",
   summaryLanguage: "Language",
   summaryPhotos: "Photos",
@@ -228,6 +237,7 @@ const EN_COPY: UiCopy = {
   copied: "Copied!",
   share: "Share",
   shareTitle: "Happy Birthday {name} ♥",
+  shareTitleAnniversary: "Happy Anniversary {name} ♥",
   createAnother: "Create another",
   backToHome: "Back to WishBooth home",
   deletedMessage: "Your wish has been deleted.",
@@ -281,7 +291,7 @@ const EN_COPY: UiCopy = {
 /** Complete Burmese studio copy. Placeholders must mirror EN_COPY exactly. */
 const MY_COPY: UiCopy = {
   appName: "WishBooth",
-  createTitle: "မွေးနေ့ ဆုတောင်းစာ ဖန်တီးပါ",
+  createTitle: "ဆုတောင်းစာ ဖန်တီးပါ",
   createTagline: "အဆင့်လေးအနည်းငယ်နဲ့ ကြီးမားလှပတဲ့ အံ့အားသင့်စရာတစ်ခု ♥",
   uiLanguageLabel: "စတူဒီယို ဘာသာစကား",
   languageEnglish: "English",
@@ -296,11 +306,14 @@ const MY_COPY: UiCopy = {
   previewRecipientName: "မင်း",
   whoHeading: "ဒီဆုတောင်းစာက ဘယ်သူအတွက်လဲ?",
   whoDescription: "နာမည်ရေးပြီး အံ့အားသင့်စရာရဲ့ ပုံစံလေးကို ရွေးလိုက်ပါ။",
-  recipientLabel: "မွေးနေ့သမား နာမည်",
+  recipientLabel: "လက်ခံသူ နာမည်",
   recipientPlaceholder: "ဥပမာ - မြတ်နိုး",
   senderLabel: "ပေးပို့သူ (မထည့်လည်း ရပါတယ်)",
   senderPlaceholder: "ဥပမာ - အောင်",
   senderHint: "ဖွင့်တဲ့ စာအိတ်ပေါ်မှာ '{name} ထံမှ' ဆိုပြီး ပေါ်ပါမယ်။",
+  occasionLabel: "အထိမ်းအမှတ်နေ့",
+  occasionBirthday: "မွေးနေ့",
+  occasionAnniversary: "နှစ်ပတ်လည်နေ့",
   vibeLabel: "ဆုတောင်းစာ ပုံစံ ရွေးပါ",
   wishLanguageLabel: "ဆုတောင်းစာ ဘာသာစကား",
   messageHeading: "မင်းရဲ့ စာလေးကို ရေးပါ",
@@ -350,6 +363,7 @@ const MY_COPY: UiCopy = {
   reviewDescription: "အံ့အားသင့်စရာကို မထုတ်ဝေခင် အရင်ကြည့်ကြည့်ပါ။",
   summaryRecipient: "လက်ခံသူ",
   summaryFrom: "ပေးပို့သူ",
+  summaryOccasion: "အထိမ်းအမှတ်နေ့",
   summaryVibe: "ပုံစံ",
   summaryLanguage: "ဘာသာစကား",
   summaryPhotos: "ဓာတ်ပုံများ",
@@ -377,6 +391,7 @@ const MY_COPY: UiCopy = {
   copied: "ကူးယူပြီးပါပြီ!",
   share: "မျှဝေပါ",
   shareTitle: "မွေးနေ့ မင်္ဂလာပါ {name} ♥",
+  shareTitleAnniversary: "နှစ်ပတ်လည် မင်္ဂလာပါ {name} ♥",
   createAnother: "နောက်တစ်ခု ထပ်ဖန်တီးပါ",
   backToHome: "WishBooth ပင်မစာမျက်နှာသို့ ပြန်သွားရန်",
   deletedMessage: "မင်းရဲ့ ဆုတောင်းစာကို ဖျက်ပြီးပါပြီ။",

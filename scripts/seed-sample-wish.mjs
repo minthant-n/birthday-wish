@@ -58,6 +58,7 @@ function buildContent() {
     slug: SLUG,
     vibe: "romantic",
     language: "en",
+    occasion: "birthday",
     recipient_name: "Sofia",
     sender_name: "Alex",
     message_paragraphs: [

@@ -7,6 +7,7 @@ import PetalParticles from "./PetalParticles";
 import Intro from "./Intro";
 import WishView from "./WishView";
 import ThinkingOfYou from "./ThinkingOfYou";
+import { normalizeOccasion } from "../lib/occasions";
 import type { Wish } from "../lib/types";
 import { getVibe, getVibeCopy } from "../lib/vibes";
 
@@ -25,7 +26,11 @@ export default function WishExperience({
   // Bumping runId remounts the pages for a fresh Replay with stopped audio.
   const [runId, setRunId] = useState(0);
   const vibe = getVibe(wish.vibe);
-  const copy = getVibeCopy(wish.vibe, wish.language);
+  const copy = getVibeCopy(
+    wish.vibe,
+    wish.language,
+    normalizeOccasion(wish.occasion),
+  );
 
   // Document language follows the wish, not the visitor's studio locale;
   // restore the prior value on unmount so studio pages can re-sync theirs.

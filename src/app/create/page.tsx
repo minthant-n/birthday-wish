@@ -3,7 +3,7 @@ import CreateWizard from "../../components/create/CreateWizard";
 import type { VibeId } from "../../lib/types";
 
 export const metadata: Metadata = {
-  title: "Create a birthday wish — WishBooth",
+  title: "Create a wish — WishBooth",
 };
 
 // Query preselects the wizard vibe, so render per request (no stale HTML).

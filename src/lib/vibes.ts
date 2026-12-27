@@ -1,4 +1,8 @@
-import type { Locale, VibeId } from "./types";
+import {
+  ANNIVERSARY_COPY,
+  ANNIVERSARY_DEFAULT_MESSAGES,
+} from "./occasions";
+import type { Locale, Occasion, VibeId } from "./types";
 
 export interface VibeCopy {
   introTitle: string;
@@ -278,6 +282,17 @@ export const BESTIE_MY_COPY: VibeCopy = {
   metaDescription: "မင်းအတွက် ဖန်တီးထားတဲ့ မွေးနေ့ အံ့အားသင့်စရာလေး ♥",
 };
 
+const ANNIVERSARY_VIBE_COPY: Record<VibeId, Record<Locale, VibeCopy>> = {
+  romantic: {
+    en: { ...ROMANTIC_EN_COPY, ...ANNIVERSARY_COPY.romantic.en },
+    my: { ...ROMANTIC_MY_COPY, ...ANNIVERSARY_COPY.romantic.my },
+  },
+  bestie: {
+    en: { ...BESTIE_EN_COPY, ...ANNIVERSARY_COPY.bestie.en },
+    my: { ...BESTIE_MY_COPY, ...ANNIVERSARY_COPY.bestie.my },
+  },
+};
+
 export const ROMANTIC_COLORS: VibeColors = {
   cream: "#fdf6ee",
   blush: "#e8a4b8",
@@ -376,7 +391,27 @@ export function getVibe(id: VibeId): Vibe {
 }
 
 /** Copy for a vibe in the wish language; falls back to English if missing. */
-export function getVibeCopy(vibe: VibeId, locale: Locale): VibeCopy {
+export function getVibeCopy(
+  vibe: VibeId,
+  locale: Locale,
+  occasion: Occasion = "birthday",
+): VibeCopy {
   const config = VIBES[vibe] ?? VIBES.romantic;
-  return config.copy[locale] ?? config.copy.en;
+  const copies =
+    occasion === "anniversary" ? ANNIVERSARY_VIBE_COPY[config.id] : config.copy;
+  return copies[locale] ?? copies.en;
+}
+
+/** Starter messages for a vibe, language and occasion (defaults to birthday). */
+export function getStarterMessages(
+  vibe: VibeId,
+  locale: Locale,
+  occasion: Occasion = "birthday",
+): string[] {
+  const config = VIBES[vibe] ?? VIBES.romantic;
+  const messages =
+    occasion === "anniversary"
+      ? ANNIVERSARY_DEFAULT_MESSAGES[config.id]
+      : config.defaultMessages;
+  return messages[locale] ?? messages.en;
 }

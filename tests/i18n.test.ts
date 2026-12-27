@@ -22,6 +22,7 @@ const REQUIRED_PLACEHOLDERS: Partial<Record<keyof UiCopy, string[]>> = {
   photoCoverLabel: ["{n}"],
   uploadingPhoto: ["{current}", "{total}"],
   shareTitle: ["{name}"],
+  shareTitleAnniversary: ["{name}"],
   successBody: ["{name}"],
   savedBody: ["{name}"],
   manageEditing: ["{name}"],

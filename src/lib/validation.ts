@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { MAX_PHOTOS, MIN_PHOTOS, isAllowedMediaUrl } from "./media";
 import { getMusicTrack } from "./music";
-import type { Locale, PhotoSide, VibeId, WishPhoto } from "./types";
+import { DEFAULT_OCCASION, OCCASION_IDS } from "./occasions";
+import type { Locale, Occasion, PhotoSide, VibeId, WishPhoto } from "./types";
 import { getVibeCopy } from "./vibes";
 
 export const RECIPIENT_NAME_MAX = 60;
@@ -110,6 +111,7 @@ const nullableMusicUrlSchema = z
 export const wishInputSchema = z.object({
   vibe: z.enum(["romantic", "bestie"]),
   language: z.enum(["en", "my"]),
+  occasion: z.enum(OCCASION_IDS).default(DEFAULT_OCCASION),
   recipientName: z.string().trim().min(1).max(RECIPIENT_NAME_MAX),
   senderName: z
     .string()
@@ -146,6 +148,7 @@ export class WishInputError extends Error {
 export interface NormalizedWishInput {
   vibe: VibeId;
   language: Locale;
+  occasion: Occasion;
   recipientName: string;
   senderName: string;
   messageParagraphs: string[];
@@ -181,7 +184,7 @@ export function normalizeWishInput(input: unknown): NormalizedWishInput {
     );
   }
 
-  const copy = getVibeCopy(data.vibe, data.language);
+  const copy = getVibeCopy(data.vibe, data.language, data.occasion);
   const labels = copy.photoLabels;
   const photos: WishPhoto[] = data.photoUrls.map((url, index) => ({
     url,
@@ -192,6 +195,7 @@ export function normalizeWishInput(input: unknown): NormalizedWishInput {
   return {
     vibe: data.vibe,
     language: data.language,
+    occasion: data.occasion,
     recipientName: data.recipientName,
     senderName: data.senderName,
     messageParagraphs: splitMessageParagraphs(data.message),

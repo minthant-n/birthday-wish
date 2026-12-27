@@ -1,5 +1,6 @@
 import "server-only";
 
+import { normalizeOccasion } from "./occasions";
 import { getSeedWish } from "./seed";
 import { StoreUnconfiguredError, getWishStore } from "./store/index";
 import type { Wish, WishRecord } from "./types";
@@ -20,6 +21,7 @@ export function toPublicWish(record: WishRecord): Wish {
     slug: record.slug,
     vibe: record.vibe,
     language: record.language,
+    occasion: normalizeOccasion(record.occasion),
     recipientName: record.recipientName,
     senderName: record.senderName,
     messageParagraphs: record.messageParagraphs,

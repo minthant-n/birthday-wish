@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import StudioTopBar from "../StudioTopBar";
 import WishForm from "../create/WishForm";
 import { formatUiCopy } from "../../lib/i18n";
+import { isOccasion } from "../../lib/occasions";
 import type { Wish } from "../../lib/types";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import "./ManageWish.scss";
@@ -27,7 +28,8 @@ function isWish(value: unknown): value is Wish {
     Array.isArray(candidate.messageParagraphs) &&
     Array.isArray(candidate.photos) &&
     (candidate.vibe === "romantic" || candidate.vibe === "bestie") &&
-    (candidate.language === "en" || candidate.language === "my")
+    (candidate.language === "en" || candidate.language === "my") &&
+    (candidate.occasion === undefined || isOccasion(candidate.occasion))
   );
 }
 

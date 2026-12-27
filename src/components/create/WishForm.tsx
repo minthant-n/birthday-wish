@@ -20,7 +20,12 @@ import {
   VIDEO_TYPES,
 } from "../../lib/media";
 import { getTracksForVibe, type MusicTrack } from "../../lib/music";
-import type { Locale, VibeId, Wish, WishInput } from "../../lib/types";
+import {
+  DEFAULT_OCCASION,
+  normalizeOccasion,
+  OCCASION_IDS,
+} from "../../lib/occasions";
+import type { Locale, Occasion, VibeId, Wish, WishInput } from "../../lib/types";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import {
   MAX_PARAGRAPHS,
@@ -31,7 +36,12 @@ import {
   SENDER_NAME_MAX,
   splitMessageParagraphs,
 } from "../../lib/validation";
-import { getVibe, getVibeCopy, VIBE_IDS } from "../../lib/vibes";
+import {
+  getStarterMessages,
+  getVibe,
+  getVibeCopy,
+  VIBE_IDS,
+} from "../../lib/vibes";
 import {
   responseErrorCode,
   UploadClientError,
@@ -260,6 +270,9 @@ export default function WishForm(props: WishFormProps) {
   const [vibe, setVibe] = useState<VibeId>(
     initialWish?.vibe ?? initialVibe ?? "romantic",
   );
+  const [occasion, setOccasion] = useState<Occasion>(() =>
+    normalizeOccasion(initialWish?.occasion),
+  );
   const [wishLanguageOverride, setWishLanguageOverride] = useState<Locale | null>(
     initialWish?.language ?? null,
   );
@@ -350,7 +363,8 @@ export default function WishForm(props: WishFormProps) {
   }, [previewOpen]);
 
   const vibeConfig = getVibe(vibe);
-  const vibeCopy = getVibeCopy(vibe, language);
+  const vibeCopy = getVibeCopy(vibe, language, occasion);
+  const starterMessages = getStarterMessages(vibe, language, occasion);
   const paragraphs = useMemo(
     () => splitMessageParagraphs(message),
     [message],
@@ -364,6 +378,7 @@ export default function WishForm(props: WishFormProps) {
       slug: "preview",
       vibe,
       language,
+      occasion,
       recipientName: recipientName.trim() || t.previewRecipientName,
       senderName: senderName.trim(),
       messageParagraphs: paragraphs,
@@ -382,6 +397,7 @@ export default function WishForm(props: WishFormProps) {
   }, [
     vibe,
     language,
+    occasion,
     recipientName,
     senderName,
     paragraphs,
@@ -526,7 +542,7 @@ export default function WishForm(props: WishFormProps) {
   };
 
   const applyStarterMessage = (index: number) => {
-    const starter = vibeConfig.defaultMessages[language][index] ?? "";
+    const starter = starterMessages[index] ?? "";
     if (message.trim().length > 0) {
       setReplaceIndex(index);
       return;
@@ -537,7 +553,7 @@ export default function WishForm(props: WishFormProps) {
 
   const confirmStarterReplace = () => {
     if (replaceIndex === null) return;
-    setMessage(vibeConfig.defaultMessages[language][replaceIndex] ?? "");
+    setMessage(starterMessages[replaceIndex] ?? "");
     setReplaceIndex(null);
     setStepError(null);
   };
@@ -697,6 +713,7 @@ export default function WishForm(props: WishFormProps) {
       const input: WishInput = {
         vibe,
         language,
+        occasion,
         recipientName: recipientName.trim(),
         senderName: senderName.trim(),
         message,
@@ -804,8 +821,10 @@ export default function WishForm(props: WishFormProps) {
   const handleNativeShare = async () => {
     if (!success || !nativeShareSupported) return;
     try {
+      const shareTitle =
+        occasion === "anniversary" ? t.shareTitleAnniversary : t.shareTitle;
       await navigator.share({
-        title: formatUiCopy(t.shareTitle, { name: recipientName.trim() }),
+        title: formatUiCopy(shareTitle, { name: recipientName.trim() }),
         url: success.shareUrl,
       });
     } catch {
@@ -821,6 +840,7 @@ export default function WishForm(props: WishFormProps) {
     setRecipientName("");
     setSenderName("");
     setVibe("romantic");
+    setOccasion(DEFAULT_OCCASION);
     setWishLanguageOverride(null);
     setMessage("");
     setReplaceIndex(null);
@@ -1014,6 +1034,24 @@ export default function WishForm(props: WishFormProps) {
             <h2>{t.whoHeading}</h2>
             <p className="create-form__hint">{t.whoDescription}</p>
             <div className="create-form__field">
+              <span className="create-form__label">{t.occasionLabel}</span>
+              <div className="create-form__cards create-form__cards--compact">
+                {OCCASION_IDS.map((option) => (
+                  <button
+                    type="button"
+                    key={option}
+                    className={`create-form__card ${occasion === option ? "is-selected" : ""}`}
+                    aria-pressed={occasion === option}
+                    onClick={() => setOccasion(option)}
+                  >
+                    {option === "anniversary"
+                      ? t.occasionAnniversary
+                      : t.occasionBirthday}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="create-form__field">
               <label className="create-form__label" htmlFor="wish-recipient">
                 {t.recipientLabel}
               </label>
@@ -1141,10 +1179,10 @@ export default function WishForm(props: WishFormProps) {
             <div className="create-form__field">
               <span className="create-form__label">{t.starterHeading}</span>
               <div className="create-form__starter-list">
-                {vibeConfig.defaultMessages[language].map((starter, index) => (
+                {starterMessages.map((starter, index) => (
                   <button
                     type="button"
-                    key={starter.slice(0, 24)}
+                    key={`${occasion}-${vibe}-${language}-${index}-${starter.slice(0, 16)}`}
                     className="create-form__starter"
                     onClick={() => applyStarterMessage(index)}
                   >
@@ -1554,6 +1592,14 @@ export default function WishForm(props: WishFormProps) {
                   <dd>{senderName.trim()}</dd>
                 </div>
               )}
+              <div>
+                <dt>{t.summaryOccasion}</dt>
+                <dd>
+                  {occasion === "anniversary"
+                    ? t.occasionAnniversary
+                    : t.occasionBirthday}
+                </dd>
+              </div>
               <div>
                 <dt>{t.summaryVibe}</dt>
                 <dd>{vibeConfig.name[language]}</dd>

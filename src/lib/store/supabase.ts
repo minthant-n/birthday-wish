@@ -9,9 +9,11 @@ import {
   supabaseMediaPathFromUrl,
   validateUpload,
 } from "../media";
+import { normalizeOccasion } from "../occasions";
 import type {
   FriendWish,
   Locale,
+  Occasion,
   VibeId,
   WishPhoto,
   WishRecord,
@@ -39,6 +41,7 @@ interface WishRow {
   slug: string;
   vibe: VibeId;
   language: Locale;
+  occasion?: Occasion | null;
   recipient_name: string;
   sender_name: string;
   message_paragraphs: string[];
@@ -86,6 +89,7 @@ function rowToRecord(row: WishRow): WishRecord {
     slug: row.slug,
     vibe: row.vibe,
     language: row.language,
+    occasion: normalizeOccasion(row.occasion),
     recipientName: row.recipient_name,
     senderName: row.sender_name ?? "",
     messageParagraphs: row.message_paragraphs ?? [],
@@ -111,6 +115,7 @@ function createDataToRow(data: CreateWishData) {
     slug: data.slug,
     vibe: data.vibe,
     language: data.language,
+    occasion: normalizeOccasion(data.occasion),
     recipient_name: data.recipientName,
     sender_name: data.senderName,
     message_paragraphs: data.messageParagraphs,
@@ -134,6 +139,7 @@ function updateDataToRow(data: UpdateWishData) {
   return {
     vibe: data.vibe,
     language: data.language,
+    occasion: normalizeOccasion(data.occasion),
     recipient_name: data.recipientName,
     sender_name: data.senderName,
     message_paragraphs: data.messageParagraphs,

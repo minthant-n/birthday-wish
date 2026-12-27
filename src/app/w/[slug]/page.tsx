@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WishExperience from "../../../components/WishExperience";
+import {
+  getWishTitle,
+  normalizeOccasion,
+} from "../../../lib/occasions";
 import { getSiteUrl } from "../../../lib/site";
 import { getVibeCopy } from "../../../lib/vibes";
 import { getWishForSlug } from "../../../lib/wishes";
@@ -19,8 +23,13 @@ export async function generateMetadata({
   if (!wish) return {};
 
   const siteUrl = getSiteUrl();
-  const title = `Happy Birthday ${wish.recipientName} ♥`;
-  const description = getVibeCopy(wish.vibe, wish.language).metaDescription;
+  const occasion = normalizeOccasion(wish.occasion);
+  const title = getWishTitle(occasion, wish.recipientName);
+  const description = getVibeCopy(
+    wish.vibe,
+    wish.language,
+    occasion,
+  ).metaDescription;
 
   return {
     metadataBase: siteUrl,

@@ -1,5 +1,10 @@
 import { ImageResponse } from "next/og";
+import {
+  getOgFallbackText,
+  normalizeOccasion,
+} from "../../../lib/occasions";
 import { getSiteUrl } from "../../../lib/site";
+import type { Occasion } from "../../../lib/types";
 import { getWishForSlug } from "../../../lib/wishes";
 
 export const size = { width: 1200, height: 630 };
@@ -38,7 +43,7 @@ async function fetchCoverDataUri(url: string): Promise<string | null> {
   }
 }
 
-function creamFallback(): ImageResponse {
+function creamFallback(occasion: Occasion): ImageResponse {
   return new ImageResponse(
     (
       <div
@@ -54,7 +59,7 @@ function creamFallback(): ImageResponse {
           fontWeight: 600,
         }}
       >
-        Happy Birthday ♥
+        {getOgFallbackText(occasion)}
       </div>
     ),
     { ...size },
@@ -64,18 +69,19 @@ function creamFallback(): ImageResponse {
 export default async function Image({ params }: OgImageProps) {
   const { slug } = await params;
   const wish = await getWishForSlug(slug);
+  const occasion = normalizeOccasion(wish?.occasion);
   const cover = wish?.coverUrl ?? wish?.photos[0]?.url ?? null;
-  if (!cover) return creamFallback();
+  if (!cover) return creamFallback(occasion);
 
   let coverUrl: URL;
   try {
     coverUrl = new URL(cover, getSiteUrl());
   } catch {
-    return creamFallback();
+    return creamFallback(occasion);
   }
 
   const dataUri = await fetchCoverDataUri(coverUrl.toString());
-  if (!dataUri) return creamFallback();
+  if (!dataUri) return creamFallback(occasion);
 
   return new ImageResponse(
     (

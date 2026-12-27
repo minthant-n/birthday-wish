@@ -1,5 +1,6 @@
 export type VibeId = "romantic" | "bestie";
 export type Locale = "en" | "my";
+export type Occasion = "birthday" | "anniversary";
 export type PhotoSide = "left" | "right" | "center";
 
 export interface WishPhoto {
@@ -19,6 +20,8 @@ export interface Wish {
   slug: string;
   vibe: VibeId;
   language: Locale;
+  /** Missing on legacy records; treat as birthday. */
+  occasion?: Occasion;
   recipientName: string;
   senderName: string;
   messageParagraphs: string[];
@@ -38,6 +41,7 @@ export interface Wish {
 export interface WishInput {
   vibe: VibeId;
   language: Locale;
+  occasion?: Occasion;
   recipientName: string;
   senderName?: string;
   message: string;

@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   // Resolves relative OG/Twitter image URLs for every route, including the
   // not-found render where the wish page's generateMetadata returns {}.
   metadataBase: getSiteUrl(),
-  title: "WishBooth — Birthday wish studio",
+  title: "WishBooth — Wish studio",
   description:
-    "Make a lovely animated birthday wish page with photos, a letter and a song — share it with a link.",
+    "Make a lovely animated birthday or anniversary wish page with photos, a letter and a song — share it with a link.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

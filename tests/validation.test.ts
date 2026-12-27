@@ -62,6 +62,7 @@ test("normalizeWishInput applies defaults and builds photos from the vibe copy",
 
   assert.equal(normalized.vibe, "romantic");
   assert.equal(normalized.language, "en");
+  assert.equal(normalized.occasion, "birthday");
   assert.equal(normalized.recipientName, "Myat Noe");
   assert.equal(normalized.senderName, "Aung");
   assert.deepEqual(normalized.messageParagraphs, [
@@ -324,6 +325,7 @@ test("wishInputSchema strips legacy fields so they can never be accepted from in
     "messageParagraphs",
     "musicId",
     "musicUrl",
+    "occasion",
     "photos",
     "recipientName",
     "senderName",

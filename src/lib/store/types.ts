@@ -2,6 +2,7 @@ import { WISH_MEDIA_BUCKET, type UploadKind } from "../media";
 import type {
   FriendWish,
   Locale,
+  Occasion,
   VibeId,
   WishPhoto,
   WishRecord,
@@ -13,6 +14,8 @@ export interface CreateWishData {
   slug: string;
   vibe: VibeId;
   language: Locale;
+  /** Omitted/legacy callers default to birthday. */
+  occasion?: Occasion;
   recipientName: string;
   senderName: string;
   messageParagraphs: string[];

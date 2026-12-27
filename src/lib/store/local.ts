@@ -10,6 +10,7 @@ import {
   isValidUploadName,
   validateUpload,
 } from "../media";
+import { normalizeOccasion } from "../occasions";
 import type { WishRecord } from "../types";
 import {
   SlugCollisionError,
@@ -64,7 +65,8 @@ async function readRecordFile(filePath: string): Promise<WishRecord | null> {
     if (errorCode(error) === "ENOENT") return null;
     throw error;
   }
-  return JSON.parse(raw) as WishRecord;
+  const record = JSON.parse(raw) as WishRecord;
+  return { ...record, occasion: normalizeOccasion(record.occasion) };
 }
 
 async function listRecords(): Promise<WishRecord[]> {
@@ -91,6 +93,7 @@ function buildRecord(data: CreateWishData, now: string): WishRecord {
     slug: data.slug,
     vibe: data.vibe,
     language: data.language,
+    occasion: normalizeOccasion(data.occasion),
     recipientName: data.recipientName,
     senderName: data.senderName,
     messageParagraphs: [...data.messageParagraphs],
@@ -166,6 +169,7 @@ export function createLocalStore(): WishStore {
         ...existing,
         vibe: data.vibe,
         language: data.language,
+        occasion: normalizeOccasion(data.occasion),
         recipientName: data.recipientName,
         senderName: data.senderName,
         messageParagraphs: [...data.messageParagraphs],

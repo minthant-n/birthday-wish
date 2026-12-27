@@ -33,6 +33,7 @@ export const SEED_WISHES: Record<string, Wish> = {
     slug: LIVE_EXAMPLE_SLUG,
     vibe: "romantic",
     language: "en",
+    occasion: "birthday",
     recipientName: "Sofia",
     senderName: "Alex",
     messageParagraphs: SAMPLE_MESSAGE_PARAGRAPHS,
@@ -53,6 +54,7 @@ export const SEED_WISHES: Record<string, Wish> = {
     slug: "myat-noe",
     vibe: "romantic",
     language: "en",
+    occasion: "birthday",
     recipientName: "Myat Noe",
     senderName: "",
     messageParagraphs: [
