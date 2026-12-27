@@ -181,3 +181,17 @@
     padding: 0.75rem 1.2rem;
   }
 }
+
+.bloom-note {
+  width: min(360px, 95%);
+  margin: 0.7rem 0;
+  padding: 0.8rem 1rem;
+  background: #fffaf3;
+  border: 1px solid #c9a96e66;
+  border-radius: 4px;
+  box-shadow: 0 5px 12px #5824360d;
+  color: #653846;
+  font: 1rem/1.6 var(--font-heading);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

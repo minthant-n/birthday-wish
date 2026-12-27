@@ -1,5 +1,6 @@
 import { WISH_MEDIA_BUCKET, type UploadKind } from "../media";
 import type {
+  FlowerGift,
   FriendWish,
   Locale,
   Occasion,
@@ -10,7 +11,7 @@ import type {
 
 export { WISH_MEDIA_BUCKET };
 
-export interface CreateWishData {
+export interface CreateWishData extends FlowerGift {
   slug: string;
   vibe: VibeId;
   language: Locale;

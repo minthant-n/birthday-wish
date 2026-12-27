@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { VibeColors, VibeCopy } from "../lib/vibes";
-import type { VibeId } from "../lib/types";
+import type { FeaturedFlower, FlowerGift, VibeId } from "../lib/types";
 import "./BloomingFlower.scss";
 
 type FlowerKind = "lily" | "rose" | "daisy" | "sunflower" | "tulip";
@@ -424,53 +424,33 @@ const BOUQUET_SPARKS = [
   { x: 196, y: 176, size: 0.55, delay: 2.8, colorIndex: 0 },
 ];
 
-interface BloomingFlowerProps {
-  copy: VibeCopy;
-  flower: VibeColors["flower"];
+const flowerColors = {
+  rose: { petals: ["#ffc8d2", "#ef8296", "#d44866", "#af3552", "#e85c76", "#ffa1b0"], petalStroke: "#a63351" },
+  tulip: { petals: ["#ffdb9e", "#ff9767", "#f3785e", "#ee6453", "#ffbb7a", "#ffd19c"], petalStroke: "#da6947" },
+  lily: { petals: ["#fff9f1", "#faf2ff", "#ecdeff", "#d7b6ee", "#f4ddff", "#fff8ff"], petalStroke: "#ae80c1" },
+};
+
+export function BouquetArt({ vibeId, flower: palette, featuredFlower, label, reduce = true }: {
+  label?: string;
   vibeId: VibeId;
-  recipientName: string;
-  hasSong: boolean;
-  onComplete: () => void;
-  onBack?: () => void;
-  onReplay: () => void;
-}
-
-export default function BloomingFlower({
-  copy,
-  flower,
-  vibeId,
-  recipientName,
-  hasSong,
-  onComplete,
-  onBack,
-  onReplay,
-}: BloomingFlowerProps) {
-  const [bloomDone, setBloomDone] = useState(false);
-  const rawId = useId();
-  const uid = rawId.replace(/[^a-zA-Z0-9]/g, "");
-  const reduceMotion = useReducedMotion();
-  const reduce = !!reduceMotion;
+  flower: VibeColors["flower"];
+  featuredFlower?: FeaturedFlower | null;
+  reduce?: boolean;
+}) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const flower = featuredFlower ? { ...palette, ...flowerColors[featuredFlower] } : palette;
   const bouquet = bouquetFor(vibeId);
-
-  useEffect(() => {
-    const timer = window.setTimeout(
-      () => setBloomDone(true),
-      reduce ? 150 : 3400,
-    );
-    return () => window.clearTimeout(timer);
-  }, [reduce]);
-
+  if (featuredFlower) {
+    for (const item of bouquet) item.kind = featuredFlower;
+  }
   return (
-    <div
-      className={`blooming-flower-container${hasSong ? "" : " blooming-flower-container--finale"}`}
-    >
-      <div className="bloom-stage">
         <svg
           className="bloom-svg"
           viewBox="0 0 440 560"
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={hasSong ? copy.songTitle : copy.somethingSpecial}
+          aria-label={label}
+          aria-hidden={!label}
         >
           <defs>
             <radialGradient id={`glow-${uid}`} cx="50%" cy="50%" r="50%">
@@ -670,8 +650,59 @@ export default function BloomingFlower({
             ))}
           </motion.g>
         </svg>
+  );
+}
+
+interface BloomingFlowerProps extends FlowerGift {
+  copy: VibeCopy;
+  flower: VibeColors["flower"];
+  vibeId: VibeId;
+  recipientName: string;
+  hasSong: boolean;
+  onComplete: () => void;
+  onBack?: () => void;
+  onReplay: () => void;
+}
+
+export default function BloomingFlower({
+  copy,
+  flower,
+  vibeId,
+  recipientName,
+  featuredFlower,
+  flowerNote,
+  hasSong,
+  onComplete,
+  onBack,
+  onReplay,
+}: BloomingFlowerProps) {
+  const [bloomDone, setBloomDone] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const reduce = !!reduceMotion;
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setBloomDone(true),
+      reduce ? 150 : 3400,
+    );
+    return () => window.clearTimeout(timer);
+  }, [reduce]);
+
+  return (
+    <div
+      className={`blooming-flower-container${hasSong ? "" : " blooming-flower-container--finale"}`}
+    >
+      <div className="bloom-stage">
+        <BouquetArt
+          vibeId={vibeId}
+          flower={flower}
+          featuredFlower={featuredFlower}
+          label={hasSong ? copy.songTitle : copy.somethingSpecial}
+          reduce={reduce}
+        />
       </div>
 
+      {flowerNote && bloomDone && <p className="bloom-note">{flowerNote}</p>}
       {!hasSong && bloomDone && (
         <div className="bloom-closing">
           <h2 className="bloom-closing__title">

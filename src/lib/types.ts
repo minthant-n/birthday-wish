@@ -1,6 +1,14 @@
 export type VibeId = "romantic" | "bestie";
 export type Locale = "en" | "my";
 export type Occasion = "birthday" | "anniversary";
+export const FEATURED_FLOWERS = ["rose", "tulip", "lily"] as const;
+export type FeaturedFlower = typeof FEATURED_FLOWERS[number];
+
+export interface FlowerGift {
+  featuredFlower?: FeaturedFlower | null;
+  flowerNote?: string;
+}
+
 export type PhotoSide = "left" | "right" | "center";
 
 export interface WishPhoto {
@@ -16,7 +24,7 @@ export interface FriendWish {
 }
 
 /** Public, render-ready wish — never contains secrets. */
-export interface Wish {
+export interface Wish extends FlowerGift {
   slug: string;
   vibe: VibeId;
   language: Locale;
@@ -38,7 +46,7 @@ export interface Wish {
 }
 
 /** Input accepted by POST /api/wishes and PUT /api/manage/[token]. */
-export interface WishInput {
+export interface WishInput extends FlowerGift {
   vibe: VibeId;
   language: Locale;
   occasion?: Occasion;

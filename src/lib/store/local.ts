@@ -101,6 +101,8 @@ function buildRecord(data: CreateWishData, now: string): WishRecord {
     videoUrl: data.videoUrl,
     coverUrl: data.coverUrl,
     musicId: data.musicId,
+    featuredFlower: data.featuredFlower ?? null,
+    flowerNote: data.flowerNote ?? "",
     musicUrl: data.musicUrl ?? null,
     songUrl: data.songUrl ?? null,
     createdAt: now,
@@ -177,6 +179,8 @@ export function createLocalStore(): WishStore {
         videoUrl: data.videoUrl,
         coverUrl: data.coverUrl,
         musicId: data.musicId,
+        featuredFlower: data.featuredFlower ?? null,
+        flowerNote: data.flowerNote ?? "",
         musicUrl: data.musicUrl ?? null,
         updatedAt: new Date().toISOString(),
       };

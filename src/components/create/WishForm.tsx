@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ChangeEvent } from "react";
 import Link from "next/link";
+import { BouquetArt } from "../BloomingFlower";
 import WishExperience from "../WishExperience";
 import {
   compressImage,
@@ -26,8 +27,10 @@ import {
   OCCASION_IDS,
 } from "../../lib/occasions";
 import type { Locale, Occasion, VibeId, Wish, WishInput } from "../../lib/types";
+import { FEATURED_FLOWERS, type FeaturedFlower } from "../../lib/types";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import {
+  FLOWER_NOTE_MAX,
   MAX_PARAGRAPHS,
   MESSAGE_MAX_CHARS,
   PARAGRAPH_MAX_CHARS,
@@ -306,6 +309,8 @@ export default function WishForm(props: WishFormProps) {
         }
       : null,
   );
+  const [featuredFlower, setFeaturedFlower] = useState<FeaturedFlower | null>(initialWish?.featuredFlower ?? null);
+  const [flowerNote, setFlowerNote] = useState(initialWish?.flowerNote ?? "");
   const [musicId, setMusicId] = useState<string | null>(
     initialWish?.musicId ?? null,
   );
@@ -389,6 +394,8 @@ export default function WishForm(props: WishFormProps) {
       })),
       videoUrl: clip?.previewUrl ?? null,
       coverUrl: photos[coverIndex]?.previewUrl ?? photos[0]?.previewUrl ?? null,
+      featuredFlower,
+      flowerNote: flowerNote.trim(),
       musicId: customMusic ? null : musicId,
       musicUrl: customMusic?.previewUrl ?? null,
       createdAt: now,
@@ -405,6 +412,8 @@ export default function WishForm(props: WishFormProps) {
     vibeCopy,
     clip,
     coverIndex,
+    featuredFlower,
+    flowerNote,
     musicId,
     customMusic,
     t.previewRecipientName,
@@ -720,6 +729,8 @@ export default function WishForm(props: WishFormProps) {
         photoUrls,
         videoUrl,
         coverUrl: photoUrls[coverIndex] ?? photoUrls[0] ?? null,
+        featuredFlower,
+        flowerNote: flowerNote.trim(),
         musicId: musicUrl ? null : musicId,
         musicUrl,
       };
@@ -843,6 +854,8 @@ export default function WishForm(props: WishFormProps) {
     setOccasion(DEFAULT_OCCASION);
     setWishLanguageOverride(null);
     setMessage("");
+    setFeaturedFlower(null);
+    setFlowerNote("");
     setReplaceIndex(null);
     setPhotos([]);
     setCoverIndex(0);
@@ -1211,6 +1224,24 @@ export default function WishForm(props: WishFormProps) {
                   </div>
                 </div>
               )}
+            </div>
+            <fieldset className="create-form__bouquets">
+              <legend className="create-form__label">{t.bouquet}</legend>
+              <div>
+                {[null, ...FEATURED_FLOWERS].map(kind => (
+                  <label key={kind ?? "default"}>
+                    <input type="radio" name="bouquet" checked={featuredFlower === kind}
+                      onChange={() => setFeaturedFlower(kind)} />
+                    <BouquetArt vibeId={vibe} flower={vibeConfig.colors.flower} featuredFlower={kind} />
+                    {kind ? t[kind] : t.bouquetDefault}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="create-form__field">
+              <label className="create-form__label" htmlFor="flower-note">{t.flowerNote}</label>
+              <input id="flower-note" className="create-form__input" maxLength={FLOWER_NOTE_MAX}
+                value={flowerNote} onChange={event => setFlowerNote(event.target.value)} />
             </div>
           </section>
         )}
