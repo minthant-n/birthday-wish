@@ -1,0 +1,73 @@
+.booth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 6vw, 76px);
+  max-width: 980px;
+  margin: auto;
+  padding: 40px 24px;
+  color: #592d39;
+
+  figure {
+    background: #f3e3d8;
+    border-radius: 24px;
+    padding: 38px 22px 18px;
+    text-align: center;
+  }
+  canvas, .booth-example {
+    display: block;
+    width: min(100%, 288px);
+    margin: auto;
+    aspect-ratio: 9 / 16;
+    box-shadow: 3px 10px 22px #54271a29;
+  }
+  .booth-example {
+    transform: rotate(-2deg);
+    display: grid;
+    grid-template-rows: repeat(3, 28%) 1fr;
+    gap: 1.4%;
+    padding: 5%;
+    background: #fff8e9;
+    font: italic 18px Georgia, Padauk, serif;
+    span { align-self: center; }
+  }
+  img { width: 100%; height: 100%; object-fit: cover; min-height: 0; display: block; }
+  figcaption { margin-top: 24px; font-size: 13px; }
+  h1 { font: 600 clamp(28px, 4vw, 44px)/1.3 var(--font-heading); margin-bottom: 16px; }
+  fieldset { border: 0; min-width: 0; display: grid; gap: 16px; }
+  section { min-width: 0; }
+  p, a, [role=status] { line-height: 1.55; }
+  .privacy { font-size: 14px; margin-top: 16px; color: #784955; }
+  a { color: var(--rose); }
+  [role=status]:not(:empty), a { display: block; margin-top: 10px; }
+  .row { display: flex; gap: 10px; }
+  button, input { font: inherit; color: inherit; width: 100%; min-height: 44px; }
+  button, input[type=text] {
+    border: 1px solid #b8808d;
+    border-radius: 12px;
+    background: #fffaf5;
+    padding: 8px;
+  }
+  button { cursor: pointer; flex: 1; font-size: 14px; }
+  .photos button { padding: 3px; height: 76px; }
+  .photos img { border-radius: 8px; }
+  button[aria-pressed=true] { outline: 2px solid var(--rose); outline-offset: 2px; }
+  button:disabled { opacity: .55; cursor: default; }
+  .primary { background: var(--rose); color: white; font-weight: 600; min-height: 50px; font-size: 16px; }
+  label { display: grid; gap: 6px; }
+  input { accent-color: var(--rose); min-width: 0; }
+  :focus-visible { outline: 3px solid #33594c !important; outline-offset: 3px; }
+
+  @media (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    max-width: 480px;
+    gap: 18px;
+    figure { padding: 16px 12px 10px; }
+    canvas, .booth-example { width: 158px; }
+    .booth-example { padding: 8px; font-size: 12px; }
+    figcaption { margin-top: 12px; }
+    fieldset { gap: 12px; }
+    .photos button { height: 58px; }
+  }
+}

@@ -31,6 +31,7 @@ export interface LandingCopy {
     headlineAccent: string;
     subcopy: string;
     primaryCta: string;
+    boothCta: string;
     liveExampleCta: string;
     footnote: string;
     visualAlt: string;
@@ -87,6 +88,7 @@ const EN_LANDING_COPY: LandingCopy = {
     subcopy:
       "Photos, a heartfelt letter, a song and a blooming surprise — wrapped in one private link you can send on Messenger in about a minute.",
     primaryCta: "Create a wish",
+    boothCta: "Make a photo strip",
     liveExampleCta: "See live example",
     footnote: "No account needed · Free · Made for phones",
     visualAlt:
@@ -192,6 +194,7 @@ const MY_LANDING_COPY: LandingCopy = {
     subcopy:
       "ဓာတ်ပုံလေးတွေ၊ ရင်ထဲက စာလေး၊ သီချင်းလေးနဲ့ ပွင့်လန်းလာတဲ့ အံ့အားသင့်စရာတွေကို Messenger ကနေ တစ်မိနစ်လောက်နဲ့ ပို့လို့ရတဲ့ သီးသန့် လင့်ခ်တစ်ခုအဖြစ် စီစဉ်ပေးပါတယ်။",
     primaryCta: "မွေးနေ့ ဆန္ဒ ဖန်တီးရန်",
+    boothCta: "ဓာတ်ပုံတွဲ ဖန်တီးရန်",
     liveExampleCta: "လက်တွေ့ နမူနာ ကြည့်ပါ",
     footnote: "အကောင့်ဖွဲ့စရာ မလို · အခမဲ့ · ဖုန်းမှာ လှပလှပ ကြည့်ရပါတယ်",
     visualAlt:

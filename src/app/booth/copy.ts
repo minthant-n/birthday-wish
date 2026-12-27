@@ -1,0 +1,28 @@
+export const copy = {
+  en: {
+    title: "Classic photo strip", choose: "Choose 3 photos", add: "Add photos",
+    hint: "Pick three moments to turn into a Story.", example: "Sample strip",
+    privacy: "Your photos stay on this device. Leaving clears your edits.",
+    photo: "Photo", replace: "Replace", up: "Move up", down: "Move down",
+    vertical: "Vertical crop", horizontal: "Horizontal crop", caption: "Caption (optional)",
+    placeholder: "Happy birthday, Sofia!", paper: "Paper", cream: "Cream", rose: "Rose", sage: "Sage",
+    save: "Save strip", busy: "Preparing…", remaining: "Photos left",
+    tooMany: "Choose only as many photos as there are empty spaces.",
+    invalid: "Couldn’t open a photo. Try another JPEG, PNG or WebP.",
+    long: "Shorten the caption to fit the strip.", error: "Couldn’t prepare your strip. Please try again.",
+    open: "Open PNG to save manually", preview: "Photo strip preview",
+  },
+  my: {
+    title: "အမှတ်တရ ဓာတ်ပုံတွဲ", choose: "ဓာတ်ပုံ ၃ ပုံ ရွေးပါ", add: "ဓာတ်ပုံ ထပ်ထည့်ပါ",
+    hint: "Story တင်ဖို့ အမှတ်တရပုံ ၃ ပုံ ရွေးပါ။", example: "နမူနာ ဓာတ်ပုံတွဲ",
+    privacy: "ဓာတ်ပုံတွေကို ဒီစက်မှာပဲ သုံးပါတယ်။ ဒီစာမျက်နှာက ထွက်ရင် ပြင်ထားတာတွေ ပျောက်သွားပါမယ်။",
+    photo: "ဓာတ်ပုံ", replace: "ပုံလဲရန်", up: "အပေါ်ရွှေ့ရန်", down: "အောက်ရွှေ့ရန်",
+    vertical: "အပေါ်အောက် ချိန်ရန်", horizontal: "ဘယ်ညာ ချိန်ရန်", caption: "စာတို (မထည့်လည်း ရပါတယ်)",
+    placeholder: "ပျော်ရွှင်စရာ မွေးနေ့လေး ဖြစ်ပါစေ။", paper: "စက္ကူအရောင်", cream: "နို့နှစ်", rose: "နှင်းဆီ", sage: "စိမ်းနု",
+    save: "ပုံသိမ်းရန်", busy: "ပြင်ဆင်နေပါတယ်…", remaining: "ထပ်ထည့်ရန်",
+    tooMany: "နေရာလွတ် အရေအတွက်ထက် ပိုမရွေးပါနဲ့။",
+    invalid: "ပုံကို ဖွင့်မရပါ။ တခြား JPEG၊ PNG သို့မဟုတ် WebP ပုံ ရွေးပါ။",
+    long: "စာအပြည့်ပေါ်ဖို့ စာတိုကို တိုပေးပါ။", error: "ပုံပြင်ဆင်မရပါ။ ထပ်ကြိုးစားပါ။",
+    open: "သိမ်းရန် PNG ပုံကို ဖွင့်ပါ", preview: "ဓာတ်ပုံတွဲ အစမ်းကြည့်ရန်",
+  },
+};

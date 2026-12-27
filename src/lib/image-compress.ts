@@ -40,7 +40,7 @@ function decodeWithImageElement(file: File): Promise<DecodedImage> {
   });
 }
 
-async function decodeImage(file: File): Promise<DecodedImage> {
+export async function decodeImage(file: File): Promise<DecodedImage> {
   if (typeof createImageBitmap === "function") {
     try {
       const bitmap = await createImageBitmap(file);
@@ -57,7 +57,7 @@ async function decodeImage(file: File): Promise<DecodedImage> {
   return decodeWithImageElement(file);
 }
 
-function scaledDimensions(
+export function scaledDimensions(
   width: number,
   height: number,
   maxEdge: number,

@@ -55,6 +55,9 @@ export default function LandingPage() {
                 >
                   {copy.hero.liveExampleCta}
                 </Link>
+                <Link className="landing__btn landing__btn--secondary" href="/booth">
+                  {copy.hero.boothCta}
+                </Link>
               </div>
               <p className="landing__hero-footnote">{copy.hero.footnote}</p>
             </div>
