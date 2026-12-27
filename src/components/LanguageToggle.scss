@@ -58,16 +58,15 @@
   }
 
   .language-toggle__button {
-    font-size: 0.72rem;
-    min-height: 28px;
-    padding: 0.2rem 0.52rem;
+    font-size: 0.8125rem;
+    min-height: 42px;
+    padding: 0.2rem 0.6rem;
   }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 360px) {
   .language-toggle__button {
-    font-size: 0.66rem;
-    min-height: 26px;
-    padding: 0.16rem 0.4rem;
+    font-size: 0.8125rem;
+    padding-inline: 0.5rem;
   }
 }

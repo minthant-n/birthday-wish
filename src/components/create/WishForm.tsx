@@ -9,6 +9,7 @@ import BoothStripEditor from "./BoothStripEditor";
 import ShareCard from "./ShareCard";
 import ShareQr from "./ShareQr";
 import { takeBoothHandoff } from "../../lib/booth/handoff";
+import type { PhotoExperienceChoice } from "../../lib/create-query";
 import { BOOTH_CAPTION_MAX, sanitizeBooth } from "../../lib/booth/settings";
 import {
   compressImage,
@@ -78,7 +79,12 @@ import {
 import "./WishForm.scss";
 
 export type WishFormProps =
-  | { mode: "create"; initialVibe?: VibeId }
+  | {
+      mode: "create";
+      initialVibe?: VibeId;
+      initialOccasion?: Occasion;
+      initialExperience?: PhotoExperienceChoice;
+    }
   | { mode: "edit"; initialWish: Wish; manageToken: string };
 
 interface PhotoItem {
@@ -279,6 +285,14 @@ export default function WishForm(props: WishFormProps) {
   const initialBooth = initialWish ? sanitizeBooth(initialWish.booth) : null;
   const initialVibe =
     props.mode === "create" ? (props.initialVibe ?? "romantic") : null;
+  const initialOccasion =
+    props.mode === "create" ? props.initialOccasion : undefined;
+  const initialExperience =
+    props.mode === "create" ? props.initialExperience : undefined;
+  const initialBoothExperience =
+    initialExperience && initialExperience !== "waterfall"
+      ? initialExperience
+      : null;
   const manageToken = props.mode === "edit" ? props.manageToken : "";
   const { locale, t } = useUiLocale();
 
@@ -300,7 +314,7 @@ export default function WishForm(props: WishFormProps) {
     initialWish?.vibe ?? initialVibe ?? "romantic",
   );
   const [occasion, setOccasion] = useState<Occasion>(() =>
-    normalizeOccasion(initialWish?.occasion),
+    normalizeOccasion(initialWish?.occasion ?? initialOccasion),
   );
   const [wishLanguageOverride, setWishLanguageOverride] = useState<Locale | null>(
     initialWish?.language ?? null,
@@ -326,10 +340,13 @@ export default function WishForm(props: WishFormProps) {
     return index >= 0 ? index : 0;
   });
   const [boothEnabled, setBoothEnabled] = useState(
-    Boolean(initialBooth) && (initialWish?.photos.length ?? 0) === 3,
+    Boolean(initialBoothExperience) ||
+      (Boolean(initialBooth) && (initialWish?.photos.length ?? 0) === 3),
   );
   const [boothExperience, setBoothExperience] = useState<BoothExperience>(
-    initialBooth?.experience ?? "vintage",
+    initialBoothExperience ??
+      initialBooth?.experience ??
+      "vintage",
   );
   const [boothStyle, setBoothStyle] = useState<BoothStyle>(
     initialBooth?.style ?? "classic",
@@ -392,6 +409,7 @@ export default function WishForm(props: WishFormProps) {
   const objectUrlsRef = useRef<string[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const handoffConsumedRef = useRef(false);
+  const experienceTouchedRef = useRef(false);
   const tRef = useRef(t);
 
   useEffect(() => {
@@ -443,6 +461,7 @@ export default function WishForm(props: WishFormProps) {
           setPhotos(added);
           setCoverIndex(0);
           if (added.length === 3) {
+            experienceTouchedRef.current = true;
             setBoothEnabled(true);
             setBoothExperience(draft.booth.experience ?? "vintage");
             setBoothStyle(draft.booth.style);
@@ -644,7 +663,13 @@ export default function WishForm(props: WishFormProps) {
     }
     setCompressing(false);
     if (added.length > 0) {
-      if (photos.length + added.length !== 3) setBoothEnabled(false);
+      const nextCount = photos.length + added.length;
+      if (nextCount !== 3) {
+        setBoothEnabled(false);
+      } else if (initialBoothExperience && !experienceTouchedRef.current) {
+        setBoothEnabled(true);
+        setBoothExperience(initialBoothExperience);
+      }
       setPhotos((previous) => [...previous, ...added]);
     }
     if (errors.length > 0) setMediaError(errors.join(" "));
@@ -654,7 +679,12 @@ export default function WishForm(props: WishFormProps) {
     const removed = photos[index];
     revokeObjectUrl(removed?.objectUrl ?? null);
     const next = photos.filter((_, itemIndex) => itemIndex !== index);
-    if (next.length !== 3) setBoothEnabled(false);
+    if (next.length !== 3) {
+      setBoothEnabled(false);
+    } else if (initialBoothExperience && !experienceTouchedRef.current) {
+      setBoothEnabled(true);
+      setBoothExperience(initialBoothExperience);
+    }
     setBoothFocus((previous) => {
       const shifted = [...previous];
       shifted.splice(index, 1);
@@ -1003,6 +1033,7 @@ export default function WishForm(props: WishFormProps) {
     setReplaceIndex(null);
     setPhotos([]);
     setCoverIndex(0);
+    experienceTouchedRef.current = true;
     setBoothEnabled(false);
     setBoothStyle("classic");
     setBoothPaper("cream");
@@ -1190,11 +1221,23 @@ export default function WishForm(props: WishFormProps) {
         noValidate
         inert={previewOpen}
       >
+        <p className="create-form__step-counter">
+          {formatUiCopy(t.stepCounter, {
+            current: step + 1,
+            total: steps.length,
+          })}
+        </p>
         <ol className="create-form__steps" aria-label={t.stepsLabel}>
           {steps.map((label, index) => (
             <li
               key={label}
-              className={index === step ? "is-active" : ""}
+              className={[
+                index === step ? "is-active" : "",
+                index < step ? "is-complete" : "",
+                index <= maxVisitedStep && index !== step ? "is-visited" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
             >
               <button
                 type="button"
@@ -1202,17 +1245,21 @@ export default function WishForm(props: WishFormProps) {
                 aria-current={index === step ? "step" : undefined}
                 onClick={() => goToStep(index)}
               >
+                {index < step && (
+                  <span aria-hidden="true">{"✓ "}</span>
+                )}
                 {label}
               </button>
             </li>
           ))}
         </ol>
-        <p className="create-form__step-counter">
-          {formatUiCopy(t.stepCounter, {
-            current: step + 1,
-            total: steps.length,
-          })}
-        </p>
+        <div
+          className={
+            step === 2 && !isEdit
+              ? "create-form__layout create-form__layout--split"
+              : "create-form__layout"
+          }
+        >
 
         {step === 0 && (
           <section className="create-form__panel">
@@ -1361,6 +1408,7 @@ export default function WishForm(props: WishFormProps) {
             </div>
             <div className="create-form__field">
               <span className="create-form__label">{t.starterHeading}</span>
+              <p className="create-form__hint">{t.starterHint}</p>
               <div className="create-form__starter-list">
                 {starterMessages.map((starter, index) => (
                   <button
@@ -1523,6 +1571,7 @@ export default function WishForm(props: WishFormProps) {
                       className={`create-form__card ${!boothEnabled ? "is-selected" : ""}`}
                       aria-pressed={!boothEnabled}
                       onClick={() => {
+                        experienceTouchedRef.current = true;
                         setBoothEnabled(false);
                         setStepError(null);
                       }}
@@ -1536,6 +1585,7 @@ export default function WishForm(props: WishFormProps) {
                         className={`create-form__card ${boothEnabled && boothExperience === id ? "is-selected" : ""}`}
                         aria-pressed={boothEnabled && boothExperience === id}
                         onClick={() => {
+                          experienceTouchedRef.current = true;
                           setBoothEnabled(true);
                           setBoothExperience(id);
                           setStepError(null);
@@ -1574,7 +1624,39 @@ export default function WishForm(props: WishFormProps) {
                   )}
                 </>
               ) : (
-                <p className="create-form__hint">{t.boothNeedsThree}</p>
+                <>
+                  <div className="create-form__cards create-form__cards--compact">
+                    <button
+                      type="button"
+                      className={`create-form__card ${!boothEnabled ? "is-selected" : ""}`}
+                      aria-pressed={!boothEnabled}
+                      onClick={() => {
+                        experienceTouchedRef.current = true;
+                        setBoothEnabled(false);
+                        setStepError(null);
+                      }}
+                    >
+                      {t.photoExperienceWaterfall}
+                    </button>
+                    {BOOTH_EXPERIENCES.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className="create-form__card is-locked"
+                        disabled
+                        aria-disabled="true"
+                      >
+                        <span aria-hidden="true">🔒 </span>
+                        {id === "polaroid"
+                          ? t.photoExperiencePolaroid
+                          : id === "scrapbook"
+                            ? t.photoExperienceScrapbook
+                            : t.photoExperienceBooth}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="create-form__hint">{t.boothNeedsThree}</p>
+                </>
               )}
             </div>
             <div className="create-form__field">
@@ -1642,6 +1724,103 @@ export default function WishForm(props: WishFormProps) {
               )}
             </div>
           </section>
+        )}
+
+        {step === 2 && !isEdit && (
+          <aside className="create-form__sidebar" aria-label={t.progressHeading}>
+            <section className="create-form__side-card">
+              <h3>{t.progressHeading}</h3>
+              <ol className="create-form__progress-list">
+                {steps.map((label, index) => (
+                  <li
+                    key={label}
+                    className={
+                      index === step
+                        ? "is-active"
+                        : index < step
+                          ? "is-complete"
+                          : ""
+                    }
+                  >
+                    <button
+                      type="button"
+                      disabled={index > maxVisitedStep || publishing}
+                      aria-current={index === step ? "step" : undefined}
+                      onClick={() => goToStep(index)}
+                    >
+                      <span className="create-form__progress-step">
+                        {index < step ? "✓" : index + 1}
+                      </span>
+                      <span className="create-form__progress-label">
+                        {label}
+                      </span>
+                      {index < step && (
+                        <span className="create-form__progress-edit">
+                          {t.progressEdit}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section className="create-form__side-card">
+              <h3>{t.peekHeading}</h3>
+              <p className="create-form__peek-for">
+                {formatUiCopy(t.peekFor, {
+                  name: recipientName.trim() || t.previewRecipientName,
+                })}
+              </p>
+              <div className="create-form__chips">
+                <span>{vibeConfig.name[language]}</span>
+                <span>{getOccasionLabel(t, occasion)}</span>
+                <span>
+                  {language === "en" ? t.languageEnglish : t.languageBurmese}
+                </span>
+              </div>
+              <dl className="create-form__peek-rows">
+                <div>
+                  <dt>{t.summaryPhotos}</dt>
+                  <dd>
+                    {formatUiCopy(t.photosSelected, {
+                      count: photos.length,
+                      max: MAX_PHOTOS,
+                    })}
+                    {" · "}
+                    {activeBoothSettings
+                      ? activeBoothSettings.experience === "polaroid"
+                        ? t.photoExperiencePolaroid
+                        : activeBoothSettings.experience === "scrapbook"
+                          ? t.photoExperienceScrapbook
+                          : t.photoExperienceBooth
+                      : t.photoExperienceWaterfall}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t.summaryClip}</dt>
+                  <dd>{clip ? t.yes : t.no}</dd>
+                </div>
+                <div>
+                  <dt>{t.summaryMusic}</dt>
+                  <dd>
+                    {customMusic
+                      ? customMusic.name
+                      : selectedTrack
+                        ? selectedTrack.title[language]
+                        : t.noMusic}
+                  </dd>
+                </div>
+              </dl>
+              <p className="create-form__hint">{t.reviewPrivacy}</p>
+            </section>
+            <section className="create-form__side-card">
+              <h3 className="create-form__side-eyebrow">{t.goodToKnow}</h3>
+              <ul className="create-form__tips">
+                <li>{t.tipCover}</li>
+                <li>{t.tipSong}</li>
+              </ul>
+            </section>
+          </aside>
         )}
 
         {step === 3 && (
@@ -1836,6 +2015,15 @@ export default function WishForm(props: WishFormProps) {
                 </>
               )}
             </div>
+            <p className="create-form__selected-music" role="status">
+              {formatUiCopy(t.selectedMusic, {
+                name: customMusic
+                  ? customMusic.name
+                  : selectedTrack
+                    ? selectedTrack.title[language]
+                    : t.noMusic,
+              })}
+            </p>
             <audio
               ref={audioRef}
               onEnded={() => setPlayingTrackId(null)}
@@ -1848,6 +2036,18 @@ export default function WishForm(props: WishFormProps) {
           <section className="create-form__panel">
             <h2>{t.reviewHeading}</h2>
             <p className="create-form__hint">{t.reviewDescription}</p>
+            <p className="create-form__peek-for create-form__review-for">
+              {formatUiCopy(t.peekFor, {
+                name: recipientName.trim() || t.previewRecipientName,
+              })}
+            </p>
+            <div className="create-form__chips">
+              <span>{vibeConfig.name[language]}</span>
+              <span>{getOccasionLabel(t, occasion)}</span>
+              <span>
+                {language === "en" ? t.languageEnglish : t.languageBurmese}
+              </span>
+            </div>
             <dl className="create-form__summary">
               <div>
                 <dt>{t.summaryRecipient}</dt>
@@ -1910,6 +2110,9 @@ export default function WishForm(props: WishFormProps) {
                 </dd>
               </div>
             </dl>
+            <p className="create-form__hint create-form__review-privacy">
+              {t.reviewPrivacy}
+            </p>
             <button
               type="button"
               className="create-form__button"
@@ -1919,6 +2122,8 @@ export default function WishForm(props: WishFormProps) {
             </button>
           </section>
         )}
+
+        </div>
 
         {(stepError || mediaError) && (
           <div className="create-form__alert" role="alert">

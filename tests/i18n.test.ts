@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { UI_COPY, formatUiCopy, getUiCopy, type UiCopy } from "../src/lib/i18n";
+import { LANDING_COPY } from "../src/lib/landing-copy";
 import type { Locale } from "../src/lib/types";
 
 const MYANMAR_SCRIPT = /[\u1000-\u109F]/;
@@ -157,4 +158,11 @@ test("formatUiCopy replaces known placeholders and leaves unknown ones untouched
   );
   assert.equal(formatUiCopy("Hello {name} {unknown}", { name: "Aung" }), "Hello Aung {unknown}");
   assert.equal(formatUiCopy("No placeholders"), "No placeholders");
+});
+
+test("landing nav copy defines the photo booth label in English and Burmese", () => {
+  assert.deepEqual(Object.keys(LANDING_COPY.my.nav).sort(), Object.keys(LANDING_COPY.en.nav).sort());
+  assert.equal(LANDING_COPY.en.nav.photoBooth, "Photo booth");
+  assert.match(LANDING_COPY.my.nav.photoBooth, MYANMAR_SCRIPT);
+  assert.ok(LANDING_COPY.my.nav.photoBooth.trim().length > 0);
 });

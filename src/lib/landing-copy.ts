@@ -1,4 +1,5 @@
-import type { Locale } from "./types";
+import type { PhotoExperienceChoice } from "./create-query";
+import type { Locale, Occasion, VibeId } from "./types";
 
 export interface LandingStep {
   title: string;
@@ -15,12 +16,45 @@ export interface LandingFaq {
   answer: string;
 }
 
+export interface LandingOccasion {
+  id: Occasion;
+  title: string;
+  subtitle: string;
+  action: string;
+  featured?: boolean;
+}
+
+export interface LandingExperience {
+  id: PhotoExperienceChoice;
+  title: string;
+  /** Desktop card copy. */
+  description: string;
+  cta: string;
+  /** Shorter copy shown in the compact mobile card. */
+  descriptionCompact: string;
+  ctaCompact: string;
+}
+
+/** Decorative English lettering drawn inside the illustration frames. */
+export interface LandingDecor {
+  heroWish: string;
+  heroForYou: string;
+  memories: string;
+  boothAlways: string;
+  boothTicket: string;
+  boothVintage: string;
+  sweetMoments: string;
+  littleMoments: string;
+  happyDay: string;
+}
+
 /** All visible strings on the studio landing page. */
 export interface LandingCopy {
   appName: string;
   nav: {
     createCta: string;
     createCtaCompact: string;
+    photoBooth: string;
     myWishes: string;
     languageLabel: string;
     languageEnglish: string;
@@ -36,13 +70,28 @@ export interface LandingCopy {
     liveExampleCta: string;
     footnote: string;
     visualAlt: string;
-    visualTag: string;
+  };
+  occasions: {
+    eyebrow: string;
+    heading: string;
+    subcopy: string;
+    items: LandingOccasion[];
   };
   how: {
     eyebrow: string;
     heading: string;
     subcopy: string;
     steps: LandingStep[];
+  };
+  experiences: {
+    eyebrow: string;
+    heading: string;
+    subcopy: string;
+    pill: string;
+    pillCompact: string;
+    note: string;
+    boothCta: string;
+    items: LandingExperience[];
   };
   vibes: {
     eyebrow: string;
@@ -52,6 +101,8 @@ export interface LandingCopy {
     swatchesLabel: string;
     cardLinkLabel: string;
     cardAffordance: string;
+    starterNotes: Record<VibeId, string>;
+    notes: Record<VibeId, { full: string; compact: string }>;
   };
   trust: {
     heading: string;
@@ -60,24 +111,49 @@ export interface LandingCopy {
   faq: {
     eyebrow: string;
     heading: string;
+    subcopy: string;
+    helperNote: string;
     items: LandingFaq[];
   };
   finalCta: {
+    nudge: string;
     heading: string;
     body: string;
     button: string;
+    microcopy: string;
   };
   footer: {
     madeWith: string;
+    madeWithShort: string;
+    links: {
+      createWish: string;
+      photoBooth: string;
+      myWishes: string;
+      liveExample: string;
+    };
     tagline: string;
   };
+  decor: LandingDecor;
 }
+
+const DECOR: LandingDecor = {
+  heroWish: "make a wish",
+  heroForYou: "for you ♥",
+  memories: "our memories",
+  boothAlways: "us, always",
+  boothTicket: "ADMIT 3",
+  boothVintage: "VINTAGE",
+  sweetMoments: "sweet moments",
+  littleMoments: "our little moments ♥",
+  happyDay: "happy day ♥",
+};
 
 const EN_LANDING_COPY: LandingCopy = {
   appName: "WishBooth",
   nav: {
     createCta: "Create a wish",
     createCtaCompact: "Create a wish",
+    photoBooth: "Photo booth",
     myWishes: "My wishes",
     languageLabel: "Studio language",
     languageEnglish: "EN",
@@ -85,7 +161,7 @@ const EN_LANDING_COPY: LandingCopy = {
   },
   hero: {
     eyebrow: "A little studio for big feelings",
-    headlineLead: "Make a birthday wish",
+    headlineLead: "Make a wish",
     headlineAccent: "they'll never forget",
     subcopy:
       "Photos, a heartfelt letter, a song and a blooming surprise — wrapped in one private link you can send on Messenger in about a minute.",
@@ -95,7 +171,51 @@ const EN_LANDING_COPY: LandingCopy = {
     footnote: "No account needed · Free · Made for phones",
     visualAlt:
       "Coral Happy Birthday lettering above a cream envelope, a lily and keepsake photos",
-    visualTag: "for you ♥",
+  },
+  occasions: {
+    eyebrow: "For every kind of happy",
+    heading: "Six occasions. One lovely surprise.",
+    subcopy:
+      "Birthdays are just the beginning. Pick the moment — we'll help you set the scene with words, flowers and a song.",
+    items: [
+      {
+        id: "birthday",
+        title: "Birthday",
+        subtitle: "Cake, candles & wishes",
+        action: "Start with Birthday",
+        featured: true,
+      },
+      {
+        id: "anniversary",
+        title: "Anniversary",
+        subtitle: "For every year together",
+        action: "Start with this",
+      },
+      {
+        id: "valentine",
+        title: "Valentine's Day",
+        subtitle: "Love notes & petals",
+        action: "Start with this",
+      },
+      {
+        id: "graduation",
+        title: "Graduation",
+        subtitle: "Caps off, dreams on",
+        action: "Start with this",
+      },
+      {
+        id: "friendship",
+        title: "Friendship",
+        subtitle: "For your ride-or-die",
+        action: "Start with this",
+      },
+      {
+        id: "just-because",
+        title: "Just Because",
+        subtitle: "No reason needed",
+        action: "Start with this",
+      },
+    ],
   },
   how: {
     eyebrow: "How it works",
@@ -113,7 +233,54 @@ const EN_LANDING_COPY: LandingCopy = {
       },
       {
         title: "Share the link",
-        body: "Get an unlisted link for them and a secret link for edits. Send it over and watch them open it on their phone.",
+        body: "Get an unlisted link for them and a secret link for edits. Send it over and let them open the surprise.",
+      },
+    ],
+  },
+  experiences: {
+    eyebrow: "More than a slideshow",
+    heading: "Choose how your photos come alive",
+    subcopy:
+      "Add exactly three photos and pick a photo experience — a waterfall of memories, a vintage booth strip, a Polaroid camera roll or a scrapbook page.",
+    pill: "Unlocks when you add exactly 3 photos",
+    pillCompact: "Unlocks with exactly 3 photos",
+    note: "Just want the strip on its own? The photo booth works without a wish, too.",
+    boothCta: "Open the photo booth",
+    items: [
+      {
+        id: "waterfall",
+        title: "Original waterfall",
+        description: "Your memories reveal one by one, like a gentle cascade.",
+        descriptionCompact: "Memories reveal one by one, like a gentle cascade.",
+        cta: "Try the waterfall",
+        ctaCompact: "Try it",
+      },
+      {
+        id: "vintage",
+        title: "Vintage photo booth",
+        description:
+          "Three moments pressed into one nostalgic keepsake strip.",
+        descriptionCompact: "Three moments pressed into a nostalgic strip.",
+        cta: "Try the photo booth",
+        ctaCompact: "Try it",
+      },
+      {
+        id: "polaroid",
+        title: "Polaroid camera",
+        description:
+          "Instant-film frames with handwritten captions, ready to share.",
+        descriptionCompact: "Instant-film frames with handwritten captions.",
+        cta: "Try the Polaroid camera",
+        ctaCompact: "Try it",
+      },
+      {
+        id: "scrapbook",
+        title: "Scrapbook",
+        description:
+          "Taped, tilted snapshots on warm paper — straight from a diary.",
+        descriptionCompact: "Taped, tilted snapshots on warm diary paper.",
+        cta: "Try the scrapbook",
+        ctaCompact: "Try it",
       },
     ],
   },
@@ -122,10 +289,20 @@ const EN_LANDING_COPY: LandingCopy = {
     heading: "Pick the feeling that fits them",
     subcopy:
       "Every wish is a gentle, animated journey — the colours, flower and words simply match the mood you choose.",
-    starterLabel: "A starter note",
+    starterLabel: "A STARTER NOTE",
     swatchesLabel: "Vibe palette",
     cardLinkLabel: "Open the wizard with {vibe} preselected",
-    cardAffordance: "Start with {vibe} →",
+    cardAffordance: "Start with {vibe}",
+    starterNotes: {
+      romantic:
+        "“Happy Birthday, my love! Today is all about you — your smile, your laugh, and every little thing that makes you who you are.”",
+      bestie:
+        "“Happy Birthday, partner in crime! Another year older, another year of questionable decisions and unbeatable memories.”",
+    },
+    notes: {
+      romantic: { full: "Lily bloom · soft rose petals", compact: "Lily bloom" },
+      bestie: { full: "Confetti bloom · golden glow", compact: "Golden glow" },
+    },
   },
   trust: {
     heading: "Made for sharing, not for showing off",
@@ -136,26 +313,30 @@ const EN_LANDING_COPY: LandingCopy = {
       },
       {
         title: "Just for them",
-        body: "Your wish lives at a random, unlisted link. Only people you send it to can open it — it is never listed or searchable.",
+        body: "Your wish lives at a random, unlisted link. Only people you send it to can open it — never listed or searchable.",
       },
       {
         title: "Completely free",
-        body: "Everything you need for a lovely birthday surprise is free, with no hidden extras.",
+        body: "Everything you need for a lovely surprise is free, with no hidden extras or watermarks.",
       },
     ],
   },
   faq: {
     eyebrow: "Good to know",
     heading: "A few quick answers",
+    subcopy: "No signup, no gallery, no surprises — except the one you're making.",
+    helperNote:
+      "You can preview your wish before publishing — nothing is shared until you tap Publish.",
     items: [
       {
         question: "What is WishBooth?",
         answer:
-          "A small birthday wish studio. You put together a personal animated page with photos, a letter, an optional short clip and a song, then share one link with the person celebrating.",
+          "A small wish studio. Put together a personal animated page with photos, a letter, an optional short clip and a song, then share one link with the person celebrating.",
       },
       {
         question: "Is it free?",
-        answer: "Yes — making and sharing a wish is free. No account, no payment, no watermark.",
+        answer:
+          "Yes — making and sharing a wish is free. No account, no payment, no watermark.",
       },
       {
         question: "Who can see my wish?",
@@ -170,14 +351,24 @@ const EN_LANDING_COPY: LandingCopy = {
     ],
   },
   finalCta: {
+    nudge: "A little nudge",
     heading: "Someone's birthday is coming up ♥",
     body: "Give them something that opens like a letter and stays in their heart.",
     button: "Start your wish",
+    microcopy: "Free · No account · About a minute",
   },
   footer: {
     madeWith: "Made with ♥ — WishBooth",
+    madeWithShort: "Made with ♥",
+    links: {
+      createWish: "Create a wish",
+      photoBooth: "Photo booth",
+      myWishes: "My wishes",
+      liveExample: "See live example",
+    },
     tagline: "Little wishes, big smiles.",
   },
+  decor: DECOR,
 };
 
 const MY_LANDING_COPY: LandingCopy = {
@@ -185,6 +376,7 @@ const MY_LANDING_COPY: LandingCopy = {
   nav: {
     createCta: "မွေးနေ့ ဆန္ဒ ဖန်တီးရန်",
     createCtaCompact: "ဖန်တီးရန်",
+    photoBooth: "ဓာတ်ပုံတွဲ",
     myWishes: "ငါ့ဆုတောင်းစာများ",
     languageLabel: "စတူဒီယို ဘာသာစကား",
     languageEnglish: "EN",
@@ -199,10 +391,54 @@ const MY_LANDING_COPY: LandingCopy = {
     primaryCta: "မွေးနေ့ ဆန္ဒ ဖန်တီးရန်",
     boothCta: "ဓာတ်ပုံတွဲ ဖန်တီးရန်",
     liveExampleCta: "လက်တွေ့ နမူနာ ကြည့်ပါ",
-    footnote: "အကောင့်ဖွဲ့စရာ မလို · အခမဲ့ · ဖုန်းမှာ လှပလှပ ကြည့်ရပါတယ်",
+    footnote: "အကောင့်မလို · အခမဲ့ · ဖုန်းအတွက်",
     visualAlt:
       "ခရမ်းရောင် Happy Birthday စာလုံး၊ ခရင်မ်ရောင် စာအိတ်၊ နှင်းပန်းနဲ့ အမှတ်တရ ဓာတ်ပုံလေးတွေ",
-    visualTag: "မင်းအတွက် ♥",
+  },
+  occasions: {
+    eyebrow: "အခါအားလုံးအတွက်",
+    heading: "အထိမ်းအမှတ်နေ့ ခြောက်မျိုး၊ ဆုတောင်းစာ တစ်ခုတည်း",
+    subcopy:
+      "မွေးနေ့တစ်ခုတည်း မဟုတ်ပါဘူး။ နှစ်ပတ်လည်နေ့၊ ချစ်သူများနေ့၊ ဘွဲ့နှင်းသဘင်၊ ခင်မင်ရင်းနှီးမှုနဲ့ အကြောင်းမလိုဘဲ ဆုတောင်းစာတွေအထိ — မင်းတို့ရဲ့ အထူးနေ့လေးကို ရွေးလိုက်ပါ။",
+    items: [
+      {
+        id: "birthday",
+        title: "မွေးနေ့",
+        subtitle: "ကိတ်မုန့်နဲ့ ဖယောင်းတိုင်",
+        action: "မွေးနေ့နဲ့ စတင်ပါ",
+        featured: true,
+      },
+      {
+        id: "anniversary",
+        title: "နှစ်ပတ်လည်နေ့",
+        subtitle: "အတူရှိခဲ့တဲ့ နှစ်တွေ",
+        action: "ဒီအခါလေးနဲ့ စတင်ပါ",
+      },
+      {
+        id: "valentine",
+        title: "ချစ်သူများနေ့",
+        subtitle: "အချစ်စာနဲ့ ပန်းလေးတွေ",
+        action: "ဒီအခါလေးနဲ့ စတင်ပါ",
+      },
+      {
+        id: "graduation",
+        title: "ဘွဲ့နှင်းသဘင်",
+        subtitle: "ဘွဲ့ရပြီး ဂုဏ်ယူဖို့",
+        action: "ဒီအခါလေးနဲ့ စတင်ပါ",
+      },
+      {
+        id: "friendship",
+        title: "ခင်မင်ရင်းနှီးမှု",
+        subtitle: "အဖော်တော်အတွက် ဆန္ဒ",
+        action: "ဒီအခါလေးနဲ့ စတင်ပါ",
+      },
+      {
+        id: "just-because",
+        title: "အကြောင်းမလိုဘဲ",
+        subtitle: "အကြောင်းမလိုဘဲ လက်ဆောင်",
+        action: "ဒီအခါလေးနဲ့ စတင်ပါ",
+      },
+    ],
   },
   how: {
     eyebrow: "ဘယ်လို လုပ်ရမလဲ",
@@ -224,6 +460,50 @@ const MY_LANDING_COPY: LandingCopy = {
       },
     ],
   },
+  experiences: {
+    eyebrow: "ဓာတ်ပုံတွေကို အသက်ဝင်စေပါ",
+    heading: "ဓာတ်ပုံလေးတွေ ပြောပြမယ့် ပုံစံလေးတွေ",
+    subcopy:
+      "ဓာတ်ပုံ ၃ ပုံ တိတိကျကျ ရွေးပြီး မူရင်း ဓာတ်ပုံများ၊ ခေတ်ဟောင်း ဓာတ်ပုံခန်း၊ ပိုလာရွိုက် ကင်မရာ ဒါမှမဟုတ် မှတ်စုစာအုပ်ထဲက တစ်ခုကို ရွေးလိုက်ပါ။",
+    pill: "ဓာတ်ပုံ ၃ ပုံ တိတိကျကျ လိုအပ်ပါတယ်",
+    pillCompact: "ဓာတ်ပုံ ၃ ပုံ တိတိကျကျ လိုအပ်ပါတယ်",
+    note: "ပုံတွဲလေးတစ်ခုတည်း လိုချင်လား? ဆုတောင်းစာမပါဘဲလည်း ဖန်တီးလို့ရပါတယ်။",
+    boothCta: "ဓာတ်ပုံတွဲ ဖန်တီးရန်",
+    items: [
+      {
+        id: "waterfall",
+        title: "မူရင်း\nဓာတ်ပုံများ",
+        description: "အမှတ်တရလေးတွေ တစ်ပုံချင်း ပွင့်လာမယ်",
+        descriptionCompact: "အမှတ်တရလေးတွေ တစ်ပုံချင်း ပွင့်လာမယ်",
+        cta: "စမ်းကြည့်ရန်",
+        ctaCompact: "စမ်းကြည့်ရန်",
+      },
+      {
+        id: "vintage",
+        title: "ခေတ်ဟောင်း\nဓာတ်ပုံခန်း",
+        description: "ဓာတ်ပုံ ၃ ပုံနဲ့ ခေတ်ဟောင်း ပုံတွဲလေး",
+        descriptionCompact: "ဓာတ်ပုံ ၃ ပုံနဲ့ ခေတ်ဟောင်း ပုံတွဲလေး",
+        cta: "စမ်းကြည့်ရန်",
+        ctaCompact: "စမ်းကြည့်ရန်",
+      },
+      {
+        id: "polaroid",
+        title: "ပိုလာရွိုက်\nကင်မရာ",
+        description: "လက်ဆွဲပုံရိုက်စက်လို ပုံလေးတွေ",
+        descriptionCompact: "လက်ဆွဲပုံရိုက်စက်လို ပုံလေးတွေ",
+        cta: "စမ်းကြည့်ရန်",
+        ctaCompact: "စမ်းကြည့်ရန်",
+      },
+      {
+        id: "scrapbook",
+        title: "မှတ်စုစာအုပ်",
+        description: "တိပ်စေးလေးတွေနဲ့ အမှတ်တရ စာအုပ်",
+        descriptionCompact: "တိပ်စေးလေးတွေနဲ့ အမှတ်တရ စာအုပ်",
+        cta: "စမ်းကြည့်ရန်",
+        ctaCompact: "စမ်းကြည့်ရန်",
+      },
+    ],
+  },
   vibes: {
     eyebrow: "ခံစားချက် နှစ်မျိုး",
     heading: "သူနဲ့ အသင့်တော်ဆုံးကို ရွေးလိုက်ပါ",
@@ -232,7 +512,23 @@ const MY_LANDING_COPY: LandingCopy = {
     starterLabel: "စာစမ်းလေး",
     swatchesLabel: "အရောင်စုံလေးတွေ",
     cardLinkLabel: "{vibe} ကို ကြိုတင်ရွေးထားပြီး ဆန္ဒဖန်တီးတဲ့ စတင်မျက်နှာပြင်ကို ဖွင့်ပါ",
-    cardAffordance: "{vibe} နဲ့ စတင်ပါ →",
+    cardAffordance: "{vibe} နဲ့ စတင်ပါ",
+    starterNotes: {
+      romantic:
+        "“ပျော်ရွှင်ဖွယ် မွေးနေ့ပါ ချစ်သူရေ! ဒီနေ့က မင်းအတွက်ပဲ — မင်းရဲ့ အပြုံး၊ မင်းရဲ့ ရယ်သံ၊ မင်းကို မင်းဖြစ်စေတဲ့ အရာအားလုံးအတွက်။”",
+      bestie:
+        "“မွေးနေ့ မင်္ဂလာပါ အဖော်တော်! နောက်ထပ် တစ်နှစ် ကြီးလာပြီ၊ ရယ်စရာတွေ၊ မေ့လို့မရတဲ့ အမှတ်တရတွေ နောက်ထပ် တစ်နှစ် ထပ်တိုးလာပြီ။”",
+    },
+    notes: {
+      romantic: {
+        full: "နှင်းပန်း နုနုလေး",
+        compact: "နှင်းပန်း နုနုလေး",
+      },
+      bestie: {
+        full: "ကွန်ဖက်တီ အရောင်",
+        compact: "ကွန်ဖက်တီ အရောင်",
+      },
+    },
   },
   trust: {
     heading: "မျှဝေဖို့သာ၊ ပြသဖို့ မဟုတ်ပါ",
@@ -254,6 +550,10 @@ const MY_LANDING_COPY: LandingCopy = {
   faq: {
     eyebrow: "သိထားသင့်တာလေးတွေ",
     heading: "အမေးများတဲ့ မေးခွန်းလေးတွေ",
+    subcopy:
+      "အကောင့်မလို၊ ပြခန်းမလို — မင်းဖန်တီးနေတဲ့ အံ့အားသင့်စရာလေးကလွဲလို့ ဘာမှ မရှိပါဘူး။",
+    helperNote:
+      "ထုတ်ဝေခါနီး ဆုတောင်းစာကို အစမ်းကြည့်လို့ရပါတယ် — Publish နှိပ်မချင်း ဘယ်သူမှ မမြင်ရပါဘူး။",
     items: [
       {
         question: "WishBooth ဆိုတာ ဘာလဲ?",
@@ -278,14 +578,24 @@ const MY_LANDING_COPY: LandingCopy = {
     ],
   },
   finalCta: {
+    nudge: "ချစ်တဲ့သူအတွက်",
     heading: "မွေးနေ့တစ်ခု မကြာခင် ရောက်လာတော့မယ် ♥",
     body: "စာအိတ်ဖွင့်ရသလို ဖွင့်ရပြီး နှလုံးထဲမှာ ကြာရှည်ကျန်နေတဲ့ လက်ဆောင်လေး ပေးလိုက်ပါ။",
     button: "စလိုက်ပါ",
+    microcopy: "အခမဲ့ · အကောင့်မလို · တစ်မိနစ်လောက်",
   },
   footer: {
     madeWith: "ချစ်ခြင်းနဲ့ ဖန်တီးထားပါတယ် ♥ — WishBooth",
+    madeWithShort: "ချစ်ခြင်းနဲ့ ဖန်တီးထားပါတယ် ♥",
+    links: {
+      createWish: "ဆန္ဒဖန်တီးရန်",
+      photoBooth: "ဓာတ်ပုံတဲ",
+      myWishes: "ငါ့ဆုတောင်းစာများ",
+      liveExample: "လက်တွေ့ နမူနာ",
+    },
     tagline: "ဆန္ဒလေးတွေ၊ အပြုံးကြီးတွေ။",
   },
+  decor: DECOR,
 };
 
 export const LANDING_COPY: Record<Locale, LandingCopy> = {

@@ -1,12 +1,12 @@
 .create-form {
   width: 100%;
   max-width: 100%;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(139, 74, 90, 0.14);
-  border-radius: 20px;
+  background: #fffcf8;
+  border: 1px solid #f0ded5;
+  border-radius: 24px;
   padding: 1.15rem 1rem 1.4rem;
   box-shadow: 0 12px 32px rgba(139, 74, 90, 0.08);
-  overflow-x: hidden;
+  overflow-x: clip;
 
   &__steps {
     list-style: none;
@@ -23,27 +23,27 @@
 
     button {
       width: 100%;
-      border: 1px solid rgba(139, 74, 90, 0.16);
-      background: transparent;
+      min-height: 44px;
+      border: 1px solid #f0ded5;
+      background: #fff6ee;
       color: var(--rose);
       font: inherit;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      line-height: 1.25;
-      padding: 0.45rem 0.25rem;
+      line-height: 1.35;
+      padding: 0.5rem 0.35rem;
       border-radius: 999px;
       cursor: pointer;
       overflow-wrap: anywhere;
 
+      &:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+
       &.is-active,
       &:disabled {
         opacity: 1;
-      }
-
-      &.is-active {
-        background: var(--rose);
-        border-color: var(--rose);
-        color: var(--cream);
       }
 
       &:disabled {
@@ -51,12 +51,31 @@
         cursor: not-allowed;
       }
     }
+
+    li.is-active button {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fffcf8;
+    }
+
+    li.is-complete button {
+      background: color-mix(in srgb, var(--gold) 22%, #fffcf8);
+      border-color: color-mix(in srgb, var(--gold) 55%, #f0ded5);
+    }
+
+    li.is-visited:not(.is-complete) button {
+      background: #fdf0e6;
+    }
   }
 
   &__step-counter {
-    margin: 0.7rem 0 0;
-    font-size: 0.78rem;
-    opacity: 0.7;
+    margin: 0 0 0.6rem;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a0762a;
   }
 
   &__panel {
@@ -64,16 +83,16 @@
 
     h2 {
       font-family: var(--font-heading);
-      font-size: 1.3rem;
+      font-size: 1.45rem;
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.35;
     }
   }
 
   &__hint {
     margin: 0.35rem 0 0;
     font-size: 0.82rem;
-    line-height: 1.4;
+    line-height: 1.55;
     opacity: 0.75;
     overflow-wrap: anywhere;
   }
@@ -128,14 +147,27 @@
 
   &__card {
     width: 100%;
+    min-height: 44px;
     text-align: left;
-    border: 1px solid rgba(139, 74, 90, 0.2);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid #f0ded5;
+    border-radius: 16px;
+    background: #fffcf8;
     color: var(--rose);
     font: inherit;
+    line-height: 1.45;
     padding: 0.8rem 0.9rem;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    &.is-locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: #fdf6ee;
+    }
 
     &.is-selected {
       border-color: var(--rose);
@@ -577,6 +609,7 @@
   }
 
   &__button {
+    min-height: 44px;
     border: 1px solid rgba(139, 74, 90, 0.3);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.9);
@@ -584,8 +617,14 @@
     font: inherit;
     font-size: 0.9rem;
     font-weight: 600;
+    line-height: 1.4;
     padding: 0.65rem 1rem;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
 
     &:disabled {
       opacity: 0.5;
@@ -957,5 +996,258 @@
   .bloom-spark { animation: none; }
   @media (max-width: 380px) {
     > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
+/* Phase 11 wizard refinement: sticky actions, chips, sidebar (scoped to wizard). */
+.create-form {
+  &__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 1.2rem -1rem -1.4rem;
+    padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    background: #fdf6ee;
+    border-top: 1px solid #eeddd4;
+    border-radius: 0 0 24px 24px;
+    flex-wrap: nowrap;
+
+    > button {
+      flex: 0 0 auto;
+    }
+
+    > button.create-form__button--primary {
+      flex: 1 1 auto;
+      margin-left: auto;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+
+    span {
+      padding: 0.3rem 0.7rem;
+      min-height: 32px;
+      border-radius: 999px;
+      border: 1px solid #f0ded5;
+      background: #fff6ee;
+      color: var(--rose);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+  }
+
+  &__peek-for {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  &__review-for {
+    margin-top: 1rem;
+  }
+
+  &__review-privacy {
+    margin-bottom: 1rem;
+  }
+
+  &__selected-music {
+    margin-top: 0.85rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 12px;
+    background: #fdf0e6;
+    border: 1px solid #f0ded5;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  &__sidebar {
+    display: none;
+  }
+
+  &__layout--split &__sidebar {
+    min-width: 0;
+  }
+
+  &__side-card {
+    padding: 1rem;
+    border: 1px solid #f0ded5;
+    border-radius: 20px;
+    background: #fffcf8;
+
+    h3 {
+      margin: 0 0 0.7rem;
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      line-height: 1.4;
+    }
+  }
+
+  &__side-eyebrow {
+    letter-spacing: 0.12em;
+    font-size: 0.78rem !important;
+    font-family: inherit !important;
+    font-weight: 700;
+    color: #a0762a;
+  }
+
+  &__progress-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+
+    button {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-align: left;
+      border: 1px solid #f0ded5;
+      border-radius: 14px;
+      background: #fff6ee;
+      color: var(--rose);
+      font: inherit;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      padding: 0.5rem 0.7rem;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    li.is-active button {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fffcf8;
+    }
+
+    li.is-complete button {
+      background: color-mix(in srgb, var(--gold) 20%, #fffcf8);
+    }
+  }
+
+  &__progress-step {
+    flex: 0 0 auto;
+    width: 1.7rem;
+    height: 1.7rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  &__progress-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__progress-edit {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  &__peek-rows {
+    margin: 0.8rem 0 0;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      border-top: 1px solid #f7e8dd;
+    }
+
+    dt {
+      font-weight: 600;
+      opacity: 0.75;
+      flex: 0 0 auto;
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__tips {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+}
+
+@media (min-width: 720px) {
+  .create-form {
+    &__actions {
+      position: static;
+      margin: 1.2rem 0 0;
+      padding: 0;
+      background: transparent;
+      border-top: 0;
+      border-radius: 0;
+      flex-wrap: wrap;
+
+      > button.create-form__button--primary {
+        flex: 1 1 8rem;
+      }
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .create-form {
+    &__panel {
+      max-width: 760px;
+      margin-inline: auto;
+    }
+
+    &__layout--split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 1.25rem;
+      align-items: start;
+
+      .create-form__panel {
+        max-width: none;
+        margin-inline: 0;
+      }
+    }
+
+    &__sidebar {
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
   }
 }

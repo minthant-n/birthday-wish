@@ -176,6 +176,16 @@ export interface UiCopy {
   manageInvalidBody: string;
   manageErrorTitle: string;
   manageErrorBody: string;
+  progressHeading: string;
+  progressEdit: string;
+  peekHeading: string;
+  peekFor: string;
+  goodToKnow: string;
+  tipCover: string;
+  tipSong: string;
+  reviewPrivacy: string;
+  starterHint: string;
+  selectedMusic: string;
   errorTitle: string;
   errorRecipientRequired: string;
   errorRecipientTooLong: string;
@@ -388,6 +398,16 @@ const EN_COPY: UiCopy = {
     "The link may be mistyped, or this wish was deleted. Only the secret link from when the wish was created can open it.",
   manageErrorTitle: "Could not load your wish",
   manageErrorBody: "Something went wrong while loading your wish. Please try again.",
+  progressHeading: "Your progress",
+  progressEdit: "Edit",
+  peekHeading: "A little peek",
+  peekFor: "For {name} ♥",
+  goodToKnow: "GOOD TO KNOW",
+  tipCover: "You can change the cover photo any time before publishing.",
+  tipSong: "Your song plays on the last page of the wish.",
+  reviewPrivacy: "When you publish, your wish gets a private link that only people you send it to can open.",
+  starterHint: "Use a base, then make it yours.",
+  selectedMusic: "Selected: {name}",
   errorTitle: "Something went wrong",
   errorRecipientRequired: "Please enter who this wish is for.",
   errorRecipientTooLong: "Recipient name must be 60 characters or fewer.",
@@ -614,6 +634,16 @@ const MY_COPY: UiCopy = {
   manageErrorTitle: "မင်းရဲ့ ဆုတောင်းစာကို ဖွင့်လို့ မရပါဘူး",
   manageErrorBody:
     "ဆုတောင်းစာကို ဖွင့်နေစဉ် တစ်ခုခု မှားယွင်းသွားပါတယ်။ ထပ်ကြိုးစားကြည့်ပါ။",
+  progressHeading: "မင်းရဲ့ အဆင့်တွေ",
+  progressEdit: "ပြင်ရန်",
+  peekHeading: "အစမ်းမြင်ကွင်း",
+  peekFor: "{name} အတွက် ♥",
+  goodToKnow: "သိထားရန်",
+  tipCover: "ထုတ်ဝေဖို့ မတိုင်ခင် မျက်နှာဖုံးပုံကို အချိန်မရွေး ပြောင်းလို့ ရပါတယ်။",
+  tipSong: "မင်းရဲ့ သီချင်းက ဆုတောင်းစာရဲ့ နောက်ဆုံးစာမျက်နှာမှာ ဖွင့်ပါမယ်။",
+  reviewPrivacy: "ထုတ်ဝေလိုက်ရင် မင်းပို့တဲ့သူတွေပဲ ဖွင့်နိုင်တဲ့ လျှို့ဝှက်လင့်ခ် ရပါမယ်။",
+  starterHint: "အခြေခံစာကနေ စပြီး ကိုယ်ပိုင်စာအဖြစ် ပြင်ရေးပါ။",
+  selectedMusic: "ရွေးထားသော: {name}",
   errorTitle: "တစ်ခုခု မှားယွင်းသွားပါတယ်",
   errorRecipientRequired: "ဒီဆုတောင်းစာက ဘယ်သူအတွက်လဲဆိုတာ ထည့်ပေးပါ။",
   errorRecipientTooLong: "လက်ခံသူရဲ့ နာမည်က စာလုံး 60 လုံးထက် မပိုရပါဘူး။",
