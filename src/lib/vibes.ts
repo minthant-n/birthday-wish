@@ -29,12 +29,16 @@ export interface VibeCopy {
   continueToSurprise: string;
   friendsFooter: string;
   lastWish: string;
+  back: string;
+  next: string;
+  replay: string;
+  closingTitle: string;
+  closingLines: string[];
   backToWish: string;
   songTitle: string;
   songSubtitle: string;
   sentimentalLines: string[];
   backToWishes: string;
-  startOver: string;
   metaDescription: string;
 }
 
@@ -103,6 +107,14 @@ export const ROMANTIC_EN_COPY: VibeCopy = {
   continueToSurprise: "Continue to surprise →",
   friendsFooter: "So many people love you ♥",
   lastWish: "Last Wish ♥",
+  back: "← Back",
+  next: "Next →",
+  replay: "Replay ♥",
+  closingTitle: "Happy Birthday, {name} ♥",
+  closingLines: [
+    "Wishing you a day as lovely as you are.",
+    "With all my love, today and always.",
+  ],
   backToWish: "← Back to Wish",
   songTitle: "Memory of You",
   songSubtitle: "A special song for you ♥",
@@ -113,7 +125,6 @@ export const ROMANTIC_EN_COPY: VibeCopy = {
     "Enjoy your special day! {name}!",
   ],
   backToWishes: "Go Back to Wishes",
-  startOver: "Start from the beginning ♥",
   metaDescription: "A birthday letter made for you ♥",
 };
 
@@ -146,6 +157,14 @@ export const ROMANTIC_MY_COPY: VibeCopy = {
   continueToSurprise: "အံ့အားသင့်စရာကို ဆက်ကြည့်ရန် →",
   friendsFooter: "မင်းကို ချစ်ခင်နေကြတဲ့ လူတွေ အများကြီးပါ ♥",
   lastWish: "နောက်ဆုံးဆုတောင်း ♥",
+  back: "← နောက်သို့",
+  next: "ရှေ့သို့ →",
+  replay: "အစကနေ ထပ်ကြည့်ရန် ♥",
+  closingTitle: "မွေးနေ့ မင်္ဂလာပါ {name} ♥",
+  closingLines: [
+    "မင်းလို လှပတဲ့ နေ့လေးဖြစ်ပါစေ။",
+    "ဒီနေ့နဲ့ နောက်နေ့တိုင်းမှာ မင်းကို ချစ်နေမယ်။",
+  ],
   backToWish: "← မူလဆုတောင်းသို့ ပြန်သွားရန်",
   songTitle: "မင်းရဲ့ အမှတ်တရ",
   songSubtitle: "မင်းအတွက် အထူးသီချင်းလေး ♥",
@@ -156,7 +175,6 @@ export const ROMANTIC_MY_COPY: VibeCopy = {
     "မင်းရဲ့ အထူးနေ့လေးကို ပျော်ပျော်ရွှင်ရွှင် ဖြတ်သန်းပါ {name}!",
   ],
   backToWishes: "ဆုတောင်းများဆီ ပြန်သွားရန်",
-  startOver: "အစကနေ ပြန်ကြည့်ရန် ♥",
   metaDescription: "မင်းအတွက် ဖန်တီးထားတဲ့ မွေးနေ့စာတစ်စောင် ♥",
 };
 
@@ -189,6 +207,14 @@ export const BESTIE_EN_COPY: VibeCopy = {
   continueToSurprise: "Continue to the fun →",
   friendsFooter: "Your squad loves you ♥",
   lastWish: "Last Wish ♥",
+  back: "← Back",
+  next: "Next →",
+  replay: "Replay ♥",
+  closingTitle: "Happy Birthday, {name}! ♥",
+  closingLines: [
+    "Have the best day ever — you deserve all the cake and confetti.",
+    "Love ya, always!",
+  ],
   backToWish: "← Back to Wish",
   songTitle: "Our Vibe Song",
   songSubtitle: "A little anthem for you ♥",
@@ -199,7 +225,6 @@ export const BESTIE_EN_COPY: VibeCopy = {
     "Have the best day ever, {name}!",
   ],
   backToWishes: "Go Back to Wishes",
-  startOver: "Start from the beginning ♥",
   metaDescription: "A birthday surprise made for you ♥",
 };
 
@@ -232,6 +257,14 @@ export const BESTIE_MY_COPY: VibeCopy = {
   continueToSurprise: "ပျော်စရာတွေဆီ ဆက်သွားရန် →",
   friendsFooter: "မင်းရဲ့ အုပ်စုက မင်းကို ချစ်တယ် ♥",
   lastWish: "နောက်ဆုံးဆုတောင်း ♥",
+  back: "← နောက်သို့",
+  next: "ရှေ့သို့ →",
+  replay: "အစကနေ ထပ်ကြည့်ရန် ♥",
+  closingTitle: "မွေးနေ့ မင်္ဂလာပါ {name}! ♥",
+  closingLines: [
+    "အကောင်းဆုံးနေ့လေး ဖြစ်ပါစေ — ကိတ်မုန့်နဲ့ ကွန်ဖက်တီ အားလုံး မင်းနဲ့ ထိုက်တန်တယ်။",
+    "အမြဲတမ်း ချစ်တယ်နော်!",
+  ],
   backToWish: "← မူလဆုတောင်းသို့ ပြန်သွားရန်",
   songTitle: "ငါတို့ရဲ့ သီချင်း",
   songSubtitle: "မင်းအတွက် သီချင်းလေး ♥",
@@ -242,7 +275,6 @@ export const BESTIE_MY_COPY: VibeCopy = {
     "မင်းရဲ့ မွေးနေ့ကို အကောင်းဆုံး ပျော်ပျော်ရွှင်ရွှင် ဖြတ်သန်းပါ {name}!",
   ],
   backToWishes: "ဆုတောင်းများဆီ ပြန်သွားရန်",
-  startOver: "အစကနေ ပြန်ကြည့်ရန် ♥",
   metaDescription: "မင်းအတွက် ဖန်တီးထားတဲ့ မွေးနေ့ အံ့အားသင့်စရာလေး ♥",
 };
 

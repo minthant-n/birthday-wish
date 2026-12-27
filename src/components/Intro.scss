@@ -232,3 +232,23 @@
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-title,
+  .intro-subtitle,
+  .intro-from,
+  .envelope,
+  .envelope-flap,
+  .envelope-letter,
+  .envelope-heart,
+  .envelope-lily,
+  .side-lily,
+  .open-btn {
+    animation: none;
+    transition: none;
+  }
+
+  .envelope-wrapper:hover {
+    transform: none;
+  }
+}

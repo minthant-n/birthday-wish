@@ -62,3 +62,10 @@
     opacity: 0;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-lily-img {
+    animation: none;
+    opacity: var(--target-opacity, 0.15);
+  }
+}

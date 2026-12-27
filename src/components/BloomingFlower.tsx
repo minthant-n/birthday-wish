@@ -428,16 +428,22 @@ interface BloomingFlowerProps {
   copy: VibeCopy;
   flower: VibeColors["flower"];
   vibeId: VibeId;
+  recipientName: string;
+  hasSong: boolean;
   onComplete: () => void;
   onBack?: () => void;
+  onReplay: () => void;
 }
 
 export default function BloomingFlower({
   copy,
   flower,
   vibeId,
+  recipientName,
+  hasSong,
   onComplete,
   onBack,
+  onReplay,
 }: BloomingFlowerProps) {
   const [bloomDone, setBloomDone] = useState(false);
   const rawId = useId();
@@ -449,20 +455,22 @@ export default function BloomingFlower({
   useEffect(() => {
     const timer = window.setTimeout(
       () => setBloomDone(true),
-      reduce ? 500 : 3400,
+      reduce ? 150 : 3400,
     );
     return () => window.clearTimeout(timer);
   }, [reduce]);
 
   return (
-    <div className="blooming-flower-container">
+    <div
+      className={`blooming-flower-container${hasSong ? "" : " blooming-flower-container--finale"}`}
+    >
       <div className="bloom-stage">
         <svg
           className="bloom-svg"
           viewBox="0 0 440 560"
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={copy.songTitle}
+          aria-label={hasSong ? copy.songTitle : copy.somethingSpecial}
         >
           <defs>
             <radialGradient id={`glow-${uid}`} cx="50%" cy="50%" r="50%">
@@ -664,26 +672,37 @@ export default function BloomingFlower({
         </svg>
       </div>
 
+      {!hasSong && bloomDone && (
+        <div className="bloom-closing">
+          <h2 className="bloom-closing__title">
+            {copy.closingTitle.replace("{name}", recipientName)}
+          </h2>
+          {copy.closingLines.map((line, index) => (
+            <p key={index}>{line.replace("{name}", recipientName)}</p>
+          ))}
+        </div>
+      )}
+
       <div className="bloom-actions">
         <motion.button
           className="last-wish-btn"
           initial={{ opacity: 0, y: 20 }}
           animate={bloomDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.8 }}
-          onClick={onComplete}
-          style={{ pointerEvents: bloomDone ? "auto" : "none" }}
+          transition={reduce ? { duration: 0 } : { duration: 0.8 }}
+          onClick={hasSong ? onComplete : onReplay}
+          disabled={!bloomDone}
         >
-          {copy.lastWish}
+          {hasSong ? copy.lastWish : copy.replay}
         </motion.button>
         <motion.button
           className="back-btn"
           initial={{ opacity: 0, y: 20 }}
           animate={bloomDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.6, delay: 0.08 }}
-          onClick={() => {
-            if (onBack) onBack();
-          }}
-          style={{ pointerEvents: bloomDone ? "auto" : "none" }}
+          transition={
+            reduce ? { duration: 0 } : { duration: 0.6, delay: 0.08 }
+          }
+          onClick={onBack}
+          disabled={!bloomDone}
         >
           {copy.backToWish}
         </motion.button>

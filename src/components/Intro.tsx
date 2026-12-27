@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
+import { useReducedMotion } from "framer-motion";
 import type { Wish } from "../lib/types";
 import type { VibeCopy } from "../lib/vibes";
 import "./Intro.scss";
@@ -14,12 +15,27 @@ interface IntroProps {
 
 export default function Intro({ wish, copy, onOpen }: IntroProps) {
   const [opening, setOpening] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const openTimerRef = useRef<number | null>(null);
   const senderName = wish.senderName.trim();
+
+  useEffect(
+    () => () => {
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+      }
+    },
+    [],
+  );
 
   const handleOpen = () => {
     if (opening) return;
+    if (reduceMotion) {
+      onOpen();
+      return;
+    }
     setOpening(true);
-    setTimeout(() => onOpen(), 1100);
+    openTimerRef.current = window.setTimeout(() => onOpen(), 1100);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

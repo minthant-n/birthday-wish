@@ -17,10 +17,12 @@ interface WishExperienceProps {
   preview?: boolean;
 }
 
-export default function WishExperience({ wish }: WishExperienceProps) {
+export default function WishExperience({
+  wish,
+  preview = false,
+}: WishExperienceProps) {
   const [page, setPage] = useState<ExperiencePage>("intro");
-  // Bumping runId remounts the pages so a restart / "back to wishes" always
-  // begins with fresh state (closed envelope, photos unrevealed, audio stopped).
+  // Bumping runId remounts the pages for a fresh Replay with stopped audio.
   const [runId, setRunId] = useState(0);
   const vibe = getVibe(wish.vibe);
   const copy = getVibeCopy(wish.vibe, wish.language);
@@ -53,7 +55,6 @@ export default function WishExperience({ wish }: WishExperienceProps) {
   };
 
   const backToWish = () => {
-    setRunId((id) => id + 1);
     setPage("wish");
   };
 
@@ -63,15 +64,25 @@ export default function WishExperience({ wish }: WishExperienceProps) {
   };
 
   return (
-    <div className="wish-experience" style={themeStyle}>
+    <div
+      className="wish-experience"
+      style={themeStyle}
+      data-preview={preview ? "true" : undefined}
+    >
       <BgLilyPhotos />
       <PetalParticles colors={vibe.colors.particles} />
 
-      <div className={`page-wrapper ${page === "intro" ? "active" : ""}`}>
+      <div
+        className={`page-wrapper ${page === "intro" ? "active" : ""}`}
+        inert={page !== "intro"}
+      >
         <Intro key={`intro-${runId}`} wish={wish} copy={copy} onOpen={handleOpen} />
       </div>
 
-      <div className={`page-wrapper ${page === "wish" ? "active" : ""}`}>
+      <div
+        className={`page-wrapper ${page === "wish" ? "active" : ""}`}
+        inert={page !== "wish"}
+      >
         <WishView
           key={`wish-${runId}`}
           wish={wish}
@@ -80,10 +91,14 @@ export default function WishExperience({ wish }: WishExperienceProps) {
           confettiColors={vibe.colors.confetti}
           flower={vibe.colors.flower}
           onThinking={goToWishes}
+          onReplay={restartExperience}
         />
       </div>
 
-      <div className={`page-wrapper ${page === "thinking" ? "active" : ""}`}>
+      <div
+        className={`page-wrapper ${page === "thinking" ? "active" : ""}`}
+        inert={page !== "thinking"}
+      >
         <ThinkingOfYou
           key={`thinking-${runId}`}
           wish={wish}

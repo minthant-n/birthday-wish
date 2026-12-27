@@ -173,7 +173,7 @@
 
 .wishes-actions {
   position: sticky;
-  bottom: 0;
+  bottom: calc(44px + 0.65rem + max(0.65rem, env(safe-area-inset-bottom)));
   width: calc(100% + 2rem);
   margin-left: -1rem;
   margin-right: -1rem;

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Wish } from "../lib/types";
-import { getMusicTrack } from "../lib/music";
+import { resolveSongUrl } from "../lib/journey";
 import type { VibeCopy } from "../lib/vibes";
 import "./ThinkingOfYou.scss";
 
@@ -26,19 +26,29 @@ export default function ThinkingOfYou({
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const audioUrl =
-    wish.musicUrl ?? getMusicTrack(wish.musicId)?.url ?? wish.songUrl ?? null;
+  const audioUrl = resolveSongUrl(wish);
   const coverUrl =
     wish.coverUrl ?? wish.photos[0]?.url ?? "/images/cd-cover.jpg";
 
+  useEffect(() => {
+    if (!active) audioRef.current?.pause();
+  }, [active]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    return () => {
+      audio?.pause();
+    };
+  }, []);
+
   const togglePlay = () => {
-    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
     if (isPlaying) {
-      audioRef.current.pause();
+      audio.pause();
     } else {
-      audioRef.current.play().catch(() => {});
+      audio.play().catch(() => setIsPlaying(false));
     }
-    setIsPlaying(!isPlaying);
   };
 
   return (
@@ -73,7 +83,15 @@ export default function ThinkingOfYou({
             </div>
           )}
 
-          {audioUrl && <audio ref={audioRef} src={audioUrl} loop />}
+          {audioUrl && (
+            <audio
+              ref={audioRef}
+              src={audioUrl}
+              loop
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
+            />
+          )}
         </div>
 
         <div className={`sentimental-text ${active ? "active" : ""}`}>
@@ -88,7 +106,7 @@ export default function ThinkingOfYou({
             className="restart-btn"
             onClick={onRestart}
           >
-            {copy.startOver}
+            {copy.replay}
           </button>
           <button type="button" className="back-btn" onClick={onBack}>
             {copy.backToWishes}

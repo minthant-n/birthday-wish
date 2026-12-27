@@ -10,7 +10,7 @@
   height: 100%;
   overflow-y: auto;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .thinking-content {
@@ -21,6 +21,7 @@
   box-shadow: 0 20px 40px color-mix(in srgb, var(--rose) 10%, transparent);
   max-width: 500px;
   width: 100%;
+  margin-block: auto;
   border: 2px solid white;
 }
 
@@ -256,5 +257,24 @@
     height: 100%;
     object-fit: cover;
     filter: blur(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-disc.spinning {
+    animation: none;
+  }
+
+  .sentimental-text p,
+  .sentimental-text.active p {
+    animation: none;
+    opacity: 1;
+  }
+
+  .restart-btn,
+  .back-btn,
+  .play-btn,
+  .cd-disc {
+    transition: none;
   }
 }

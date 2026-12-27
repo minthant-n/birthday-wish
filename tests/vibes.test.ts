@@ -25,7 +25,10 @@ import {
   splitMessageParagraphs,
 } from "../src/lib/validation";
 
-const STRING_KEYS: Exclude<keyof VibeCopy, "photoLabels" | "sentimentalLines">[] = [
+const STRING_KEYS: Exclude<
+  keyof VibeCopy,
+  "photoLabels" | "sentimentalLines" | "closingLines"
+>[] = [
   "introTitle",
   "introSubtitle",
   "introFrom",
@@ -53,15 +56,23 @@ const STRING_KEYS: Exclude<keyof VibeCopy, "photoLabels" | "sentimentalLines">[]
   "continueToSurprise",
   "friendsFooter",
   "lastWish",
+  "back",
+  "next",
+  "replay",
+  "closingTitle",
   "backToWish",
   "songTitle",
   "songSubtitle",
   "backToWishes",
-  "startOver",
   "metaDescription",
 ];
 
-const ALL_COPY_KEYS = [...STRING_KEYS, "photoLabels", "sentimentalLines"].sort();
+const ALL_COPY_KEYS = [
+  ...STRING_KEYS,
+  "photoLabels",
+  "sentimentalLines",
+  "closingLines",
+].sort();
 
 const VIBE_IDS_LIST: VibeId[] = ["romantic", "bestie"];
 const LOCALES: Locale[] = ["en", "my"];
@@ -97,6 +108,14 @@ const T1_ROMANTIC_EN_SNAPSHOT: VibeCopy = {
   continueToSurprise: "Continue to surprise →",
   friendsFooter: "So many people love you ♥",
   lastWish: "Last Wish ♥",
+  back: "← Back",
+  next: "Next →",
+  replay: "Replay ♥",
+  closingTitle: "Happy Birthday, {name} ♥",
+  closingLines: [
+    "Wishing you a day as lovely as you are.",
+    "With all my love, today and always.",
+  ],
   backToWish: "← Back to Wish",
   songTitle: "Memory of You",
   songSubtitle: "A special song for you ♥",
@@ -107,7 +126,6 @@ const T1_ROMANTIC_EN_SNAPSHOT: VibeCopy = {
     "Enjoy your special day! {name}!",
   ],
   backToWishes: "Go Back to Wishes",
-  startOver: "Start from the beginning ♥",
   metaDescription: "A birthday letter made for you ♥",
 };
 
@@ -186,7 +204,11 @@ test("Burmese copy keeps every placeholder from the English copy intact", () => 
       );
     }
 
-    for (const pair of ["photoLabels", "sentimentalLines"] as const) {
+    for (const pair of [
+      "photoLabels",
+      "sentimentalLines",
+      "closingLines",
+    ] as const) {
       const enJoined = en[pair].join("\n");
       const myJoined = my[pair].join("\n");
       assert.deepEqual(
@@ -205,6 +227,7 @@ test("Burmese copy keeps every placeholder from the English copy intact", () => 
       assert.match(copy.nextWish, /\{shown\}/);
       assert.match(copy.nextWish, /\{total\}/);
       assert.match(copy.sentimentalLines.join(" "), /\{name\}/);
+      assert.match(copy.closingTitle, /\{name\}/);
     }
 
     // The 4 sentimental lines carry {name} exactly once in total.

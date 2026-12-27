@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import type { FriendWish } from "../lib/types";
 import type { VibeCopy } from "../lib/vibes";
 import "./FriendWishes.scss";
@@ -57,38 +58,36 @@ function Avatar({ src, name }: { src?: string; name: string }) {
 interface FriendWishesProps {
   friendsWishes: FriendWish[];
   copy: VibeCopy;
-  onDone?: () => void;
+  visible: number;
+  onNext: () => void;
 }
 
 export default function FriendWishes({
   friendsWishes,
   copy,
-  onDone,
+  visible,
+  onNext,
 }: FriendWishesProps) {
-  const [visible, setVisible] = useState(1);
   const sectionRef = useRef<HTMLDivElement>(null);
   const lastCardRef = useRef<HTMLDivElement>(null);
-  const allShown = visible >= friendsWishes.length;
-  const visibleWishes = friendsWishes.slice(0, visible);
+  const reduceMotion = useReducedMotion();
+  const shown = Math.min(Math.max(visible, 1), friendsWishes.length);
+  const allShown = shown >= friendsWishes.length;
+  const visibleWishes = friendsWishes.slice(0, shown);
 
   useEffect(() => {
-    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+    sectionRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [reduceMotion]);
 
   useEffect(() => {
     lastCardRef.current?.scrollIntoView({
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
       block: "nearest",
     });
-  }, [visible]);
-
-  const revealNext = () => {
-    if (allShown) {
-      onDone?.();
-      return;
-    }
-    setVisible((v) => v + 1);
-  };
+  }, [shown, reduceMotion]);
 
   return (
     <div className="friend-wishes" ref={sectionRef}>
@@ -98,7 +97,7 @@ export default function FriendWishes({
           ? copy.wishesCount
               .replace("{shown}", String(friendsWishes.length))
               .replace("{total}", String(friendsWishes.length))
-          : `${visible} / ${friendsWishes.length}`}
+          : `${shown} / ${friendsWishes.length}`}
       </p>
 
       <div className="wishes-strip">
@@ -123,11 +122,11 @@ export default function FriendWishes({
 
       <div className="wishes-actions">
         {!allShown && <p className="wishes-tap-hint">{copy.tapForNextWish}</p>}
-        <button type="button" className="wishes-next-btn" onClick={revealNext}>
+        <button type="button" className="wishes-next-btn" onClick={onNext}>
           {allShown
             ? copy.continueToSurprise
             : copy.nextWish
-                .replace("{shown}", String(visible))
+                .replace("{shown}", String(shown))
                 .replace("{total}", String(friendsWishes.length))}
         </button>
       </div>

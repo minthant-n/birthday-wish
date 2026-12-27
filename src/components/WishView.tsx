@@ -1,13 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import confetti from "canvas-confetti";
+import { useReducedMotion } from "framer-motion";
 import FriendWishes from "./FriendWishes";
 import BloomingFlower from "./BloomingFlower";
 import JourneyProgress from "./JourneyProgress";
+import JourneyNav from "./JourneyNav";
 import type { Wish } from "../lib/types";
 import type { VibeColors, VibeCopy } from "../lib/vibes";
+import {
+  initialJourneyState,
+  journeyBack,
+  journeyNext,
+  journeyParts,
+  resolveSongUrl,
+  type JourneyPart,
+  type JourneyState,
+} from "../lib/journey";
+import { splitGraphemes } from "../lib/text";
 import "./Wish.scss";
 
 function LilyDrop({ delay = 0, size = 28 }: { delay?: number; size?: number }) {
@@ -52,31 +64,63 @@ function burstConfetti(
 
 function TypewriterText({
   text,
+  locale,
+  instant,
   onDone,
 }: {
   text: string;
+  locale: string;
+  instant: boolean;
   onDone: () => void;
 }) {
-  const [displayedText, setDisplayedText] = useState("");
+  const reduceMotion = useReducedMotion();
+  const [instantAtMount] = useState(() => instant);
+  const skip = instantAtMount || !!reduceMotion;
+  const graphemes = useMemo(() => splitGraphemes(text, locale), [text, locale]);
+  const [count, setCount] = useState(skip ? graphemes.length : 0);
+  const doneRef = useRef(false);
 
   useEffect(() => {
-    let i = 0;
-    const interval = setInterval(() => {
-      i++;
-      setDisplayedText(text.slice(0, i));
-      if (i >= text.length) {
-        clearInterval(interval);
+    if (doneRef.current) return;
+    if (skip) {
+      const timer = window.setTimeout(() => {
+        if (doneRef.current) return;
+        doneRef.current = true;
+        setCount(graphemes.length);
         onDone();
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    if (graphemes.length === 0) {
+      doneRef.current = true;
+      onDone();
+      return;
+    }
+    let i = 0;
+    const interval = window.setInterval(() => {
+      i += 1;
+      setCount(i);
+      if (i >= graphemes.length) {
+        window.clearInterval(interval);
+        if (!doneRef.current) {
+          doneRef.current = true;
+          onDone();
+        }
       }
     }, 35);
 
-    return () => clearInterval(interval);
-  }, [text, onDone]);
+    return () => window.clearInterval(interval);
+  }, [graphemes, skip, onDone]);
+
+  const displayedText = graphemes.slice(0, count).join("");
 
   return (
     <p className="typewriter-text">
-      {displayedText}
-      {displayedText.length < text.length && <span className="cursor">|</span>}
+      <span aria-hidden="true">
+        {displayedText}
+        {count < graphemes.length && <span className="cursor">|</span>}
+      </span>
+      <span className="sr-only">{text}</span>
     </p>
   );
 }
@@ -88,6 +132,7 @@ interface WishViewProps {
   confettiColors: string[];
   flower: VibeColors["flower"];
   onThinking: () => void;
+  onReplay: () => void;
 }
 
 export default function WishView({
@@ -97,186 +142,190 @@ export default function WishView({
   confettiColors,
   flower,
   onThinking,
+  onReplay,
 }: WishViewProps) {
-  const [revealedPhotos, setRevealedPhotos] = useState(0);
-  const [messageStarted, setMessageStarted] = useState(false);
-  const [messagePara, setMessagePara] = useState(0);
-  const [paraTypingDone, setParaTypingDone] = useState(false);
-  const [showWishes, setShowWishes] = useState(false);
-  const [showVideo, setShowVideo] = useState(false);
-  const [showSurprise, setShowSurprise] = useState(false);
-  const [showBloom, setShowBloom] = useState(false);
+  const parts = useMemo(() => journeyParts(wish), [wish]);
+  const [journey, setJourney] = useState<JourneyState>(() =>
+    initialJourneyState(wish),
+  );
+  const [typedPara, setTypedPara] = useState(-1);
+  const [completedParas, setCompletedParas] = useState(0);
   const startedRef = useRef(false);
+  const pageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const reduceMotion = useReducedMotion();
 
   const photos = wish.photos;
   const paragraphs = wish.messageParagraphs;
   const friendsWishes = wish.friendsWishes ?? [];
   const hasFriends = friendsWishes.length > 0;
-  const hasVideo = Boolean(wish.videoUrl);
+  const hasSong = Boolean(resolveSongUrl(wish));
+  const allPhotosShown = journey.photoRevealed >= photos.length;
+  const paraTypingDone =
+    !!reduceMotion ||
+    journey.paragraph < completedParas ||
+    typedPara === journey.paragraph;
+  const isLastParagraph = journey.paragraph + 1 >= paragraphs.length;
 
-  const allPhotosShown = revealedPhotos >= photos.length;
-  const allMessageDone = messagePara >= paragraphs.length;
-  const isLastParagraph = messagePara + 1 >= paragraphs.length;
-  const showBloomTrigger = showVideo || showSurprise;
+  const partIndex = Math.max(0, parts.indexOf(journey.part));
+  const backState = useMemo(() => journeyBack(wish, journey), [wish, journey]);
+  const canBack = backState !== journey;
+  const canNext =
+    journeyNext(wish, journey) !== journey &&
+    (journey.part !== "letter" || paraTypingDone);
 
   useEffect(() => {
     if (!active || startedRef.current) return;
     startedRef.current = true;
+    if (reduceMotion) return;
     burstConfetti(confettiColors, 0.2, 0.55);
     burstConfetti(confettiColors, 0.8, 0.55);
-  }, [active, confettiColors]);
+  }, [active, confettiColors, reduceMotion]);
+
+  useEffect(() => {
+    pageRef.current?.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [journey.part, reduceMotion]);
+
+  useEffect(() => {
+    if (!active || journey.part !== "clip") return;
+    const video = videoRef.current;
+    return () => {
+      video?.pause();
+    };
+  }, [active, journey.part]);
 
   const handleTypingDone = useCallback(() => {
-    setParaTypingDone(true);
-  }, []);
+    setTypedPara(journey.paragraph);
+    setCompletedParas((done) => Math.max(done, journey.paragraph + 1));
+  }, [journey.paragraph]);
+
+  const goNext = useCallback(() => {
+    setJourney((previous) => journeyNext(wish, previous));
+  }, [wish]);
+
+  const goBack = useCallback(() => {
+    setJourney((previous) => journeyBack(wish, previous));
+  }, [wish]);
 
   const handleRevealPhoto = useCallback(
     (index: number, event: MouseEvent<HTMLButtonElement>) => {
-      if (index !== revealedPhotos) return;
+      if (index !== journey.photoRevealed) return;
 
-      const rect = event.currentTarget.getBoundingClientRect();
-      const x = (rect.left + rect.width / 2) / window.innerWidth;
-      const y = (rect.top + rect.height / 2) / window.innerHeight;
-      burstConfetti(confettiColors, x, y);
-      setRevealedPhotos((n) => n + 1);
+      if (!reduceMotion) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = (rect.left + rect.width / 2) / window.innerWidth;
+        const y = (rect.top + rect.height / 2) / window.innerHeight;
+        burstConfetti(confettiColors, x, y);
+      }
+      setJourney((previous) => journeyNext(wish, previous));
     },
-    [revealedPhotos, confettiColors],
+    [journey.photoRevealed, confettiColors, reduceMotion, wish],
   );
 
-  const handleNextParagraph = useCallback(() => {
-    if (!paraTypingDone) return;
-    if (!isLastParagraph) {
-      setParaTypingDone(false);
-      setMessagePara((p) => p + 1);
-      return;
-    }
-    // Last paragraph: advance to whichever section this wish has next.
-    if (hasFriends) {
-      setShowWishes(true);
-    } else if (hasVideo) {
-      setShowVideo(true);
-    } else {
-      setShowSurprise(true);
-    }
-  }, [paraTypingDone, isLastParagraph, hasFriends, hasVideo]);
-
-  const handleWishesDone = useCallback(() => {
-    setTimeout(() => {
-      if (hasVideo) {
-        setShowVideo(true);
-      } else {
-        setShowSurprise(true);
-      }
-    }, 400);
-  }, [hasVideo]);
-
-  const progressLabel = !allPhotosShown
-    ? `${revealedPhotos + 1} / ${photos.length} ${copy.memoriesUnit}`
-    : !messageStarted
+  let progressLabel = "";
+  if (journey.part === "photos") {
+    progressLabel = allPhotosShown
       ? copy.memoriesComplete
-      : !allMessageDone && !showWishes && !showBloomTrigger
-        ? `${copy.letterWord} ${messagePara + 1} / ${paragraphs.length}`
-        : showWishes && hasFriends && !showBloomTrigger
-          ? copy.friendsProgress
-          : showBloomTrigger
-            ? copy.almostThere
-            : "";
+      : `${journey.photoRevealed + 1} / ${photos.length} ${copy.memoriesUnit}`;
+  } else if (journey.part === "letter") {
+    progressLabel = `${copy.letterWord} ${journey.paragraph + 1} / ${paragraphs.length}`;
+  } else if (journey.part === "friends") {
+    progressLabel = copy.friendsProgress;
+  } else if (journey.part === "clip") {
+    progressLabel = copy.oneMoreThing;
+  } else if (journey.part === "flower") {
+    progressLabel = copy.almostThere;
+  } else {
+    progressLabel = copy.songTitle;
+  }
 
-  const progressTotal = !allPhotosShown
-    ? photos.length
-    : !messageStarted
-      ? 1
-      : !allMessageDone && !showWishes && !showBloomTrigger
-        ? paragraphs.length
-        : showWishes && hasFriends && !showBloomTrigger
-          ? friendsWishes.length
-          : 3;
-
-  const progressCurrent = !allPhotosShown
-    ? revealedPhotos
-    : !messageStarted
-      ? 0
-      : !allMessageDone
-        ? messagePara
-        : showBloomTrigger
-          ? 2
-          : showWishes
-            ? 1
-            : 0;
-
-  const lastParagraphLabel = hasFriends
-    ? copy.seeFriendsWishes
-    : hasVideo
-      ? copy.oneMoreThing
-      : copy.somethingSpecial;
+  const nextPartAfter = (part: JourneyPart): JourneyPart | undefined => {
+    const index = parts.indexOf(part);
+    return index >= 0 ? parts[index + 1] : undefined;
+  };
+  const letterNextPart = nextPartAfter("letter");
+  const lastParagraphLabel =
+    letterNextPart === "friends"
+      ? copy.seeFriendsWishes
+      : letterNextPart === "clip"
+        ? copy.oneMoreThing
+        : copy.somethingSpecial;
 
   return (
-    <div className={`page wish-page${showWishes ? " wish-page--wishes" : ""}`}>
+    <div className="page wish-page" ref={pageRef}>
       <JourneyProgress
-        total={progressTotal}
-        current={progressCurrent}
+        total={parts.length}
+        current={partIndex}
         label={progressLabel}
       />
 
-      <div className="waterfall">
-        {photos.map((p, i) => {
-          const isRevealed = i < revealedPhotos;
-          const isNext = i === revealedPhotos && !allPhotosShown;
+      {journey.part === "photos" && (
+        <>
+          <div className="waterfall">
+            {photos.map((p, i) => {
+              const isRevealed = i < journey.photoRevealed;
+              const isNext = i === journey.photoRevealed && !allPhotosShown;
 
-          return (
-            <div key={`${p.url}-${i}`} className="waterfall-slot">
-              {isRevealed && (
-                <div
-                  className={`waterfall-item waterfall-item--${p.side} wf-visible`}
-                >
-                  <div className="wf-img-wrapper">
-                    <img
-                      src={p.url}
-                      alt={copy.photoAlt.replace("{n}", String(i + 1))}
-                    />
-                  </div>
-                  <span className="wf-label">♥ {p.label}</span>
-                  {i < photos.length - 1 && (
-                    <LilyDrop delay={i * 0.4} size={26 + i * 4} />
+              return (
+                <div key={`${p.url}-${i}`} className="waterfall-slot">
+                  {isRevealed && (
+                    <div
+                      className={`waterfall-item waterfall-item--${p.side} wf-visible`}
+                    >
+                      <div className="wf-img-wrapper">
+                        <img
+                          src={p.url}
+                          alt={copy.photoAlt.replace("{n}", String(i + 1))}
+                        />
+                      </div>
+                      <span className="wf-label">♥ {p.label}</span>
+                      {i < photos.length - 1 && (
+                        <LilyDrop delay={i * 0.4} size={26 + i * 4} />
+                      )}
+                    </div>
+                  )}
+
+                  {isNext && (
+                    <button
+                      type="button"
+                      className={`tap-reveal tap-reveal--${p.side}`}
+                      onClick={(e) => handleRevealPhoto(i, e)}
+                    >
+                      <span className="tap-reveal__icon">✿</span>
+                      <span className="tap-reveal__text">{copy.tapHint}</span>
+                      <span className="tap-reveal__hint">{copy.tapToOpen}</span>
+                    </button>
                   )}
                 </div>
-              )}
+              );
+            })}
 
-              {isNext && (
-                <button
-                  type="button"
-                  className={`tap-reveal tap-reveal--${p.side}`}
-                  onClick={(e) => handleRevealPhoto(i, e)}
-                >
-                  <span className="tap-reveal__icon">✿</span>
-                  <span className="tap-reveal__text">{copy.tapHint}</span>
-                  <span className="tap-reveal__hint">{copy.tapToOpen}</span>
-                </button>
-              )}
-            </div>
-          );
-        })}
+            {allPhotosShown && <LilyDrop delay={1.2} size={32} />}
+          </div>
 
-        {allPhotosShown && <LilyDrop delay={1.2} size={32} />}
-      </div>
-
-      {allPhotosShown && !messageStarted && (
-        <button
-          type="button"
-          className="read-letter-btn"
-          onClick={() => setMessageStarted(true)}
-        >
-          {copy.readLetter}
-        </button>
+          {allPhotosShown && (
+            <button
+              type="button"
+              className="read-letter-btn"
+              onClick={goNext}
+            >
+              {copy.readLetter}
+            </button>
+          )}
+        </>
       )}
 
-      {messageStarted && !showWishes && !showVideo && !showSurprise && !allMessageDone && (
+      {journey.part === "letter" && (
         <div className="message-modal-wrapper">
           <div className="message-box">
             <TypewriterText
-              key={messagePara}
-              text={paragraphs[messagePara] ?? ""}
+              key={journey.paragraph}
+              text={paragraphs[journey.paragraph] ?? ""}
+              locale={wish.language}
+              instant={journey.paragraph < completedParas}
               onDone={handleTypingDone}
             />
           </div>
@@ -285,7 +334,7 @@ export default function WishView({
             <button
               type="button"
               className="next-para-btn"
-              onClick={handleNextParagraph}
+              onClick={goNext}
             >
               {isLastParagraph ? lastParagraphLabel : copy.continueReading}
             </button>
@@ -293,42 +342,60 @@ export default function WishView({
         </div>
       )}
 
-      {showWishes && hasFriends && (
+      {journey.part === "friends" && hasFriends && (
         <FriendWishes
           friendsWishes={friendsWishes}
           copy={copy}
-          onDone={handleWishesDone}
+          visible={journey.friendsVisible}
+          onNext={goNext}
         />
       )}
 
-      {showVideo && hasVideo && wish.videoUrl && (
-        <div className="video-wrapper">
-          <video
-            ref={videoRef}
-            controls
-            className="birthday-video"
-            preload="metadata"
-            playsInline
-            src={wish.videoUrl}
-          />
-        </div>
+      {journey.part === "clip" && wish.videoUrl && (
+        <>
+          <div className="video-wrapper">
+            <video
+              ref={videoRef}
+              controls
+              className="birthday-video"
+              preload="metadata"
+              playsInline
+              src={wish.videoUrl}
+            />
+          </div>
+          <div className="wish-actions">
+            <button
+              type="button"
+              className="thinking-btn"
+              onClick={goNext}
+            >
+              {copy.somethingSpecial}
+            </button>
+          </div>
+        </>
       )}
 
-      {showBloomTrigger && (
-        <div className="wish-actions">
-          <button className="thinking-btn" onClick={() => setShowBloom(true)}>
-            {copy.somethingSpecial}
-          </button>
-        </div>
-      )}
-
-      {showBloom && (
+      {journey.part === "flower" && (
         <BloomingFlower
           copy={copy}
           vibeId={wish.vibe}
           flower={flower}
+          recipientName={wish.recipientName}
+          hasSong={hasSong}
           onComplete={onThinking}
-          onBack={() => setShowBloom(false)}
+          onBack={goBack}
+          onReplay={onReplay}
+        />
+      )}
+
+      {journey.part !== "flower" && (
+        <JourneyNav
+          backLabel={copy.back}
+          nextLabel={copy.next}
+          onBack={goBack}
+          onNext={goNext}
+          backDisabled={!canBack}
+          nextDisabled={!canNext}
         />
       )}
     </div>

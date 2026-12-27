@@ -1,14 +1,17 @@
 .blooming-flower-container {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   height: 100vh;
   height: 100dvh;
   width: 100%;
-  padding: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem
+    max(1rem, env(safe-area-inset-bottom));
   position: fixed;
   inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: color-mix(in srgb, var(--cream) 90%, transparent);
   z-index: 100;
   backdrop-filter: blur(5px);
@@ -17,9 +20,27 @@
 .bloom-stage {
   width: min(430px, 94vw);
   height: min(62vh, 520px);
+  flex: 0 0 auto;
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.blooming-flower-container--finale {
+  .bloom-stage {
+    height: min(46vh, 400px);
+  }
+}
+
+@media (max-height: 700px) {
+  .bloom-stage {
+    height: min(46vh, 360px);
+  }
+
+  .blooming-flower-container--finale .bloom-stage {
+    height: min(38vh, 300px);
+  }
 }
 
 .bloom-svg {
@@ -58,17 +79,43 @@
   }
 }
 
+.bloom-closing {
+  max-width: min(420px, 92vw);
+  margin-top: 0.4rem;
+  text-align: center;
+
+  &__title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    line-height: 1.35;
+    color: var(--rose);
+    margin-bottom: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--muted-rose);
+    margin-top: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+}
+
 .bloom-actions {
   margin-top: 1rem;
+  margin-bottom: auto;
   display: flex;
   gap: 0.85rem;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
 
   @media (max-width: 480px) {
     flex-direction: column;
     width: 100%;
-    max-width: 280px;
+    max-width: 320px;
     gap: 0.65rem;
   }
 }
@@ -81,6 +128,9 @@
   border-radius: 50px;
   font-family: var(--font-cursive);
   font-size: 1.8rem;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   cursor: pointer;
   box-shadow: 0 10px 25px color-mix(in srgb, var(--rose) 30%, transparent);
   transition:
@@ -96,6 +146,11 @@
     width: 100%;
     font-size: 1.3rem;
     padding: 0.85rem 1.5rem;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
   }
 }
 

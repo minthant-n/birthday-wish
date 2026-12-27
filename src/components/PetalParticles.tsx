@@ -33,6 +33,9 @@ export default function PetalParticles({ colors }: PetalParticlesProps) {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
     const w = window.innerWidth;
     const h = window.innerHeight;

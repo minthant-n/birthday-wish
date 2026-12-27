@@ -983,6 +983,7 @@ export default function WishForm(props: WishFormProps) {
         className="create-form"
         onSubmit={(event) => event.preventDefault()}
         noValidate
+        inert={previewOpen}
       >
         <ol className="create-form__steps" aria-label={t.stepsLabel}>
           {steps.map((label, index) => (
