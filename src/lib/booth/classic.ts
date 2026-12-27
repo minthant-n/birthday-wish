@@ -1,6 +1,6 @@
 import { decodeImage, scaledDimensions } from "../image-compress";
 import { isAllowedContentType, PHOTO_MAX_EDGE } from "../media";
-import { frames, sourceCrop } from "./layout";
+import { frames, layouts, sourceCrop, type StripStyle } from "./layout";
 
 export const papers = { cream: "#fff8e9", rose: "#ffd9dd", sage: "#d6e8dd" };
 
@@ -30,21 +30,56 @@ export function captionFont(caption: string, size: number) {
     : `italic ${size}px Georgia, serif`;
 }
 
-export function drawStrip(canvas: HTMLCanvasElement, photos: Photo[], paper: keyof typeof papers, caption: string) {
+type StripPhoto = { image: HTMLImageElement | HTMLCanvasElement; focus: number };
+
+export function drawStrip(
+  canvas: HTMLCanvasElement, photos: StripPhoto[], paper: keyof typeof papers,
+  caption: string, style: StripStyle,
+) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas_unavailable");
+  const scale = canvas.width / 1080;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.fillStyle = papers[paper];
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  frames.forEach(({ x, y, width, height }, i) => {
-    const photo = photos[i];
-    if (!photo) {
-      ctx.fillStyle = "#74223a15";
-      ctx.fillRect(x, y, width, height);
-      return;
+  ctx.fillRect(0, 0, 1080, 1920);
+  if (style === "scrapbook") {
+    ctx.fillStyle = "#86573524";
+    for (let y = 18; y < 1920; y += 36) {
+      for (let x = 18; x < 1080; x += 36) ctx.fillRect(x, y, 4, 4);
     }
-    const { image, focus } = photo;
-    const crop = sourceCrop(image.width, image.height, focus, focus);
-    ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, x, y, width, height);
+  }
+  layouts[style].forEach((frame, i) => {
+    const { x, y, width, height } = frame;
+    ctx.save();
+    ctx.translate(x + width / 2, y + height / 2);
+    if (style === "polaroid" || style === "scrapbook") {
+      const instant = style === "polaroid";
+      ctx.rotate((instant ? [-5, 5, -4] : [2, -4, 3])[i] * Math.PI / 180);
+      const border = instant ? 26 : 14;
+      ctx.fillStyle = "#fffefa";
+      ctx.shadowColor = "#46241638";
+      ctx.shadowBlur = 20 * scale;
+      ctx.shadowOffsetY = 10 * scale;
+      ctx.fillRect(-width / 2 - border, -height / 2 - border,
+        width + 2 * border, height + border + (instant ? 94 : border));
+      ctx.shadowColor = "transparent";
+    }
+    const photo = photos[i];
+    if (photo) {
+      const { image, focus } = photo;
+      const crop = sourceCrop(image.width, image.height, focus, focus, frame);
+      ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, -width / 2, -height / 2, width, height);
+    } else {
+      ctx.fillStyle = "#74223a15";
+      ctx.fillRect(-width / 2, -height / 2, width, height);
+    }
+    if (style === "scrapbook") {
+      ctx.translate(0, -height / 2);
+      ctx.rotate(i === 1 ? 0.1 : -0.12);
+      ctx.fillStyle = ["#e1b66dbd", "#cf838cab", "#95af90d4"][i];
+      ctx.fillRect(-102, -31, 204, 62);
+    }
+    ctx.restore();
   });
   ctx.fillStyle = "#642b40";
   ctx.textAlign = "center";

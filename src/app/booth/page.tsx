@@ -5,7 +5,7 @@ import StudioTopBar from "../../components/StudioTopBar";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import { PHOTO_TYPES } from "../../lib/media";
 import { captionFont, drawStrip, papers, readPhoto, type Photo } from "../../lib/booth/classic";
-import { frames } from "../../lib/booth/layout";
+import { frames, layouts, styles, type StripStyle } from "../../lib/booth/layout";
 import { copy } from "./copy";
 import "./booth.scss";
 
@@ -15,6 +15,9 @@ export default function BoothPage() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [style, setStyle] = useState<StripStyle>("classic");
+  const [samples, setSamples] = useState<HTMLImageElement[]>([]);
+  const choices = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paper, setPaper] = useState<keyof typeof papers>("cream");
   const [caption, setCaption] = useState("");
@@ -25,20 +28,44 @@ export default function BoothPage() {
   const remaining = frames.length - photos.length;
   const selected = photos[index];
   const ratio = selected && selected.image.width / selected.image.height;
-  const frameRatio = frames[0].width / frames[0].height;
+  const frame = layouts[style][index];
+  const frameRatio = frame.width / frame.height;
 
   useEffect(() => {
-    if (!photos.length) return;
     let active = true;
-    document.fonts.load(captionFont(caption, 48), caption).then(() => {
+    const images = frames.map((_, i) => {
+      const image = new Image();
+      image.src = `/images/sample/photo-${i + 1}.jpg`;
+      return image;
+    });
+    Promise.all(images.map(image => image.decode())).then(() => {
+      if (active) setSamples(images);
+    }).catch(() => {
+      if (active) setSamples([]);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const pictures = photos.length ? photos : samples.map(image => ({ image, focus: 0.5 }));
+    choices.current?.querySelectorAll("canvas").forEach((thumb, i) => {
+      drawStrip(thumb, pictures, paper, "", styles[i]);
+    });
+  }, [photos, samples, paper]);
+
+  useEffect(() => {
+    const pictures = photos.length ? photos : samples.map(image => ({ image, focus: 0.5 }));
+    const text = photos.length ? caption : t.placeholder;
+    let active = true;
+    document.fonts.load(captionFont(text, 48), text).then(() => {
       if (active && canvas.current) {
-        setResult(drawStrip(canvas.current, photos, paper, caption) ? "ready" : "long");
+        setResult(drawStrip(canvas.current, pictures, paper, text, style) ? "ready" : "long");
       }
     }).catch(() => {
       if (active) setResult("error");
     });
     return () => { active = false; };
-  }, [photos, paper, caption]);
+  }, [photos, samples, paper, caption, style, t.placeholder]);
 
   useEffect(() => () => {
     if (url) URL.revokeObjectURL(url);
@@ -109,19 +136,22 @@ export default function BoothPage() {
       <StudioTopBar />
       <main className="booth">
         <figure>
-          {selected ? (
-            <canvas ref={canvas} width={1080} height={1920} aria-label={t.preview} />
-          ) : (
-            <div className="booth-example">
-              {[1, 2, 3].map(n => <img key={n} alt="" src={`/images/sample/photo-${n}.jpg`} />)}
-              <span>{t.placeholder}</span>
-            </div>
-          )}
+          <canvas ref={canvas} width={1080} height={1920} aria-label={t.preview} />
           <figcaption>{selected ? "1080 × 1920 · PNG" : t.example}</figcaption>
         </figure>
         <section>
           <h1>{t.title}</h1>
           <fieldset disabled={busy}>
+            <div ref={choices} className="styles" role="group" aria-label={t.style}>
+              {styles.map(key => (
+                <button key={key} aria-pressed={key === style} onClick={() => {
+                  if (key !== style) { edit(); setStyle(key); }
+                }}>
+                  <canvas width={90} height={160} aria-hidden="true" />
+                  {t[key]}
+                </button>
+              ))}
+            </div>
             <input hidden ref={picker} type="file" accept={PHOTO_TYPES.join(",")}
               onChange={e => {
                 const input = e.currentTarget;

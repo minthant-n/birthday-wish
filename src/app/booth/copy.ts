@@ -1,6 +1,8 @@
 export const copy = {
   en: {
-    title: "Classic photo strip", choose: "Choose 3 photos", add: "Add photos",
+    title: "Photo strip", style: "Strip style",
+    classic: "Classic", polaroid: "Polaroid", scrapbook: "Scrapbook", minimal: "Minimal",
+    choose: "Choose 3 photos", add: "Add photos",
     hint: "Pick three moments to turn into a Story.", example: "Sample strip",
     privacy: "Your photos stay on this device. Leaving clears your edits.",
     photo: "Photo", replace: "Replace", up: "Move up", down: "Move down",
@@ -13,7 +15,9 @@ export const copy = {
     open: "Open PNG to save manually", preview: "Photo strip preview",
   },
   my: {
-    title: "အမှတ်တရ ဓာတ်ပုံတွဲ", choose: "ဓာတ်ပုံ ၃ ပုံ ရွေးပါ", add: "ဓာတ်ပုံ ထပ်ထည့်ပါ",
+    title: "အမှတ်တရ ဓာတ်ပုံတွဲ", style: "ပုံစံ",
+    classic: "မူရင်း", polaroid: "ပိုလာရွိုက်", scrapbook: "မှတ်စု", minimal: "ရိုးရှင်း",
+    choose: "ဓာတ်ပုံ ၃ ပုံ ရွေးပါ", add: "ဓာတ်ပုံ ထပ်ထည့်ပါ",
     hint: "Story တင်ဖို့ အမှတ်တရပုံ ၃ ပုံ ရွေးပါ။", example: "နမူနာ ဓာတ်ပုံတွဲ",
     privacy: "ဓာတ်ပုံတွေကို ဒီစက်မှာပဲ သုံးပါတယ်။ ဒီစာမျက်နှာက ထွက်ရင် ပြင်ထားတာတွေ ပျောက်သွားပါမယ်။",
     photo: "ဓာတ်ပုံ", replace: "ပုံလဲရန်", up: "အပေါ်ရွှေ့ရန်", down: "အောက်ရွှေ့ရန်",
