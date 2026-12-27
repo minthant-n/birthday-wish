@@ -9,8 +9,10 @@ import {
   supabaseMediaPathFromUrl,
   validateUpload,
 } from "../media";
+import { sanitizeBooth } from "../booth/settings";
 import { normalizeOccasion } from "../occasions";
 import type {
+  BoothSettings,
   FeaturedFlower,
   FriendWish,
   Locale,
@@ -53,6 +55,7 @@ interface WishRow {
   music_url: string | null;
   featured_flower: FeaturedFlower | null;
   flower_note: string;
+  booth?: BoothSettings | null;
   song_url: string | null;
   friends_wishes: FriendWish[] | null;
   manage_token_hash: string;
@@ -102,6 +105,7 @@ function rowToRecord(row: WishRow): WishRecord {
     musicId: row.music_id,
     featuredFlower: row.featured_flower ?? null,
     flowerNote: row.flower_note ?? "",
+    booth: sanitizeBooth(row.booth),
     musicUrl: row.music_url ?? null,
     songUrl: row.song_url,
     createdAt: row.created_at,
@@ -130,6 +134,7 @@ function createDataToRow(data: CreateWishData) {
     music_id: data.musicId,
     featured_flower: data.featuredFlower ?? null,
     flower_note: data.flowerNote ?? "",
+    booth: sanitizeBooth(data.booth),
     music_url: data.musicUrl ?? null,
     song_url: data.songUrl ?? null,
     friends_wishes: data.friendsWishes ?? null,
@@ -156,6 +161,7 @@ function updateDataToRow(data: UpdateWishData) {
     music_id: data.musicId,
     featured_flower: data.featuredFlower ?? null,
     flower_note: data.flowerNote ?? "",
+    booth: sanitizeBooth(data.booth),
     music_url: data.musicUrl ?? null,
     updated_at: new Date().toISOString(),
   };

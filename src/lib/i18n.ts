@@ -53,6 +53,27 @@ export interface UiCopy {
   compressingPhotos: string;
   photosSelected: string;
   photoCoverLabel: string;
+  photoExperienceLabel: string;
+  photoExperienceWaterfall: string;
+  photoExperienceBooth: string;
+  boothNeedsThree: string;
+  boothStyleLabel: string;
+  boothClassic: string;
+  boothPolaroid: string;
+  boothScrapbook: string;
+  boothMinimal: string;
+  boothPaperLabel: string;
+  boothPaperCream: string;
+  boothPaperRose: string;
+  boothPaperSage: string;
+  boothCaptionLabel: string;
+  boothCaptionPlaceholder: string;
+  boothPrivacyNote: string;
+  boothCropVertical: string;
+  boothCropHorizontal: string;
+  boothPhotoLabel: string;
+  boothCaptionMax: string;
+  boothCaptionLong: string;
   remove: string;
   clipLabel: string;
   clipDescription: string;
@@ -77,6 +98,7 @@ export interface UiCopy {
   summaryVibe: string;
   summaryLanguage: string;
   summaryPhotos: string;
+  summaryExperience: string;
   summaryClip: string;
   summaryMusic: string;
   yes: string;
@@ -202,6 +224,28 @@ const EN_COPY: UiCopy = {
   compressingPhotos: "Preparing photos...",
   photosSelected: "{count} / {max} photos",
   photoCoverLabel: "Cover {n}",
+  photoExperienceLabel: "Photo experience",
+  photoExperienceWaterfall: "Original waterfall",
+  photoExperienceBooth: "Vintage photo booth",
+  boothNeedsThree: "The vintage booth works with exactly 3 photos.",
+  boothStyleLabel: "Strip style",
+  boothClassic: "Classic",
+  boothPolaroid: "Polaroid",
+  boothScrapbook: "Scrapbook",
+  boothMinimal: "Minimal",
+  boothPaperLabel: "Paper",
+  boothPaperCream: "Cream",
+  boothPaperRose: "Rose",
+  boothPaperSage: "Sage",
+  boothCaptionLabel: "Caption (optional)",
+  boothCaptionPlaceholder: "Write a short caption",
+  boothPrivacyNote:
+    "Saving the PNG stays on this device. Photos upload only when you publish the wish.",
+  boothCropVertical: "Vertical crop",
+  boothCropHorizontal: "Horizontal crop",
+  boothPhotoLabel: "Photo {n}",
+  boothCaptionMax: "Caption must be {max} characters or fewer.",
+  boothCaptionLong: "Shorten the caption so it fits on the strip.",
   remove: "Remove",
   clipLabel: "Short video clip (optional)",
   clipDescription: "Up to 15 seconds and 20 MB (MP4, WebM or MOV).",
@@ -226,6 +270,7 @@ const EN_COPY: UiCopy = {
   summaryVibe: "Vibe",
   summaryLanguage: "Language",
   summaryPhotos: "Photos",
+  summaryExperience: "Photo experience",
   summaryClip: "Video clip",
   summaryMusic: "Music",
   yes: "Yes",
@@ -356,6 +401,28 @@ const MY_COPY: UiCopy = {
   compressingPhotos: "ဓာတ်ပုံများ ပြင်ဆင်နေပါတယ်...",
   photosSelected: "ဓာတ်ပုံ {count} / {max} ပုံ",
   photoCoverLabel: "မျက်နှာဖုံး {n}",
+  photoExperienceLabel: "ဓာတ်ပုံ အတွေ့အကြုံ",
+  photoExperienceWaterfall: "မူရင်း ဓာတ်ပုံများ",
+  photoExperienceBooth: "ခေတ်ဟောင်း ဓာတ်ပုံခန်း",
+  boothNeedsThree: "ခေတ်ဟောင်း ဓာတ်ပုံခန်းအတွက် ဓာတ်ပုံ ၃ ပုံ တိတိကျကျ လိုအပ်ပါတယ်။",
+  boothStyleLabel: "ပုံတွဲ ပုံစံ",
+  boothClassic: "မူရင်း",
+  boothPolaroid: "ပိုလာရွိုက်",
+  boothScrapbook: "မှတ်စု",
+  boothMinimal: "ရိုးရှင်း",
+  boothPaperLabel: "စက္ကူအရောင်",
+  boothPaperCream: "နို့နှစ်",
+  boothPaperRose: "နှင်းဆီ",
+  boothPaperSage: "စိမ်းနု",
+  boothCaptionLabel: "စာတို (မထည့်လည်း ရပါတယ်)",
+  boothCaptionPlaceholder: "စာတိုလေး ရေးပါ",
+  boothPrivacyNote:
+    "PNG သိမ်းတာက ဒီစက်ပေါ်မှာပဲ လုပ်ပါတယ်။ ဓာတ်ပုံတွေကို သင်ထုတ်ဝေတဲ့အခါမှပဲ တင်ပါတယ်။",
+  boothCropVertical: "အပေါ်အောက် ချိန်ရန်",
+  boothCropHorizontal: "ဘယ်ညာ ချိန်ရန်",
+  boothPhotoLabel: "ဓာတ်ပုံ {n}",
+  boothCaptionMax: "စာတိုက စာလုံး {max} လုံးထက် မပိုရပါဘူး။",
+  boothCaptionLong: "ပုံတွဲပေါ် စာတိုအပြည့်ပေါ်ဖို့ စာတိုကို တိုပေးပါ။",
   remove: "ဖယ်ရှားပါ",
   clipLabel: "ဗီဒီယိုတို (မထည့်လည်း ရပါတယ်)",
   clipDescription: "အများဆုံး 15 စက္ကန့်၊ 20 MB (MP4, WebM ဒါမှမဟုတ် MOV)။",
@@ -385,6 +452,7 @@ const MY_COPY: UiCopy = {
   summaryVibe: "ပုံစံ",
   summaryLanguage: "ဘာသာစကား",
   summaryPhotos: "ဓာတ်ပုံများ",
+  summaryExperience: "ဓာတ်ပုံ အတွေ့အကြုံ",
   summaryClip: "ဗီဒီယိုတို",
   summaryMusic: "သီချင်း",
   yes: "ပါတယ်",

@@ -5,6 +5,9 @@ import type { ChangeEvent } from "react";
 import Link from "next/link";
 import { BouquetArt } from "../BloomingFlower";
 import WishExperience from "../WishExperience";
+import BoothStripEditor from "./BoothStripEditor";
+import { takeBoothHandoff } from "../../lib/booth/handoff";
+import { BOOTH_CAPTION_MAX, sanitizeBooth } from "../../lib/booth/settings";
 import {
   compressImage,
   validateAudioFile,
@@ -26,7 +29,17 @@ import {
   normalizeOccasion,
   OCCASION_IDS,
 } from "../../lib/occasions";
-import type { Locale, Occasion, VibeId, Wish, WishInput } from "../../lib/types";
+import type {
+  BoothFocus,
+  BoothPaper,
+  BoothSettings,
+  BoothStyle,
+  Locale,
+  Occasion,
+  VibeId,
+  Wish,
+  WishInput,
+} from "../../lib/types";
 import { FEATURED_FLOWERS, type FeaturedFlower } from "../../lib/types";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import {
@@ -251,6 +264,7 @@ function friendlyErrorMessage(code: string, t: UiCopy): string {
 export default function WishForm(props: WishFormProps) {
   const isEdit = props.mode === "edit";
   const initialWish = props.mode === "edit" ? props.initialWish : null;
+  const initialBooth = initialWish ? sanitizeBooth(initialWish.booth) : null;
   const initialVibe =
     props.mode === "create" ? (props.initialVibe ?? "romantic") : null;
   const manageToken = props.mode === "edit" ? props.manageToken : "";
@@ -299,6 +313,20 @@ export default function WishForm(props: WishFormProps) {
     const index = initialWish?.coverUrl ? urls.indexOf(initialWish.coverUrl) : -1;
     return index >= 0 ? index : 0;
   });
+  const [boothEnabled, setBoothEnabled] = useState(
+    Boolean(initialBooth) && (initialWish?.photos.length ?? 0) === 3,
+  );
+  const [boothStyle, setBoothStyle] = useState<BoothStyle>(
+    initialBooth?.style ?? "classic",
+  );
+  const [boothPaper, setBoothPaper] = useState<BoothPaper>(
+    initialBooth?.paper ?? "cream",
+  );
+  const [boothCaption, setBoothCaption] = useState(initialBooth?.caption ?? "");
+  const [boothFocus, setBoothFocus] = useState<BoothFocus>(
+    initialBooth?.focus ?? [0.5, 0.5, 0.5],
+  );
+  const [boothCaptionFits, setBoothCaptionFits] = useState(true);
   const [clip, setClip] = useState<ClipItem | null>(() =>
     initialWish?.videoUrl
       ? {
@@ -348,6 +376,12 @@ export default function WishForm(props: WishFormProps) {
 
   const objectUrlsRef = useRef<string[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const handoffConsumedRef = useRef(false);
+  const tRef = useRef(t);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   useEffect(() => {
     const urls = objectUrlsRef.current;
@@ -357,6 +391,60 @@ export default function WishForm(props: WishFormProps) {
       audio?.pause();
     };
   }, []);
+
+  useEffect(() => {
+    if (isEdit || handoffConsumedRef.current) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      if (handoffConsumedRef.current) return;
+      handoffConsumedRef.current = true;
+      const draft = takeBoothHandoff();
+      if (!draft) return;
+      void (async () => {
+        setCompressing(true);
+        const added: PhotoItem[] = [];
+        const errors: string[] = [];
+        for (let i = 0; i < draft.photos.length; i++) {
+          try {
+            const file = new File([draft.photos[i]], `booth-photo-${i + 1}.jpg`, {
+              type: "image/jpeg",
+            });
+            const compressed = await compressImage(file);
+            if (!active) return;
+            const objectUrl = URL.createObjectURL(compressed);
+            objectUrlsRef.current.push(objectUrl);
+            added.push({
+              id: `photo-booth-${i}-${Date.now()}`,
+              file: compressed,
+              objectUrl,
+              previewUrl: objectUrl,
+            });
+          } catch (error) {
+            errors.push(photoErrorMessage(error, tRef.current));
+          }
+        }
+        if (!active) return;
+        if (added.length > 0) {
+          setPhotos(added);
+          setCoverIndex(0);
+          if (added.length === 3) {
+            setBoothEnabled(true);
+            setBoothStyle(draft.booth.style);
+            setBoothPaper(draft.booth.paper);
+            setBoothCaption(draft.booth.caption);
+            setBoothFocus(draft.booth.focus);
+            setBoothCaptionFits(true);
+          }
+        }
+        if (errors.length > 0) setMediaError(errors.join(" "));
+        setCompressing(false);
+      })();
+    }, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [isEdit]);
 
   useEffect(() => {
     if (!previewOpen) return;
@@ -376,11 +464,25 @@ export default function WishForm(props: WishFormProps) {
   );
   const tracks = getTracksForVibe(vibe);
   const selectedTrack = tracks.find((track) => track.id === musicId) ?? null;
+  const activeBoothSettings: BoothSettings | null = useMemo(() => {
+    if (!boothEnabled || photos.length !== 3) return null;
+    return {
+      style: boothStyle,
+      paper: boothPaper,
+      caption: boothCaption.trim(),
+      focus: boothFocus,
+    };
+  }, [boothEnabled, photos.length, boothStyle, boothPaper, boothCaption, boothFocus]);
+  const boothPhotoUrls = useMemo(
+    () => photos.map((photo) => photo.previewUrl),
+    [photos],
+  );
 
   const draftWish: Wish = useMemo(() => {
     const now = new Date().toISOString();
     return {
       slug: "preview",
+      booth: activeBoothSettings,
       vibe,
       language,
       occasion,
@@ -402,6 +504,7 @@ export default function WishForm(props: WishFormProps) {
       updatedAt: now,
     };
   }, [
+    activeBoothSettings,
     vibe,
     language,
     occasion,
@@ -457,6 +560,12 @@ export default function WishForm(props: WishFormProps) {
       if (photos.length > MAX_PHOTOS) {
         return formatUiCopy(t.errorPhotosMax, { max: MAX_PHOTOS });
       }
+      if (activeBoothSettings) {
+        if (activeBoothSettings.caption.length > BOOTH_CAPTION_MAX) {
+          return formatUiCopy(t.boothCaptionMax, { max: BOOTH_CAPTION_MAX });
+        }
+        if (!boothCaptionFits) return t.boothCaptionLong;
+      }
       return null;
     }
     return null;
@@ -509,7 +618,10 @@ export default function WishForm(props: WishFormProps) {
       }
     }
     setCompressing(false);
-    if (added.length > 0) setPhotos((previous) => [...previous, ...added]);
+    if (added.length > 0) {
+      if (photos.length + added.length !== 3) setBoothEnabled(false);
+      setPhotos((previous) => [...previous, ...added]);
+    }
     if (errors.length > 0) setMediaError(errors.join(" "));
   };
 
@@ -517,6 +629,13 @@ export default function WishForm(props: WishFormProps) {
     const removed = photos[index];
     revokeObjectUrl(removed?.objectUrl ?? null);
     const next = photos.filter((_, itemIndex) => itemIndex !== index);
+    if (next.length !== 3) setBoothEnabled(false);
+    setBoothFocus((previous) => {
+      const shifted = [...previous];
+      shifted.splice(index, 1);
+      shifted.push(0.5);
+      return [shifted[0], shifted[1], shifted[2]] as BoothFocus;
+    });
     setPhotos(next);
     setCoverIndex((current) => {
       if (next.length === 0) return 0;
@@ -720,6 +839,7 @@ export default function WishForm(props: WishFormProps) {
       const { photoUrls, videoUrl, musicUrl } = await uploadPhotosAndClip();
       setProgressText(isEdit ? t.saving : t.creatingWish);
       const input: WishInput = {
+        booth: activeBoothSettings,
         vibe,
         language,
         occasion,
@@ -859,6 +979,12 @@ export default function WishForm(props: WishFormProps) {
     setReplaceIndex(null);
     setPhotos([]);
     setCoverIndex(0);
+    setBoothEnabled(false);
+    setBoothStyle("classic");
+    setBoothPaper("cream");
+    setBoothCaption("");
+    setBoothFocus([0.5, 0.5, 0.5]);
+    setBoothCaptionFits(true);
     setClip(null);
     setMusicId(null);
     setCustomMusic(null);
@@ -1342,6 +1468,61 @@ export default function WishForm(props: WishFormProps) {
               )}
             </div>
             <div className="create-form__field">
+              <span className="create-form__label">
+                {t.photoExperienceLabel}
+              </span>
+              {photos.length === 3 ? (
+                <>
+                  <div className="create-form__cards create-form__cards--compact">
+                    <button
+                      type="button"
+                      className={`create-form__card ${!boothEnabled ? "is-selected" : ""}`}
+                      aria-pressed={!boothEnabled}
+                      onClick={() => setBoothEnabled(false)}
+                    >
+                      {t.photoExperienceWaterfall}
+                    </button>
+                    <button
+                      type="button"
+                      className={`create-form__card ${boothEnabled ? "is-selected" : ""}`}
+                      aria-pressed={boothEnabled}
+                      onClick={() => {
+                        setBoothEnabled(true);
+                        setStepError(null);
+                      }}
+                    >
+                      {t.photoExperienceBooth}
+                    </button>
+                  </div>
+                  {boothEnabled && (
+                    <BoothStripEditor
+                      photoUrls={boothPhotoUrls}
+                      style={boothStyle}
+                      paper={boothPaper}
+                      caption={boothCaption}
+                      focus={boothFocus}
+                      onStyleChange={setBoothStyle}
+                      onPaperChange={setBoothPaper}
+                      onCaptionChange={(value) => {
+                        setBoothCaption(value);
+                        setStepError(null);
+                      }}
+                      onFocusChange={(index, value) =>
+                        setBoothFocus((previous) => {
+                          const next = [...previous] as BoothFocus;
+                          next[index] = Math.min(1, Math.max(0, value));
+                          return next;
+                        })
+                      }
+                      onFitChange={setBoothCaptionFits}
+                    />
+                  )}
+                </>
+              ) : (
+                <p className="create-form__hint">{t.boothNeedsThree}</p>
+              )}
+            </div>
+            <div className="create-form__field">
               <span className="create-form__label">{t.clipLabel}</span>
               {!clip && (
                 <>
@@ -1644,6 +1825,14 @@ export default function WishForm(props: WishFormProps) {
               <div>
                 <dt>{t.summaryPhotos}</dt>
                 <dd>{photos.length}</dd>
+              </div>
+              <div>
+                <dt>{t.summaryExperience}</dt>
+                <dd>
+                  {activeBoothSettings
+                    ? t.photoExperienceBooth
+                    : t.photoExperienceWaterfall}
+                </dd>
               </div>
               <div>
                 <dt>{t.summaryClip}</dt>

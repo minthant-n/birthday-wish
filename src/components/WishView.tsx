@@ -8,6 +8,9 @@ import FriendWishes from "./FriendWishes";
 import BloomingFlower from "./BloomingFlower";
 import JourneyProgress from "./JourneyProgress";
 import JourneyNav from "./JourneyNav";
+import VintageBooth from "./VintageBooth";
+import { BOOTH_COPY } from "../lib/booth/copy";
+import { activeBooth } from "../lib/booth/settings";
 import type { Wish } from "../lib/types";
 import type { VibeColors, VibeCopy } from "../lib/vibes";
 import {
@@ -15,6 +18,7 @@ import {
   journeyBack,
   journeyNext,
   journeyParts,
+  journeySkipPhotos,
   resolveSongUrl,
   type JourneyPart,
   type JourneyState,
@@ -161,6 +165,8 @@ export default function WishView({
   const hasFriends = friendsWishes.length > 0;
   const hasSong = Boolean(resolveSongUrl(wish));
   const allPhotosShown = journey.photoRevealed >= photos.length;
+  const booth = useMemo(() => activeBooth(wish), [wish]);
+  const boothCopy = BOOTH_COPY[wish.language] ?? BOOTH_COPY.en;
   const paraTypingDone =
     !!reduceMotion ||
     journey.paragraph < completedParas ||
@@ -172,6 +178,7 @@ export default function WishView({
   const canBack = backState !== journey;
   const canNext =
     journeyNext(wish, journey) !== journey &&
+    !(journey.part === "photos" && booth && !allPhotosShown) &&
     (journey.part !== "letter" || paraTypingDone);
 
   useEffect(() => {
@@ -206,6 +213,14 @@ export default function WishView({
     setJourney((previous) => journeyNext(wish, previous));
   }, [wish]);
 
+  const handleBoothComplete = useCallback(() => {
+    setJourney((previous) => journeyNext(wish, previous));
+  }, [wish]);
+
+  const skipBooth = useCallback(() => {
+    setJourney((previous) => journeySkipPhotos(wish, previous));
+  }, [wish]);
+
   const goBack = useCallback(() => {
     setJourney((previous) => journeyBack(wish, previous));
   }, [wish]);
@@ -227,9 +242,13 @@ export default function WishView({
 
   let progressLabel = "";
   if (journey.part === "photos") {
-    progressLabel = allPhotosShown
-      ? copy.memoriesComplete
-      : `${journey.photoRevealed + 1} / ${photos.length} ${copy.memoriesUnit}`;
+    progressLabel = booth
+      ? allPhotosShown
+        ? copy.memoriesComplete
+        : boothCopy.title
+      : allPhotosShown
+        ? copy.memoriesComplete
+        : `${journey.photoRevealed + 1} / ${photos.length} ${copy.memoriesUnit}`;
   } else if (journey.part === "letter") {
     progressLabel = `${copy.letterWord} ${journey.paragraph + 1} / ${paragraphs.length}`;
   } else if (journey.part === "friends") {
@@ -262,7 +281,30 @@ export default function WishView({
         label={progressLabel}
       />
 
-      {journey.part === "photos" && (
+      {journey.part === "photos" && booth && (
+        <>
+          <VintageBooth
+            photos={photos}
+            booth={booth}
+            copy={boothCopy}
+            completed={allPhotosShown}
+            onComplete={handleBoothComplete}
+            onSkip={skipBooth}
+            skipLabel={copy.readLetter}
+          />
+          {allPhotosShown && (
+            <button
+              type="button"
+              className="read-letter-btn"
+              onClick={goNext}
+            >
+              {copy.readLetter}
+            </button>
+          )}
+        </>
+      )}
+
+      {journey.part === "photos" && !booth && (
         <>
           <div className="waterfall">
             {photos.map((p, i) => {

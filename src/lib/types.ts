@@ -4,6 +4,21 @@ export type Occasion = "birthday" | "anniversary";
 export const FEATURED_FLOWERS = ["rose", "tulip", "lily"] as const;
 export type FeaturedFlower = typeof FEATURED_FLOWERS[number];
 
+export const BOOTH_STYLES = ["classic", "polaroid", "scrapbook", "minimal"] as const;
+export type BoothStyle = typeof BOOTH_STYLES[number];
+export const BOOTH_PAPERS = ["cream", "rose", "sage"] as const;
+export type BoothPaper = typeof BOOTH_PAPERS[number];
+
+/** Focus is a normalized 0..1 crop position per photo in display order. */
+export type BoothFocus = [number, number, number];
+
+export interface BoothSettings {
+  style: BoothStyle;
+  paper: BoothPaper;
+  caption: string;
+  focus: BoothFocus;
+}
+
 export interface FlowerGift {
   featuredFlower?: FeaturedFlower | null;
   flowerNote?: string;
@@ -26,6 +41,8 @@ export interface FriendWish {
 /** Public, render-ready wish — never contains secrets. */
 export interface Wish extends FlowerGift {
   slug: string;
+  /** Vintage three-photo booth settings; absent/null renders the waterfall. */
+  booth?: BoothSettings | null;
   vibe: VibeId;
   language: Locale;
   /** Missing on legacy records; treat as birthday. */
@@ -47,6 +64,7 @@ export interface Wish extends FlowerGift {
 
 /** Input accepted by POST /api/wishes and PUT /api/manage/[token]. */
 export interface WishInput extends FlowerGift {
+  booth?: BoothSettings | null;
   vibe: VibeId;
   language: Locale;
   occasion?: Occasion;

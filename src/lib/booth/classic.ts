@@ -1,8 +1,13 @@
 import { decodeImage, scaledDimensions } from "../image-compress";
 import { isAllowedContentType, PHOTO_MAX_EDGE } from "../media";
+import type { BoothPaper } from "../types";
 import { frames, layouts, sourceCrop, type StripStyle } from "./layout";
 
-export const papers = { cream: "#fff8e9", rose: "#ffd9dd", sage: "#d6e8dd" };
+export const papers: Record<BoothPaper, string> = {
+  cream: "#fff8e9",
+  rose: "#ffd9dd",
+  sage: "#d6e8dd",
+};
 
 export async function readPhoto(file: File) {
   if (!isAllowedContentType("photo", file.type)) throw new Error("unsupported_image");
@@ -30,11 +35,42 @@ export function captionFont(caption: string, size: number) {
     : `italic ${size}px Georgia, serif`;
 }
 
-type StripPhoto = { image: HTMLImageElement | HTMLCanvasElement; focus: number };
+export type StripPhoto = {
+  image: HTMLImageElement | HTMLCanvasElement;
+  focus: number;
+};
+
+const STRIP_IMAGE_TIMEOUT_MS = 10000;
+
+/** Loads a photo for canvas drawing; remote storage images need CORS. */
+export function loadStripImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      if (error) reject(error);
+      else resolve(image);
+    };
+    const timer = window.setTimeout(
+      () => finish(new Error("image_timeout")),
+      STRIP_IMAGE_TIMEOUT_MS,
+    );
+    if (/^https?:\/\//i.test(src)) image.crossOrigin = "anonymous";
+    image.onload = () => finish();
+    image.onerror = () => finish(new Error("image_load_failed"));
+    image.src = src;
+  });
+}
 
 export function drawStrip(
-  canvas: HTMLCanvasElement, photos: StripPhoto[], paper: keyof typeof papers,
-  caption: string, style: StripStyle,
+  canvas: HTMLCanvasElement,
+  photos: Array<StripPhoto | undefined>,
+  paper: BoothPaper,
+  caption: string,
+  style: StripStyle,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas_unavailable");

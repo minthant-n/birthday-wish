@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import StudioTopBar from "../../components/StudioTopBar";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import { PHOTO_TYPES } from "../../lib/media";
 import { captionFont, drawStrip, papers, readPhoto, type Photo } from "../../lib/booth/classic";
+import { setBoothHandoff } from "../../lib/booth/handoff";
 import { frames, layouts, styles, type StripStyle } from "../../lib/booth/layout";
+import type { BoothFocus } from "../../lib/types";
 import { copy } from "./copy";
 import "./booth.scss";
 
 export default function BoothPage() {
+  const router = useRouter();
   const { locale } = useUiLocale();
   const t = copy[locale];
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -131,6 +135,39 @@ export default function BoothPage() {
     }
   }
 
+  async function makeWish() {
+    if (photos.length !== 3 || result !== "ready") return;
+    setBusy(true);
+    setError(null);
+    try {
+      const blobs = await Promise.all(
+        photos.map(
+          (photo) =>
+            new Promise<Blob>((resolve, reject) => {
+              photo.image.toBlob(
+                (blob) => (blob ? resolve(blob) : reject(new Error("error"))),
+                "image/jpeg",
+                0.92,
+              );
+            }),
+        ),
+      );
+      setBoothHandoff({
+        photos: blobs,
+        booth: {
+          style,
+          paper,
+          caption: caption.trim(),
+          focus: [photos[0].focus, photos[1].focus, photos[2].focus] as BoothFocus,
+        },
+      });
+      router.push("/create");
+    } catch {
+      setError("error");
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <StudioTopBar />
@@ -203,7 +240,10 @@ export default function BoothPage() {
                   </button>
                 ))}
               </div>
-              <button className="primary" disabled={!!remaining || result !== "ready"} onClick={save}>{t.save}</button>
+              <div className="row">
+                <button className="primary" disabled={!!remaining || result !== "ready" || busy} onClick={save}>{t.save}</button>
+                <button className="primary" disabled={!!remaining || result !== "ready" || busy} onClick={() => void makeWish()}>{t.makeWish}</button>
+              </div>
             </>}
           </fieldset>
           <div role="status">
@@ -211,6 +251,7 @@ export default function BoothPage() {
           </div>
           {url && <a href={url} target="_blank" rel="noreferrer">{t.open}</a>}
           <p className="privacy">{t.privacy}</p>
+          <p className="privacy">{t.handoffNote}</p>
         </section>
       </main>
     </>

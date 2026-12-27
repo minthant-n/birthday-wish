@@ -2,8 +2,22 @@ import { z } from "zod";
 import { MAX_PHOTOS, MIN_PHOTOS, isAllowedMediaUrl } from "./media";
 import { getMusicTrack } from "./music";
 import { DEFAULT_OCCASION, OCCASION_IDS } from "./occasions";
-import type { Locale, Occasion, PhotoSide, VibeId, WishPhoto } from "./types";
-import { FEATURED_FLOWERS, type FlowerGift } from "./types";
+import { BOOTH_CAPTION_MAX } from "./booth/settings";
+import type {
+  BoothFocus,
+  BoothSettings,
+  Locale,
+  Occasion,
+  PhotoSide,
+  VibeId,
+  WishPhoto,
+} from "./types";
+import {
+  BOOTH_PAPERS,
+  BOOTH_STYLES,
+  FEATURED_FLOWERS,
+  type FlowerGift,
+} from "./types";
 import { getVibeCopy } from "./vibes";
 
 export const RECIPIENT_NAME_MAX = 60;
@@ -104,6 +118,30 @@ const nullableMusicUrlSchema = z
   .optional()
   .transform((value) => value ?? null);
 
+const boothFocusValueSchema = z.number().finite().min(0).max(1);
+
+const boothSettingsSchema = z.object({
+  style: z.enum(BOOTH_STYLES),
+  paper: z.enum(BOOTH_PAPERS),
+  caption: z
+    .string()
+    .trim()
+    .max(BOOTH_CAPTION_MAX)
+    .refine((value) => !/[\r\n]/.test(value), "caption must be one line"),
+  focus: z.tuple([
+    boothFocusValueSchema,
+    boothFocusValueSchema,
+    boothFocusValueSchema,
+  ]),
+});
+
+const nullableBoothSchema = z
+  .preprocess(
+    normalizeOptionalString,
+    z.union([boothSettingsSchema, z.null()]).optional(),
+  )
+  .transform((value) => value ?? null);
+
 /**
  * Validates the shape of a `WishInput`. Unknown keys (e.g. `friendsWishes`,
  * `songUrl`) are stripped, empty media/music values become `null`, and cover
@@ -111,6 +149,7 @@ const nullableMusicUrlSchema = z
  * raise the dedicated `invalid_cover` code.
  */
 export const wishInputSchema = z.object({
+  booth: nullableBoothSchema,
   vibe: z.enum(["romantic", "bestie"]),
   language: z.enum(["en", "my"]),
   occasion: z.enum(OCCASION_IDS).default(DEFAULT_OCCASION),
@@ -150,6 +189,8 @@ export class WishInputError extends Error {
 }
 
 export interface NormalizedWishInput extends FlowerGift {
+  /** Vintage booth settings; null for waterfall, legacy and non-3-photo wishes. */
+  booth: BoothSettings | null;
   vibe: VibeId;
   language: Locale;
   occasion: Occasion;
@@ -196,7 +237,18 @@ export function normalizeWishInput(input: unknown): NormalizedWishInput {
     side: PHOTO_SIDES[index % PHOTO_SIDES.length],
   }));
 
+  const booth =
+    data.booth && data.photoUrls.length === 3
+      ? {
+          style: data.booth.style,
+          paper: data.booth.paper,
+          caption: data.booth.caption,
+          focus: [...data.booth.focus] as BoothFocus,
+        }
+      : null;
+
   return {
+    booth,
     vibe: data.vibe,
     language: data.language,
     occasion: data.occasion,

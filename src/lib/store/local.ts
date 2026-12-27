@@ -10,6 +10,7 @@ import {
   isValidUploadName,
   validateUpload,
 } from "../media";
+import { sanitizeBooth } from "../booth/settings";
 import { normalizeOccasion } from "../occasions";
 import type { WishRecord } from "../types";
 import {
@@ -66,7 +67,11 @@ async function readRecordFile(filePath: string): Promise<WishRecord | null> {
     throw error;
   }
   const record = JSON.parse(raw) as WishRecord;
-  return { ...record, occasion: normalizeOccasion(record.occasion) };
+  return {
+    ...record,
+    occasion: normalizeOccasion(record.occasion),
+    booth: sanitizeBooth(record.booth),
+  };
 }
 
 async function listRecords(): Promise<WishRecord[]> {
@@ -103,6 +108,7 @@ function buildRecord(data: CreateWishData, now: string): WishRecord {
     musicId: data.musicId,
     featuredFlower: data.featuredFlower ?? null,
     flowerNote: data.flowerNote ?? "",
+    booth: sanitizeBooth(data.booth),
     musicUrl: data.musicUrl ?? null,
     songUrl: data.songUrl ?? null,
     createdAt: now,
@@ -181,6 +187,7 @@ export function createLocalStore(): WishStore {
         musicId: data.musicId,
         featuredFlower: data.featuredFlower ?? null,
         flowerNote: data.flowerNote ?? "",
+        booth: sanitizeBooth(data.booth),
         musicUrl: data.musicUrl ?? null,
         updatedAt: new Date().toISOString(),
       };

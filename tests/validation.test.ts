@@ -320,6 +320,7 @@ test("wishInputSchema strips legacy fields so they can never be accepted from in
     friendsWishes: [{ name: "Sneaky", message: "Injected" }],
   });
   assert.deepEqual(Object.keys(normalized).sort(), [
+    "booth",
     "coverUrl",
     "featuredFlower",
     "flowerNote",

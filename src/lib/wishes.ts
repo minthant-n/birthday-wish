@@ -1,5 +1,6 @@
 import "server-only";
 
+import { activeBooth } from "./booth/settings";
 import { normalizeOccasion } from "./occasions";
 import { getSeedWish } from "./seed";
 import { StoreUnconfiguredError, getWishStore } from "./store/index";
@@ -31,6 +32,7 @@ export function toPublicWish(record: WishRecord): Wish {
     musicId: record.musicId,
     featuredFlower: record.featuredFlower ?? null,
     flowerNote: record.flowerNote ?? "",
+    booth: activeBooth({ photos: record.photos, booth: record.booth }),
     musicUrl: record.musicUrl ?? null,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,

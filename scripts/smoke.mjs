@@ -272,6 +272,7 @@ async function run() {
   const uploadedNames = [];
   let createdWishFile = null;
   let anniversaryWishFile = null;
+  let boothWishFile = null;
   try {
     const signResponse = await postJson("/api/uploads/sign", {
       kind: "photo",
@@ -597,6 +598,116 @@ async function run() {
         );
       }
 
+      // 5d. Vintage booth create, page render, edit, reopen and delete.
+      const boothPhotoOne = await uploadPhoto("booth photo 1");
+      const boothPhotoTwo = await uploadPhoto("booth photo 2");
+      const boothPhotoThree = await uploadPhoto("booth photo 3");
+      if (boothPhotoOne && boothPhotoTwo && boothPhotoThree) {
+        const boothSettings = {
+          style: "polaroid",
+          paper: "rose",
+          caption: "Smoke booth strip",
+          focus: [0.2, 0.5, 0.8],
+        };
+        const boothCreated = await postJson("/api/wishes", {
+          recipientName: "Smoke Booth",
+          vibe: "romantic",
+          language: "en",
+          message:
+            "A vintage booth wish for the smoke test!\n\nSecond paragraph.",
+          photoUrls: [boothPhotoOne, boothPhotoTwo, boothPhotoThree],
+          musicId: null,
+          booth: boothSettings,
+        });
+        check(
+          "POST /api/wishes with vintage booth -> 201",
+          boothCreated.status === 201,
+          `status ${boothCreated.status} body ${boothCreated.text}`,
+        );
+        const boothSlug = boothCreated.json?.slug;
+        const boothToken = boothCreated.json?.manageToken;
+        if (typeof boothSlug === "string" && typeof boothToken === "string") {
+          boothWishFile = path.join(dataDir, "wishes", `${boothSlug}.json`);
+          const boothManage = `/api/manage/${boothToken}`;
+          const boothView = await sendJson("GET", boothManage);
+          const boothWish = boothView.json?.wish;
+          check(
+            "manage GET keeps booth settings, focus and photo order",
+            boothView.status === 200 &&
+              JSON.stringify(boothWish?.booth) === JSON.stringify(boothSettings) &&
+              JSON.stringify(boothWish?.photos?.map((photo) => photo.url)) ===
+                JSON.stringify([boothPhotoOne, boothPhotoTwo, boothPhotoThree]),
+            `status ${boothView.status} body ${boothView.text}`,
+          );
+          const boothPage = await fetchText(`/w/${boothSlug}`);
+          check(
+            "booth wish page renders the vintage booth",
+            boothPage.status === 200 &&
+              boothPage.body.includes("wish-booth") &&
+              boothPage.body.includes("Vintage photo booth"),
+            `status ${boothPage.status}`,
+          );
+          const badBooth = await sendJson("PUT", boothManage, {
+            recipientName: "Smoke Booth",
+            vibe: "romantic",
+            language: "en",
+            message: "A vintage booth wish for the smoke test!\n\nSecond paragraph.",
+            photoUrls: [boothPhotoOne, boothPhotoTwo, boothPhotoThree],
+            booth: { ...boothSettings, style: "vintage" },
+          });
+          check(
+            "PUT manage with invalid booth style -> 400 invalid_input",
+            badBooth.status === 400 && badBooth.json?.error === "invalid_input",
+            `status ${badBooth.status} body ${badBooth.text}`,
+          );
+          const updatedBooth = {
+            style: "minimal",
+            paper: "sage",
+            caption: "Updated booth strip",
+            focus: [0.9, 0.1, 0.5],
+          };
+          const reorderedPhotos = [boothPhotoTwo, boothPhotoOne, boothPhotoThree];
+          const editedBooth = await sendJson("PUT", boothManage, {
+            recipientName: "Smoke Booth",
+            vibe: "romantic",
+            language: "en",
+            message: "An edited vintage booth wish.\n\nSecond paragraph.",
+            photoUrls: reorderedPhotos,
+            booth: updatedBooth,
+          });
+          const reopenedBooth = await sendJson("GET", boothManage);
+          const reopened = reopenedBooth.json?.wish;
+          check(
+            "rewritten booth settings and photo order persist on reopen",
+            editedBooth.status === 200 &&
+              reopenedBooth.status === 200 &&
+              JSON.stringify(reopened?.booth) === JSON.stringify(updatedBooth) &&
+              JSON.stringify(reopened?.photos?.map((photo) => photo.url)) ===
+                JSON.stringify(reorderedPhotos),
+            `put ${editedBooth.status} get ${reopenedBooth.status} body ${reopenedBooth.text}`,
+          );
+          const clearBooth = await sendJson("PUT", boothManage, {
+            recipientName: "Smoke Booth",
+            vibe: "romantic",
+            language: "en",
+            message: "An edited vintage booth wish.\n\nSecond paragraph.",
+            photoUrls: reorderedPhotos,
+            booth: null,
+          });
+          check(
+            "PUT clearing booth falls back to the original waterfall",
+            clearBooth.status === 200 && clearBooth.json?.wish?.booth === null,
+            `status ${clearBooth.status} body ${clearBooth.text}`,
+          );
+          const deleteBooth = await sendJson("DELETE", boothManage);
+          check(
+            "DELETE booth wish -> 204",
+            deleteBooth.status === 204,
+            `status ${deleteBooth.status}`,
+          );
+        }
+      }
+
       // 6. Manage APIs by secret link (part 3)
       if (typeof createdSlug === "string" && typeof createdToken === "string") {
         const manageRoute = `/api/manage/${createdToken}`;
@@ -866,6 +977,7 @@ async function run() {
   } finally {
     if (createdWishFile) await rm(createdWishFile, { force: true });
     if (anniversaryWishFile) await rm(anniversaryWishFile, { force: true });
+    if (boothWishFile) await rm(boothWishFile, { force: true });
     for (const name of uploadedNames) {
       await rm(path.join(dataDir, "uploads", name), { force: true });
     }

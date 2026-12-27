@@ -1,3 +1,4 @@
+import { usesVintageBooth } from "./booth/settings";
 import { getMusicTrack } from "./music";
 import type { Wish } from "./types";
 
@@ -12,6 +13,7 @@ type JourneyWish = Pick<
   | "musicId"
   | "musicUrl"
   | "songUrl"
+  | "booth"
 >;
 
 export interface JourneyState {
@@ -68,6 +70,11 @@ export function journeyNext(wish: JourneyWish, state: JourneyState): JourneyStat
 
   switch (state.part) {
     case "photos":
+      if (usesVintageBooth(wish)) {
+        return state.photoRevealed < wish.photos.length
+          ? { ...state, photoRevealed: wish.photos.length }
+          : advancePart();
+      }
       if (state.photoRevealed < wish.photos.length) {
         return { ...state, photoRevealed: state.photoRevealed + 1 };
       }
@@ -89,6 +96,19 @@ export function journeyNext(wish: JourneyWish, state: JourneyState): JourneyStat
   }
 }
 
+/** Leave the photo step when its strip cannot load, without dropping photos. */
+export function journeySkipPhotos(
+  wish: JourneyWish,
+  state: JourneyState,
+): JourneyState {
+  if (state.part !== "photos") return state;
+  const complete =
+    state.photoRevealed >= wish.photos.length
+      ? state
+      : { ...state, photoRevealed: wish.photos.length };
+  return journeyNext(wish, complete);
+}
+
 export function journeyBack(wish: JourneyWish, state: JourneyState): JourneyState {
   const parts = journeyParts(wish);
   const index = parts.indexOf(state.part);
@@ -98,6 +118,7 @@ export function journeyBack(wish: JourneyWish, state: JourneyState): JourneyStat
 
   switch (state.part) {
     case "photos":
+      if (usesVintageBooth(wish)) return state;
       if (state.photoRevealed > 0) {
         return { ...state, photoRevealed: state.photoRevealed - 1 };
       }
