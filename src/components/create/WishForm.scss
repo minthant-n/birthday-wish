@@ -724,6 +724,87 @@
     justify-content: center;
   }
 
+  &__share-card-preview {
+    width: min(14rem, 100%);
+    aspect-ratio: 9 / 16;
+    margin: 0 auto;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--rose) 14%, transparent);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--rose) 12%, transparent);
+
+    &[data-format="portrait"] {
+      width: min(17rem, 100%);
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  &__share-card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &__share-card-loading,
+  &__share-card-error {
+    margin: 0;
+    padding: 1rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--rose) 78%, var(--cream));
+    text-align: center;
+  }
+
+  &__share-card-format {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  &__share-card-option {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--rose) 22%, transparent);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--rose);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &.is-active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: var(--cream);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+  }
+
+  &__share-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  &__share-card-note {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--rose) 78%, var(--cream));
+    text-align: center;
+  }
+
   &__success-card-head {
     display: grid;
     gap: 0.25rem;

@@ -13,6 +13,7 @@ import type {
   WishPhoto,
 } from "./types";
 import {
+  BOOTH_EXPERIENCES,
   BOOTH_PAPERS,
   BOOTH_STYLES,
   FEATURED_FLOWERS,
@@ -133,6 +134,7 @@ const boothSettingsSchema = z.object({
     boothFocusValueSchema,
     boothFocusValueSchema,
   ]),
+  experience: z.enum(BOOTH_EXPERIENCES).optional(),
 });
 
 const nullableBoothSchema = z
@@ -244,6 +246,9 @@ export function normalizeWishInput(input: unknown): NormalizedWishInput {
           paper: data.booth.paper,
           caption: data.booth.caption,
           focus: [...data.booth.focus] as BoothFocus,
+          ...(data.booth.experience !== undefined
+            ? { experience: data.booth.experience }
+            : {}),
         }
       : null;
 

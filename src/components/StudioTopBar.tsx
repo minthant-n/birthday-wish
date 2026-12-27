@@ -23,6 +23,9 @@ export default function StudioTopBar({ showCreateCta = false }: StudioTopBarProp
           <span>{copy.appName}</span>
         </Link>
         <div className="studio-top-bar__actions">
+          <Link className="studio-top-bar__link" href="/my-wishes">
+            {copy.nav.myWishes}
+          </Link>
           <LanguageToggle />
           {showCreateCta && (
             <Link className="studio-top-bar__cta" href="/create">

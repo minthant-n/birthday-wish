@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { BOOTH_COPY, fillBoothCopy } from "../src/lib/booth/copy";
+import { BOOTH_COPY, boothExperienceTitle, fillBoothCopy } from "../src/lib/booth/copy";
 import { setBoothHandoff, takeBoothHandoff } from "../src/lib/booth/handoff";
 import {
   BOOTH_AUTO_PULL,
@@ -16,6 +16,7 @@ import { sourceCrop } from "../src/lib/booth/layout";
 import {
   BOOTH_CAPTION_MAX,
   activeBooth,
+  boothExperience,
   sanitizeBooth,
   usesVintageBooth,
 } from "../src/lib/booth/settings";
@@ -29,16 +30,17 @@ import {
 import { createLocalStore } from "../src/lib/store/local";
 import { createSupabaseStore } from "../src/lib/store/supabase";
 import type { CreateWishData, UpdateWishData } from "../src/lib/store/types";
-import type {
-  BoothFocus,
-  BoothPaper,
-  BoothSettings,
-  BoothStyle,
-  Locale,
-  Occasion,
-  VibeId,
-  Wish,
-  WishRecord,
+import {
+  BOOTH_EXPERIENCES,
+  type BoothFocus,
+  type BoothPaper,
+  type BoothSettings,
+  type BoothStyle,
+  type Locale,
+  type Occasion,
+  type VibeId,
+  type Wish,
+  type WishRecord,
 } from "../src/lib/types";
 import {
   WishInputError,
@@ -57,7 +59,14 @@ const STYLE_IDS: BoothStyle[] = ["classic", "polaroid", "scrapbook", "minimal"];
 const PAPER_IDS: BoothPaper[] = ["cream", "rose", "sage"];
 const VIBES: VibeId[] = ["romantic", "bestie"];
 const LOCALES: Locale[] = ["en", "my"];
-const OCCASIONS: Occasion[] = ["birthday", "anniversary"];
+const OCCASIONS: Occasion[] = [
+  "birthday",
+  "anniversary",
+  "valentine",
+  "graduation",
+  "friendship",
+  "just-because",
+];
 
 function boothSettings(overrides: Partial<BoothSettings> = {}): BoothSettings {
   return {
@@ -547,4 +556,199 @@ test("recipient booth copy is complete in English and Burmese", () => {
     assert.equal(fillBoothCopy(copy.counting, 3).includes("3"), true);
   }
   assert.notDeepEqual(BOOTH_COPY.en, BOOTH_COPY.my);
+});
+
+test("booth experience accepts every value independently of print style and defaults old records to vintage", () => {
+  for (const experience of BOOTH_EXPERIENCES) {
+    for (const style of STYLE_IDS) {
+      const normalized = normalizeWishInput(
+        validInput({ booth: boothSettings({ style, experience }) }),
+      );
+      assert.equal(normalized.booth?.style, style);
+      assert.equal(normalized.booth?.experience, experience);
+      assert.equal(boothExperience(normalized.booth), experience);
+    }
+  }
+
+  const legacy = normalizeWishInput(validInput({ booth: boothSettings() }));
+  assert.equal(Boolean(legacy.booth && "experience" in legacy.booth), false);
+  assert.equal(boothExperience(legacy.booth), "vintage");
+  assert.equal(boothExperience(null), "vintage");
+
+  for (const experience of BOOTH_EXPERIENCES) {
+    const settings = boothSettings({ experience });
+    assert.deepEqual(sanitizeBooth(settings), settings);
+    assert.equal(
+      boothExperience(activeBooth({ photos: THREE, booth: settings })),
+      experience,
+    );
+  }
+  assert.deepEqual(sanitizeBooth(boothSettings()), boothSettings());
+  assert.equal(
+    boothExperience(activeBooth({ photos: THREE, booth: boothSettings() })),
+    "vintage",
+  );
+
+  for (const bad of ["instant", "", null, 3, {}]) {
+    const booth = { ...boothSettings(), experience: bad };
+    assert.equal(wishInputSchema.safeParse(validInput({ booth })).success, false);
+    expectInvalid(() => normalizeWishInput(validInput({ booth })), String(bad));
+    assert.equal(sanitizeBooth(booth), null, String(bad));
+  }
+
+  for (const photoUrls of [
+    [PHOTO_A, PHOTO_B],
+    [PHOTO_A, PHOTO_B, PHOTO_C, PHOTO_D],
+  ]) {
+    const otherCount = normalizeWishInput(
+      validInput({ photoUrls, booth: boothSettings({ experience: "polaroid" }) }),
+    );
+    assert.equal(otherCount.booth, null);
+  }
+});
+
+test("local store roundtrips booth experience and keeps legacy booth records on vintage", async () => {
+  const store = createLocalStore();
+  const scrapbook = boothSettings({ style: "minimal", experience: "scrapbook" });
+  const created = await store.createWish(createData({ booth: scrapbook }));
+  assert.deepEqual(created.booth, scrapbook);
+
+  const onDisk = JSON.parse(
+    await readFile(path.join(tempDir, "wishes", "booth1234567.json"), "utf8"),
+  ) as WishRecord;
+  assert.deepEqual(onDisk.booth, scrapbook);
+
+  const reopened = await store.getWishBySlug("booth1234567");
+  assert.deepEqual(reopened?.booth, scrapbook);
+  assert.equal(
+    boothExperience(activeBooth(reopened as WishRecord)),
+    "scrapbook",
+  );
+
+  const polaroid = boothSettings({ style: "classic", experience: "polaroid" });
+  const updated = await store.updateWish(
+    "booth1234567",
+    updateData({ booth: polaroid }),
+  );
+  assert.deepEqual(updated?.booth, polaroid);
+  assert.deepEqual(
+    (await store.getWishByManageTokenHash("hash-booth"))?.booth,
+    polaroid,
+  );
+
+  const legacyFile = path.join(tempDir, "wishes", "legacybooth1.json");
+  await mkdir(path.dirname(legacyFile), { recursive: true });
+  await writeFile(
+    legacyFile,
+    JSON.stringify({ ...created, slug: "legacybooth1", booth: boothSettings() }),
+    "utf8",
+  );
+  const legacy = await store.getWishBySlug("legacybooth1");
+  assert.equal(Boolean(legacy?.booth && "experience" in legacy.booth), false);
+  assert.equal(boothExperience(activeBooth(legacy as WishRecord)), "vintage");
+});
+
+test("Supabase store roundtrips booth experience and defaults legacy rows to vintage", async () => {
+  const legacy = fakeSupabase(supabaseRow({ booth: boothSettings() }));
+  const legacyRecord = await createSupabaseStore(
+    undefined,
+    legacy.client,
+  ).getWishBySlug("booth1234567");
+  assert.equal(
+    boothExperience(activeBooth(legacyRecord as WishRecord)),
+    "vintage",
+  );
+
+  const active = fakeSupabase(supabaseRow());
+  const store = createSupabaseStore(undefined, active.client);
+  const scrapbook = boothSettings({ experience: "scrapbook" });
+  const created = await store.createWish(createData({ booth: scrapbook }));
+  assert.deepEqual(created.booth, scrapbook);
+  assert.deepEqual(active.calls[0]?.payload.booth, scrapbook);
+
+  const polaroid = boothSettings({ style: "classic", experience: "polaroid" });
+  const updated = await store.updateWish(
+    "booth1234567",
+    updateData({ booth: polaroid }),
+  );
+  assert.deepEqual(updated?.booth, polaroid);
+  assert.deepEqual(active.calls[1]?.payload.booth, polaroid);
+
+  const row = fakeSupabase(supabaseRow({ booth: polaroid }));
+  const rowRecord = await createSupabaseStore(undefined, row.client).getWishBySlug(
+    "booth1234567",
+  );
+  assert.deepEqual(rowRecord?.booth, polaroid);
+  assert.equal(
+    boothExperience(activeBooth(rowRecord as WishRecord)),
+    "polaroid",
+  );
+
+  const invalid = fakeSupabase(
+    supabaseRow({ booth: { ...boothSettings(), experience: "bogus" } }),
+  );
+  const invalidRecord = await createSupabaseStore(
+    undefined,
+    invalid.client,
+  ).getWishBySlug("booth1234567");
+  assert.equal(invalidRecord?.booth, null);
+});
+
+test("journey treats polaroid and scrapbook as one photo step like the vintage booth", () => {
+  for (const experience of ["polaroid", "scrapbook"] as const) {
+    const wish: Wish = {
+      slug: "booth1234567",
+      vibe: "romantic",
+      language: "en",
+      recipientName: "Maya",
+      senderName: "",
+      messageParagraphs: ["First paragraph.", "Second paragraph."],
+      photos: THREE.map((url, index) => ({
+        url,
+        label: `label ${index + 1}`,
+        side: (["left", "right", "center"] as const)[index],
+      })),
+      videoUrl: null,
+      coverUrl: PHOTO_A,
+      musicId: "romantic-bloom",
+      booth: boothSettings({ experience }),
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    assert.deepEqual(journeyParts(wish), ["photos", "letter", "flower", "song"]);
+    const start = initialJourneyState(wish);
+    assert.equal(journeyBack(wish, start), start);
+    const complete = journeyNext(wish, start);
+    assert.equal(complete.part, "photos");
+    assert.equal(complete.photoRevealed, 3);
+    assert.equal(journeyBack(wish, complete), complete);
+    const letter = journeyNext(wish, complete);
+    assert.equal(letter.part, "letter");
+    assert.equal(journeyBack(wish, letter).photoRevealed, 3);
+    assert.equal(journeySkipPhotos(wish, start).part, "letter");
+  }
+});
+
+test("booth experience copy titles and placeholders work in English and Burmese", () => {
+  for (const locale of LOCALES) {
+    const copy = BOOTH_COPY[locale];
+    assert.equal(boothExperienceTitle(copy), copy.title);
+    assert.equal(boothExperienceTitle(copy, "vintage"), copy.title);
+    assert.equal(boothExperienceTitle(copy, "polaroid"), copy.polaroidTitle);
+    assert.equal(boothExperienceTitle(copy, "scrapbook"), copy.scrapbookTitle);
+    assert.notEqual(copy.polaroidTitle, copy.title);
+    assert.notEqual(copy.scrapbookTitle, copy.title);
+    for (const template of [
+      copy.polaroidHint,
+      copy.polaroidShutter,
+      copy.polaroidDeveloping,
+      copy.polaroidPhotoAlt,
+      copy.scrapbookPage,
+      copy.scrapbookPhotoAlt,
+    ]) {
+      const filled = fillBoothCopy(template, 2);
+      assert.equal(filled.includes("{n}"), false, `${locale}: ${template}`);
+      assert.equal(filled.includes("2"), true, `${locale}: ${template}`);
+    }
+  }
 });

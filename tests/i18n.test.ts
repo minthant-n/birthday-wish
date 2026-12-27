@@ -23,11 +23,16 @@ const REQUIRED_PLACEHOLDERS: Partial<Record<keyof UiCopy, string[]>> = {
   uploadingPhoto: ["{current}", "{total}"],
   shareTitle: ["{name}"],
   shareTitleAnniversary: ["{name}"],
+  shareTitleValentine: ["{name}"],
+  shareTitleGraduation: ["{name}"],
+  shareTitleFriendship: ["{name}"],
+  shareTitleJustBecause: ["{name}"],
   successBody: ["{name}"],
   savedBody: ["{name}"],
   manageEditing: ["{name}"],
   errorPhotosMin: ["{min}"],
   errorPhotosMax: ["{max}"],
+  shareCardPreviewAlt: ["{name}"],
 };
 
 const EN_KEYS = Object.keys(UI_COPY.en).sort() as (keyof UiCopy)[];

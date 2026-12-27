@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BouquetArt } from "../BloomingFlower";
 import WishExperience from "../WishExperience";
 import BoothStripEditor from "./BoothStripEditor";
+import ShareCard from "./ShareCard";
 import ShareQr from "./ShareQr";
 import { takeBoothHandoff } from "../../lib/booth/handoff";
 import { BOOTH_CAPTION_MAX, sanitizeBooth } from "../../lib/booth/settings";
@@ -14,7 +15,12 @@ import {
   validateAudioFile,
   validateVideoFile,
 } from "../../lib/image-compress";
-import { formatUiCopy, type UiCopy } from "../../lib/i18n";
+import {
+  formatUiCopy,
+  getOccasionLabel,
+  getShareTitleCopy,
+  type UiCopy,
+} from "../../lib/i18n";
 import {
   AUDIO_MAX_BYTES,
   AUDIO_MAX_SECONDS,
@@ -31,6 +37,7 @@ import {
   OCCASION_IDS,
 } from "../../lib/occasions";
 import type {
+  BoothExperience,
   BoothFocus,
   BoothPaper,
   BoothSettings,
@@ -41,7 +48,11 @@ import type {
   Wish,
   WishInput,
 } from "../../lib/types";
-import { FEATURED_FLOWERS, type FeaturedFlower } from "../../lib/types";
+import {
+  BOOTH_EXPERIENCES,
+  FEATURED_FLOWERS,
+  type FeaturedFlower,
+} from "../../lib/types";
 import { useUiLocale } from "../../lib/use-ui-locale";
 import {
   FLOWER_NOTE_MAX,
@@ -317,6 +328,9 @@ export default function WishForm(props: WishFormProps) {
   const [boothEnabled, setBoothEnabled] = useState(
     Boolean(initialBooth) && (initialWish?.photos.length ?? 0) === 3,
   );
+  const [boothExperience, setBoothExperience] = useState<BoothExperience>(
+    initialBooth?.experience ?? "vintage",
+  );
   const [boothStyle, setBoothStyle] = useState<BoothStyle>(
     initialBooth?.style ?? "classic",
   );
@@ -430,6 +444,7 @@ export default function WishForm(props: WishFormProps) {
           setCoverIndex(0);
           if (added.length === 3) {
             setBoothEnabled(true);
+            setBoothExperience(draft.booth.experience ?? "vintage");
             setBoothStyle(draft.booth.style);
             setBoothPaper(draft.booth.paper);
             setBoothCaption(draft.booth.caption);
@@ -472,8 +487,17 @@ export default function WishForm(props: WishFormProps) {
       paper: boothPaper,
       caption: boothCaption.trim(),
       focus: boothFocus,
+      experience: boothExperience,
     };
-  }, [boothEnabled, photos.length, boothStyle, boothPaper, boothCaption, boothFocus]);
+  }, [
+    boothEnabled,
+    photos.length,
+    boothExperience,
+    boothStyle,
+    boothPaper,
+    boothCaption,
+    boothFocus,
+  ]);
   const boothPhotoUrls = useMemo(
     () => photos.map((photo) => photo.previewUrl),
     [photos],
@@ -953,8 +977,7 @@ export default function WishForm(props: WishFormProps) {
   const handleNativeShare = async () => {
     if (!success || !nativeShareSupported) return;
     try {
-      const shareTitle =
-        occasion === "anniversary" ? t.shareTitleAnniversary : t.shareTitle;
+      const shareTitle = getShareTitleCopy(t, occasion);
       await navigator.share({
         title: formatUiCopy(shareTitle, { name: recipientName.trim() }),
         url: success.shareUrl,
@@ -1029,10 +1052,9 @@ export default function WishForm(props: WishFormProps) {
   }
 
   if (success) {
-    const shareTitle = formatUiCopy(
-      occasion === "anniversary" ? t.shareTitleAnniversary : t.shareTitle,
-      { name: recipientName.trim() },
-    );
+    const shareTitle = formatUiCopy(getShareTitleCopy(t, occasion), {
+      name: recipientName.trim(),
+    });
     return (
       <section className="create-form create-form__success" role="status">
         <h2>{isEdit ? t.savedTitle : t.successTitle}</h2>
@@ -1095,6 +1117,18 @@ export default function WishForm(props: WishFormProps) {
             t={t}
           />
         </div>
+
+        <ShareCard
+          shareUrl={success.shareUrl}
+          slug={success.slug}
+          recipientName={recipientName.trim()}
+          coverUrl={
+            photos[coverIndex]?.previewUrl ?? photos[0]?.previewUrl ?? null
+          }
+          vibe={vibe}
+          title={shareTitle}
+          t={t}
+        />
 
         <div className="create-form__success-card create-form__success-card--manage">
           <div className="create-form__success-card-head">
@@ -1195,9 +1229,7 @@ export default function WishForm(props: WishFormProps) {
                     aria-pressed={occasion === option}
                     onClick={() => setOccasion(option)}
                   >
-                    {option === "anniversary"
-                      ? t.occasionAnniversary
-                      : t.occasionBirthday}
+                    {getOccasionLabel(t, option)}
                   </button>
                 ))}
               </div>
@@ -1490,21 +1522,32 @@ export default function WishForm(props: WishFormProps) {
                       type="button"
                       className={`create-form__card ${!boothEnabled ? "is-selected" : ""}`}
                       aria-pressed={!boothEnabled}
-                      onClick={() => setBoothEnabled(false)}
-                    >
-                      {t.photoExperienceWaterfall}
-                    </button>
-                    <button
-                      type="button"
-                      className={`create-form__card ${boothEnabled ? "is-selected" : ""}`}
-                      aria-pressed={boothEnabled}
                       onClick={() => {
-                        setBoothEnabled(true);
+                        setBoothEnabled(false);
                         setStepError(null);
                       }}
                     >
-                      {t.photoExperienceBooth}
+                      {t.photoExperienceWaterfall}
                     </button>
+                    {BOOTH_EXPERIENCES.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`create-form__card ${boothEnabled && boothExperience === id ? "is-selected" : ""}`}
+                        aria-pressed={boothEnabled && boothExperience === id}
+                        onClick={() => {
+                          setBoothEnabled(true);
+                          setBoothExperience(id);
+                          setStepError(null);
+                        }}
+                      >
+                        {id === "polaroid"
+                          ? t.photoExperiencePolaroid
+                          : id === "scrapbook"
+                            ? t.photoExperienceScrapbook
+                            : t.photoExperienceBooth}
+                      </button>
+                    ))}
                   </div>
                   {boothEnabled && (
                     <BoothStripEditor
@@ -1819,9 +1862,7 @@ export default function WishForm(props: WishFormProps) {
               <div>
                 <dt>{t.summaryOccasion}</dt>
                 <dd>
-                  {occasion === "anniversary"
-                    ? t.occasionAnniversary
-                    : t.occasionBirthday}
+                  {getOccasionLabel(t, occasion)}
                 </dd>
               </div>
               <div>
@@ -1842,7 +1883,11 @@ export default function WishForm(props: WishFormProps) {
                 <dt>{t.summaryExperience}</dt>
                 <dd>
                   {activeBoothSettings
-                    ? t.photoExperienceBooth
+                    ? activeBoothSettings.experience === "polaroid"
+                      ? t.photoExperiencePolaroid
+                      : activeBoothSettings.experience === "scrapbook"
+                        ? t.photoExperienceScrapbook
+                        : t.photoExperienceBooth
                     : t.photoExperienceWaterfall}
                 </dd>
               </div>

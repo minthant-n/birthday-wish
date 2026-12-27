@@ -1,6 +1,12 @@
 export type VibeId = "romantic" | "bestie";
 export type Locale = "en" | "my";
-export type Occasion = "birthday" | "anniversary";
+export type Occasion =
+  | "birthday"
+  | "anniversary"
+  | "valentine"
+  | "graduation"
+  | "friendship"
+  | "just-because";
 export const FEATURED_FLOWERS = ["rose", "tulip", "lily"] as const;
 export type FeaturedFlower = typeof FEATURED_FLOWERS[number];
 
@@ -8,6 +14,8 @@ export const BOOTH_STYLES = ["classic", "polaroid", "scrapbook", "minimal"] as c
 export type BoothStyle = typeof BOOTH_STYLES[number];
 export const BOOTH_PAPERS = ["cream", "rose", "sage"] as const;
 export type BoothPaper = typeof BOOTH_PAPERS[number];
+export const BOOTH_EXPERIENCES = ["vintage", "polaroid", "scrapbook"] as const;
+export type BoothExperience = typeof BOOTH_EXPERIENCES[number];
 
 /** Focus is a normalized 0..1 crop position per photo in display order. */
 export type BoothFocus = [number, number, number];
@@ -17,6 +25,8 @@ export interface BoothSettings {
   paper: BoothPaper;
   caption: string;
   focus: BoothFocus;
+  /** Optional recipient experience; old booth records without it render as vintage. */
+  experience?: BoothExperience;
 }
 
 export interface FlowerGift {

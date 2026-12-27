@@ -1,7 +1,4 @@
-import {
-  ANNIVERSARY_COPY,
-  ANNIVERSARY_DEFAULT_MESSAGES,
-} from "./occasions";
+import { OCCASION_COPY, OCCASION_DEFAULT_MESSAGES } from "./occasions";
 import type { Locale, Occasion, VibeId } from "./types";
 
 export interface VibeCopy {
@@ -282,16 +279,23 @@ export const BESTIE_MY_COPY: VibeCopy = {
   metaDescription: "မင်းအတွက် ဖန်တီးထားတဲ့ မွေးနေ့ အံ့အားသင့်စရာလေး ♥",
 };
 
-const ANNIVERSARY_VIBE_COPY: Record<VibeId, Record<Locale, VibeCopy>> = {
-  romantic: {
-    en: { ...ROMANTIC_EN_COPY, ...ANNIVERSARY_COPY.romantic.en },
-    my: { ...ROMANTIC_MY_COPY, ...ANNIVERSARY_COPY.romantic.my },
-  },
-  bestie: {
-    en: { ...BESTIE_EN_COPY, ...ANNIVERSARY_COPY.bestie.en },
-    my: { ...BESTIE_MY_COPY, ...ANNIVERSARY_COPY.bestie.my },
-  },
-};
+type NonBirthdayOccasion = Exclude<Occasion, "birthday">;
+
+const OCCASION_VIBE_COPY = Object.fromEntries(
+  (Object.keys(OCCASION_COPY) as NonBirthdayOccasion[]).map((occasion) => [
+    occasion,
+    {
+      romantic: {
+        en: { ...ROMANTIC_EN_COPY, ...OCCASION_COPY[occasion].romantic.en },
+        my: { ...ROMANTIC_MY_COPY, ...OCCASION_COPY[occasion].romantic.my },
+      },
+      bestie: {
+        en: { ...BESTIE_EN_COPY, ...OCCASION_COPY[occasion].bestie.en },
+        my: { ...BESTIE_MY_COPY, ...OCCASION_COPY[occasion].bestie.my },
+      },
+    },
+  ]),
+) as Record<NonBirthdayOccasion, Record<VibeId, Record<Locale, VibeCopy>>>;
 
 export const ROMANTIC_COLORS: VibeColors = {
   cream: "#fdf6ee",
@@ -398,7 +402,9 @@ export function getVibeCopy(
 ): VibeCopy {
   const config = VIBES[vibe] ?? VIBES.romantic;
   const copies =
-    occasion === "anniversary" ? ANNIVERSARY_VIBE_COPY[config.id] : config.copy;
+    occasion === "birthday"
+      ? config.copy
+      : OCCASION_VIBE_COPY[occasion]?.[config.id] ?? config.copy;
   return copies[locale] ?? copies.en;
 }
 
@@ -410,8 +416,9 @@ export function getStarterMessages(
 ): string[] {
   const config = VIBES[vibe] ?? VIBES.romantic;
   const messages =
-    occasion === "anniversary"
-      ? ANNIVERSARY_DEFAULT_MESSAGES[config.id]
-      : config.defaultMessages;
-  return messages[locale] ?? messages.en;
+    occasion === "birthday"
+      ? undefined
+      : OCCASION_DEFAULT_MESSAGES[occasion]?.[config.id];
+  const resolved = messages ?? config.defaultMessages;
+  return resolved[locale] ?? resolved.en;
 }

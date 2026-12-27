@@ -4,13 +4,20 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getUiCopy } from "../src/lib/i18n";
+import {
+  getOccasionLabel,
+  getShareTitleCopy,
+  getUiCopy,
+} from "../src/lib/i18n";
 import {
   ANNIVERSARY_COPY,
+  ANNIVERSARY_DEFAULT_MESSAGES,
   getOgFallbackText,
   getWishTitle,
   isOccasion,
   normalizeOccasion,
+  OCCASION_COPY,
+  OCCASION_DEFAULT_MESSAGES,
   OCCASION_IDS,
   type OccasionVibeCopy,
 } from "../src/lib/occasions";
@@ -34,7 +41,18 @@ const PHOTO_A = "/api/media/11111111-1111-4111-8111-111111111111-photo.jpg";
 const PHOTO_B = "/api/media/22222222-2222-4222-8222-222222222222-photo.png";
 const VIBES_LIST: VibeId[] = ["romantic", "bestie"];
 const LOCALES: Locale[] = ["en", "my"];
-const OCCASIONS: Occasion[] = ["birthday", "anniversary"];
+const OCCASIONS: Occasion[] = [
+  "birthday",
+  "anniversary",
+  "valentine",
+  "graduation",
+  "friendship",
+  "just-because",
+];
+const NON_BIRTHDAY_OCCASIONS = OCCASIONS.filter(
+  (occasion): occasion is Exclude<Occasion, "birthday"> =>
+    occasion !== "birthday",
+);
 const MYANMAR_SCRIPT = /[\u1000-\u109F]/;
 const BIRTHDAY_ONLY =
   /birthday|cake|candle|blow out|မွေးနေ့|ကိတ်မုန့်|ဖယောင်းတိုင်/i;
@@ -97,13 +115,22 @@ function updateData(overrides: Partial<UpdateWishData> = {}): UpdateWishData {
 }
 
 test("occasion helpers default missing or unknown values to birthday", () => {
-  assert.deepEqual([...OCCASION_IDS], ["birthday", "anniversary"]);
+  assert.deepEqual([...OCCASION_IDS], [
+    "birthday",
+    "anniversary",
+    "valentine",
+    "graduation",
+    "friendship",
+    "just-because",
+  ]);
   assert.equal(normalizeOccasion(undefined), "birthday");
   assert.equal(normalizeOccasion(null), "birthday");
   assert.equal(normalizeOccasion("wedding"), "birthday");
-  assert.equal(normalizeOccasion("anniversary"), "anniversary");
-  assert.equal(isOccasion("birthday"), true);
-  assert.equal(isOccasion("anniversary"), true);
+  assert.equal(normalizeOccasion("valentines"), "birthday");
+  for (const occasion of OCCASIONS) {
+    assert.equal(normalizeOccasion(occasion), occasion, occasion);
+    assert.equal(isOccasion(occasion), true, occasion);
+  }
   assert.equal(isOccasion("wedding"), false);
 });
 
@@ -131,7 +158,7 @@ test("normalizeWishInput defaults absent occasion to birthday and accepts annive
 });
 
 test("normalizeWishInput rejects invalid explicit occasion values", () => {
-  for (const occasion of [null, "wedding", "Birthday", "ANNIVERSARY", "", "  ", 0, true, ["anniversary"]]) {
+  for (const occasion of [null, "wedding", "valentines", "just because", "Birthday", "ANNIVERSARY", "Just-Because", "", "  ", 0, true, ["anniversary"]]) {
     assert.throws(
       () => normalizeWishInput(validInput({ occasion })),
       (error: unknown) => {
@@ -144,106 +171,159 @@ test("normalizeWishInput rejects invalid explicit occasion values", () => {
   }
 });
 
-test("anniversary copy covers both vibes and languages without birthday-only wording", () => {
+test("every non-birthday occasion covers both vibes and languages without birthday-only wording", () => {
+  assert.equal(ANNIVERSARY_COPY, OCCASION_COPY.anniversary);
   for (const vibe of VIBES_LIST) {
     for (const locale of LOCALES) {
       const birthday = getVibeCopy(vibe, locale, "birthday");
-      const anniversary = getVibeCopy(vibe, locale, "anniversary");
       assert.equal(birthday, VIBES[vibe].copy[locale]);
       assert.equal(getVibeCopy(vibe, locale), birthday);
-      assert.notEqual(anniversary, birthday);
 
-      for (const key of OCCASION_COPY_KEYS) {
-        assert.deepEqual(
-          anniversary[key],
-          ANNIVERSARY_COPY[vibe][locale][key],
-          `${vibe}.${locale}.${key}`,
-        );
-        assert.notDeepEqual(
-          anniversary[key],
-          birthday[key],
-          `${vibe}.${locale}.${key} differs from birthday`,
-        );
-      }
+      for (const occasion of NON_BIRTHDAY_OCCASIONS) {
+        const copy = getVibeCopy(vibe, locale, occasion);
+        const label = `${vibe}.${locale}.${occasion}`;
+        assert.notEqual(copy, birthday, label);
 
-      assert.doesNotMatch(
-        JSON.stringify(anniversary),
-        BIRTHDAY_ONLY,
-        `${vibe}.${locale} anniversary copy has no birthday wording`,
-      );
-      assert.match(anniversary.closingTitle, /\{name\}/);
-      const nameCount =
-        anniversary.sentimentalLines.join(" ").match(/\{name\}/g)?.length ?? 0;
-      assert.equal(nameCount, 1, `${vibe}.${locale} sentimental {name}`);
-
-      if (locale === "my") {
         for (const key of OCCASION_COPY_KEYS) {
-          const value = anniversary[key];
-          const texts = Array.isArray(value) ? value : [value];
-          for (const text of texts) {
-            assert.match(text, MYANMAR_SCRIPT, `${vibe}.my.${key}`);
+          assert.deepEqual(
+            copy[key],
+            OCCASION_COPY[occasion][vibe][locale][key],
+            `${label}.${key}`,
+          );
+          assert.notDeepEqual(
+            copy[key],
+            birthday[key],
+            `${label}.${key} differs from birthday`,
+          );
+        }
+
+        assert.doesNotMatch(
+          JSON.stringify(copy),
+          BIRTHDAY_ONLY,
+          `${label} copy has no birthday wording`,
+        );
+        assert.match(copy.closingTitle, /\{name\}/, `${label}.closingTitle`);
+        const nameCount =
+          copy.sentimentalLines.join(" ").match(/\{name\}/g)?.length ?? 0;
+        assert.equal(nameCount, 1, `${label} sentimental {name}`);
+
+        if (locale === "my") {
+          for (const key of OCCASION_COPY_KEYS) {
+            const value = copy[key];
+            const texts = Array.isArray(value) ? value : [value];
+            for (const text of texts) {
+              assert.match(text, MYANMAR_SCRIPT, `${label}.${key}`);
+            }
           }
         }
       }
     }
   }
 
-  // Unknown locale/vibe fallbacks still resolve anniversary copy.
-  assert.equal(
-    getVibeCopy("romantic", "fr" as Locale, "anniversary"),
-    getVibeCopy("romantic", "en", "anniversary"),
-  );
-  assert.equal(
-    getVibeCopy("unknown" as VibeId, "en", "anniversary"),
-    getVibeCopy("romantic", "en", "anniversary"),
-  );
-});
-
-test("anniversary starter messages cover both vibes and languages without birthday-only wording", () => {
-  for (const vibe of VIBES_LIST) {
-    for (const locale of LOCALES) {
-      const birthday = getStarterMessages(vibe, locale, "birthday");
-      assert.deepEqual(birthday, VIBES[vibe].defaultMessages[locale]);
-      const anniversary = getStarterMessages(vibe, locale, "anniversary");
-      assert.equal(anniversary.length, 3);
-      assert.notDeepEqual(anniversary, birthday);
-
-      for (const message of anniversary) {
-        assert.doesNotMatch(message, BIRTHDAY_ONLY);
-        assert.ok(message.length <= MESSAGE_MAX_CHARS);
-        if (locale === "my") assert.match(message, MYANMAR_SCRIPT);
-        const paragraphs = splitMessageParagraphs(message);
-        assert.ok(
-          paragraphs.length >= MIN_PARAGRAPHS &&
-            paragraphs.length <= MAX_PARAGRAPHS,
-        );
-        for (const paragraph of paragraphs) {
-          assert.ok(paragraph.length <= PARAGRAPH_MAX_CHARS);
-        }
-      }
-    }
-    assert.notDeepEqual(
-      getStarterMessages(vibe, "en", "anniversary"),
-      getStarterMessages(vibe, "my", "anniversary"),
+  // Unknown locale/vibe fallbacks still resolve each non-birthday copy.
+  for (const occasion of NON_BIRTHDAY_OCCASIONS) {
+    assert.equal(
+      getVibeCopy("romantic", "fr" as Locale, occasion),
+      getVibeCopy("romantic", "en", occasion),
+    );
+    assert.equal(
+      getVibeCopy("unknown" as VibeId, "en", occasion),
+      getVibeCopy("romantic", "en", occasion),
     );
   }
-  assert.notDeepEqual(
-    getStarterMessages("romantic", "en", "anniversary"),
-    getStarterMessages("bestie", "en", "anniversary"),
-  );
+});
+
+test("every non-birthday occasion has starter messages for both vibes and languages without birthday-only wording", () => {
+  assert.equal(ANNIVERSARY_DEFAULT_MESSAGES, OCCASION_DEFAULT_MESSAGES.anniversary);
+  for (const occasion of NON_BIRTHDAY_OCCASIONS) {
+    for (const vibe of VIBES_LIST) {
+      for (const locale of LOCALES) {
+        const label = `${occasion}.${vibe}.${locale}`;
+        const birthday = getStarterMessages(vibe, locale, "birthday");
+        assert.deepEqual(birthday, VIBES[vibe].defaultMessages[locale]);
+        const messages = getStarterMessages(vibe, locale, occasion);
+        assert.deepEqual(
+          messages,
+          OCCASION_DEFAULT_MESSAGES[occasion][vibe][locale],
+          label,
+        );
+        assert.equal(messages.length, 3, label);
+        assert.notDeepEqual(messages, birthday, label);
+
+        for (const message of messages) {
+          assert.doesNotMatch(message, BIRTHDAY_ONLY, label);
+          assert.ok(message.length <= MESSAGE_MAX_CHARS, label);
+          if (locale === "my") assert.match(message, MYANMAR_SCRIPT, label);
+          const paragraphs = splitMessageParagraphs(message);
+          assert.ok(
+            paragraphs.length >= MIN_PARAGRAPHS &&
+              paragraphs.length <= MAX_PARAGRAPHS,
+            label,
+          );
+          for (const paragraph of paragraphs) {
+            assert.ok(paragraph.length <= PARAGRAPH_MAX_CHARS, label);
+          }
+        }
+      }
+      assert.notDeepEqual(
+        getStarterMessages(vibe, "en", occasion),
+        getStarterMessages(vibe, "my", occasion),
+      );
+    }
+    assert.notDeepEqual(
+      getStarterMessages("romantic", "en", occasion),
+      getStarterMessages("bestie", "en", occasion),
+    );
+  }
 });
 
 test("link titles, OG fallback text and share copy follow the occasion", () => {
-  assert.equal(getWishTitle("birthday", "Maya"), "Happy Birthday Maya ♥");
-  assert.equal(getWishTitle("anniversary", "Maya"), "Happy Anniversary Maya ♥");
-  assert.equal(getOgFallbackText("birthday"), "Happy Birthday ♥");
-  assert.equal(getOgFallbackText("anniversary"), "Happy Anniversary ♥");
+  const titles: Record<Occasion, { title: string; fallback: string }> = {
+    birthday: {
+      title: "Happy Birthday Maya ♥",
+      fallback: "Happy Birthday ♥",
+    },
+    anniversary: {
+      title: "Happy Anniversary Maya ♥",
+      fallback: "Happy Anniversary ♥",
+    },
+    valentine: {
+      title: "Happy Valentine's Day Maya ♥",
+      fallback: "Happy Valentine's Day ♥",
+    },
+    graduation: {
+      title: "Happy Graduation Maya ♥",
+      fallback: "Happy Graduation ♥",
+    },
+    friendship: {
+      title: "Happy Friendship Day Maya ♥",
+      fallback: "Happy Friendship Day ♥",
+    },
+    "just-because": {
+      title: "Just Because, Maya ♥",
+      fallback: "Just Because ♥",
+    },
+  };
+  for (const occasion of OCCASIONS) {
+    assert.equal(getWishTitle(occasion, "Maya"), titles[occasion].title, occasion);
+    assert.equal(getOgFallbackText(occasion), titles[occasion].fallback, occasion);
+  }
 
   for (const locale of LOCALES) {
     const copy = getUiCopy(locale);
-    assert.doesNotMatch(copy.shareTitleAnniversary, BIRTHDAY_ONLY);
-    assert.match(copy.shareTitleAnniversary, /\{name\}/);
-    if (locale === "my") assert.match(copy.shareTitleAnniversary, MYANMAR_SCRIPT);
+    for (const occasion of OCCASIONS) {
+      const shareTitle = getShareTitleCopy(copy, occasion);
+      const label = getOccasionLabel(copy, occasion);
+      assert.match(shareTitle, /\{name\}/, `${locale}.${occasion}`);
+      assert.ok(label.trim().length > 0, `${locale}.${occasion} label`);
+      if (occasion !== "birthday") {
+        assert.doesNotMatch(shareTitle, BIRTHDAY_ONLY, `${locale}.${occasion}`);
+      }
+      if (locale === "my") {
+        assert.match(shareTitle, MYANMAR_SCRIPT, `${occasion} share title`);
+        assert.match(label, MYANMAR_SCRIPT, `${occasion} label`);
+      }
+    }
   }
 });
 
@@ -278,25 +358,32 @@ test("local store carries occasion, defaults absent values and reads legacy file
   ) as Record<string, unknown>;
   assert.equal(legacyDisk.occasion, "birthday");
 
-  const anniversary = await store.createWish(
-    createData({ slug: "anniv234def5", occasion: "anniversary" }),
-  );
-  assert.equal(anniversary.occasion, "anniversary");
-  assert.equal(
-    (await store.getWishBySlug("anniv234def5"))?.occasion,
-    "anniversary",
-  );
   assert.equal(
     (await store.getWishByManageTokenHash("hash-one"))?.occasion,
     "birthday",
   );
 
-  const updated = await store.updateWish(
-    "abc234def567",
-    updateData({ occasion: "anniversary" }),
-  );
-  assert.equal(updated?.occasion, "anniversary");
-  assert.equal((await store.getWishBySlug("abc234def567"))?.occasion, "anniversary");
+  for (const [index, occasion] of NON_BIRTHDAY_OCCASIONS.entries()) {
+    const slug = `occ${index}234def5`;
+    const created = await store.createWish(createData({ slug, occasion }));
+    assert.equal(created.occasion, occasion, `local create ${occasion}`);
+    assert.equal(
+      (await store.getWishBySlug(slug))?.occasion,
+      occasion,
+      `local read ${occasion}`,
+    );
+
+    const updated = await store.updateWish(
+      "abc234def567",
+      updateData({ occasion }),
+    );
+    assert.equal(updated?.occasion, occasion, `local update ${occasion}`);
+    assert.equal(
+      (await store.getWishBySlug("abc234def567"))?.occasion,
+      occasion,
+      `local updated read ${occasion}`,
+    );
+  }
 
   const reset = await store.updateWish("abc234def567", updateData());
   assert.equal(reset?.occasion, "birthday");
@@ -376,39 +463,47 @@ function supabaseRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-test("Supabase store maps occasion both ways and defaults legacy rows to birthday", async () => {
+test("Supabase store maps every occasion both ways and defaults legacy rows to birthday", async () => {
   const legacy = fakeSupabase(supabaseRow());
   const legacyStore = createSupabaseStore(undefined, legacy.client);
   assert.equal((await legacyStore.getWishBySlug("abc234def567"))?.occasion, "birthday");
 
-  const anniversaryRow = fakeSupabase(supabaseRow({ occasion: "anniversary" }));
-  const anniversaryStore = createSupabaseStore(undefined, anniversaryRow.client);
-  assert.equal(
-    (await anniversaryStore.getWishBySlug("abc234def567"))?.occasion,
-    "anniversary",
-  );
+  const row = fakeSupabase(supabaseRow());
+  const store = createSupabaseStore(undefined, row.client);
+  for (const occasion of OCCASIONS) {
+    const fetched = fakeSupabase(supabaseRow({ occasion }));
+    const fetchedStore = createSupabaseStore(undefined, fetched.client);
+    assert.equal(
+      (await fetchedStore.getWishBySlug("abc234def567"))?.occasion,
+      occasion,
+      `supabase read ${occasion}`,
+    );
 
-  const created = await anniversaryStore.createWish(
-    createData({ occasion: "anniversary" }),
-  );
-  assert.equal(created.occasion, "anniversary");
-  assert.equal(anniversaryRow.calls[0]?.payload.occasion, "anniversary");
+    const created = await store.createWish(createData({ occasion }));
+    assert.equal(created.occasion, occasion, `supabase create ${occasion}`);
+    assert.equal(
+      row.calls.at(-1)?.payload.occasion,
+      occasion,
+      `supabase create payload ${occasion}`,
+    );
 
-  const defaultCreated = await anniversaryStore.createWish(createData());
+    const updated = await store.updateWish(
+      "abc234def567",
+      updateData({ occasion }),
+    );
+    assert.equal(updated?.occasion, occasion, `supabase update ${occasion}`);
+    assert.equal(
+      row.calls.at(-1)?.payload.occasion,
+      occasion,
+      `supabase update payload ${occasion}`,
+    );
+  }
+
+  const defaultCreated = await store.createWish(createData());
   assert.equal(defaultCreated.occasion, "birthday");
-  assert.equal(anniversaryRow.calls[1]?.payload.occasion, "birthday");
+  assert.equal(row.calls.at(-1)?.payload.occasion, "birthday");
 
-  const updated = await anniversaryStore.updateWish(
-    "abc234def567",
-    updateData({ occasion: "anniversary" }),
-  );
-  assert.equal(updated?.occasion, "anniversary");
-  assert.equal(anniversaryRow.calls[2]?.payload.occasion, "anniversary");
-
-  const reset = await anniversaryStore.updateWish(
-    "abc234def567",
-    updateData(),
-  );
+  const reset = await store.updateWish("abc234def567", updateData());
   assert.equal(reset?.occasion, "birthday");
-  assert.equal(anniversaryRow.calls[3]?.payload.occasion, "birthday");
+  assert.equal(row.calls.at(-1)?.payload.occasion, "birthday");
 });

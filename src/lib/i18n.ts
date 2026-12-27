@@ -1,4 +1,4 @@
-import type { Locale } from "./types";
+import type { Locale, Occasion } from "./types";
 
 /** All studio UI copy. Components read from here instead of hardcoding strings. */
 export interface UiCopy {
@@ -26,6 +26,10 @@ export interface UiCopy {
   occasionLabel: string;
   occasionBirthday: string;
   occasionAnniversary: string;
+  occasionValentine: string;
+  occasionGraduation: string;
+  occasionFriendship: string;
+  occasionJustBecause: string;
   vibeLabel: string;
   wishLanguageLabel: string;
   messageHeading: string;
@@ -56,6 +60,8 @@ export interface UiCopy {
   photoExperienceLabel: string;
   photoExperienceWaterfall: string;
   photoExperienceBooth: string;
+  photoExperiencePolaroid: string;
+  photoExperienceScrapbook: string;
   boothNeedsThree: string;
   boothStyleLabel: string;
   boothClassic: string;
@@ -123,6 +129,10 @@ export interface UiCopy {
   share: string;
   shareTitle: string;
   shareTitleAnniversary: string;
+  shareTitleValentine: string;
+  shareTitleGraduation: string;
+  shareTitleFriendship: string;
+  shareTitleJustBecause: string;
   createAnother: string;
   backToHome: string;
   deletedMessage: string;
@@ -139,6 +149,20 @@ export interface UiCopy {
   shareQrHelp: string;
   downloadQr: string;
   shareQr: string;
+  shareCardHeading: string;
+  shareCardHelp: string;
+  shareCardFormatLabel: string;
+  shareCardStory: string;
+  shareCardPortrait: string;
+  shareCardPreviewAlt: string;
+  shareCardGenerating: string;
+  shareCardError: string;
+  shareCardDownload: string;
+  shareCardShare: string;
+  shareCardFallback: string;
+  shareCardPhotoFallback: string;
+  shareCardEyebrow: string;
+  shareCardScan: string;
   manageBadge: string;
   manageLinkLabel: string;
   manageLinkHelp: string;
@@ -206,6 +230,10 @@ const EN_COPY: UiCopy = {
   occasionLabel: "Occasion",
   occasionBirthday: "Birthday",
   occasionAnniversary: "Anniversary",
+  occasionValentine: "Valentine's Day",
+  occasionGraduation: "Graduation",
+  occasionFriendship: "Friendship",
+  occasionJustBecause: "Just Because",
   vibeLabel: "Choose a vibe",
   wishLanguageLabel: "Wish language",
   messageHeading: "Write your letter",
@@ -236,7 +264,9 @@ const EN_COPY: UiCopy = {
   photoExperienceLabel: "Photo experience",
   photoExperienceWaterfall: "Original waterfall",
   photoExperienceBooth: "Vintage photo booth",
-  boothNeedsThree: "The vintage booth works with exactly 3 photos.",
+  photoExperiencePolaroid: "Polaroid camera",
+  photoExperienceScrapbook: "Scrapbook",
+  boothNeedsThree: "Photo experiences work with exactly 3 photos.",
   boothStyleLabel: "Strip style",
   boothClassic: "Classic",
   boothPolaroid: "Polaroid",
@@ -304,6 +334,10 @@ const EN_COPY: UiCopy = {
   share: "Share",
   shareTitle: "Happy Birthday {name} ♥",
   shareTitleAnniversary: "Happy Anniversary {name} ♥",
+  shareTitleValentine: "Happy Valentine's Day {name} ♥",
+  shareTitleGraduation: "Happy Graduation {name} ♥",
+  shareTitleFriendship: "Happy Friendship Day {name} ♥",
+  shareTitleJustBecause: "Just Because, {name} ♥",
   createAnother: "Create another",
   backToHome: "Back to WishBooth home",
   deletedMessage: "Your wish has been deleted.",
@@ -321,6 +355,24 @@ const EN_COPY: UiCopy = {
   shareQrHelp: "Scan this code with a phone camera to open the wish.",
   downloadQr: "Download QR code",
   shareQr: "Share QR code",
+  shareCardHeading: "Share card",
+  shareCardHelp:
+    "A pretty invitation card with your cover photo and a QR code to the wish. Save it to your phone or share it to your story.",
+  shareCardFormatLabel: "Card size",
+  shareCardStory: "Story 9:16",
+  shareCardPortrait: "Portrait 4:5",
+  shareCardPreviewAlt: "Sharing card for {name} with a QR code to the wish",
+  shareCardGenerating: "Making your card...",
+  shareCardError:
+    "Couldn't create the card. You can still share the link or QR code above.",
+  shareCardDownload: "Download card",
+  shareCardShare: "Share card",
+  shareCardFallback:
+    "Sharing images isn't available on this browser. Download the card and share it from your photos.",
+  shareCardPhotoFallback:
+    "The cover photo couldn't be added, so the card uses a decorative background.",
+  shareCardEyebrow: "A little surprise for",
+  shareCardScan: "Scan to open the wish",
   manageBadge: "Private — for you only",
   manageLinkLabel: "Edit or delete later",
   manageLinkHelp:
@@ -391,6 +443,10 @@ const MY_COPY: UiCopy = {
   occasionLabel: "အထိမ်းအမှတ်နေ့",
   occasionBirthday: "မွေးနေ့",
   occasionAnniversary: "နှစ်ပတ်လည်နေ့",
+  occasionValentine: "ချစ်သူများနေ့",
+  occasionGraduation: "ဘွဲ့နှင်းသဘင်",
+  occasionFriendship: "ခင်မင်ရင်းနှီးမှု",
+  occasionJustBecause: "အကြောင်းမလိုဘဲ",
   vibeLabel: "ဆုတောင်းစာ ပုံစံ ရွေးပါ",
   wishLanguageLabel: "ဆုတောင်းစာ ဘာသာစကား",
   messageHeading: "မင်းရဲ့ စာလေးကို ရေးပါ",
@@ -424,7 +480,9 @@ const MY_COPY: UiCopy = {
   photoExperienceLabel: "ဓာတ်ပုံ အတွေ့အကြုံ",
   photoExperienceWaterfall: "မူရင်း ဓာတ်ပုံများ",
   photoExperienceBooth: "ခေတ်ဟောင်း ဓာတ်ပုံခန်း",
-  boothNeedsThree: "ခေတ်ဟောင်း ဓာတ်ပုံခန်းအတွက် ဓာတ်ပုံ ၃ ပုံ တိတိကျကျ လိုအပ်ပါတယ်။",
+  photoExperiencePolaroid: "ပိုလာရွိုက် ကင်မရာ",
+  photoExperienceScrapbook: "မှတ်စုစာအုပ်",
+  boothNeedsThree: "ဓာတ်ပုံ အတွေ့အကြုံတွေအတွက် ဓာတ်ပုံ ၃ ပုံ တိတိကျကျ လိုအပ်ပါတယ်။",
   boothStyleLabel: "ပုံတွဲ ပုံစံ",
   boothClassic: "မူရင်း",
   boothPolaroid: "ပိုလာရွိုက်",
@@ -498,6 +556,10 @@ const MY_COPY: UiCopy = {
   share: "မျှဝေပါ",
   shareTitle: "မွေးနေ့ မင်္ဂလာပါ {name} ♥",
   shareTitleAnniversary: "နှစ်ပတ်လည် မင်္ဂလာပါ {name} ♥",
+  shareTitleValentine: "ချစ်သူများနေ့ မင်္ဂလာပါ {name} ♥",
+  shareTitleGraduation: "ဘွဲ့နှင်းသဘင် မင်္ဂလာပါ {name} ♥",
+  shareTitleFriendship: "သူငယ်ချင်းများနေ့ မင်္ဂလာပါ {name} ♥",
+  shareTitleJustBecause: "အကြောင်းမလိုဘဲ {name} ♥",
   createAnother: "နောက်တစ်ခု ထပ်ဖန်တီးပါ",
   backToHome: "WishBooth ပင်မစာမျက်နှာသို့ ပြန်သွားရန်",
   deletedMessage: "မင်းရဲ့ ဆုတောင်းစာကို ဖျက်ပြီးပါပြီ။",
@@ -517,6 +579,25 @@ const MY_COPY: UiCopy = {
   shareQrHelp: "ဒီဆုတောင်းစာကို ဖွင့်ဖို့ ဖုန်းကင်မရာနဲ့ ဒီကုဒ်ကို စကန်ဖတ်ပါ။",
   downloadQr: "QR ကုဒ် ဒေါင်းလုဒ်ရယူပါ",
   shareQr: "QR ကုဒ် မျှဝေပါ",
+  shareCardHeading: "မျှဝေဖို့ ကတ်",
+  shareCardHelp:
+    "မျက်နှာဖုံးဓာတ်ပုံနဲ့ ဆုတောင်းစာလင့်ခ်အတွက် QR ကုဒ် ပါဝင်တဲ့ လှပတဲ့ ဖိတ်စာကတ်လေး။ ဖုန်းထဲ သိမ်းထားပြီး Story မှာ မျှဝေလို့ ရပါတယ်။",
+  shareCardFormatLabel: "ကတ် အရွယ်အစား",
+  shareCardStory: "အမြင့် 9:16",
+  shareCardPortrait: "ပုံတူ 4:5",
+  shareCardPreviewAlt:
+    "{name} အတွက် ဆုတောင်းစာလင့်ခ် QR ကုဒ်ပါဝင်တဲ့ မျှဝေဖို့ ကတ်",
+  shareCardGenerating: "ကတ်လေး ပြင်ဆင်နေပါတယ်...",
+  shareCardError:
+    "ကတ်လေး ဖန်တီးလို့ မရပါဘူး။ အပေါ်က လင့်ခ် ဒါမှမဟုတ် QR ကုဒ်ကို ဆက်မျှဝေလို့ ရပါတယ်။",
+  shareCardDownload: "ကတ် ဒေါင်းလုဒ်ရယူပါ",
+  shareCardShare: "ကတ် မျှဝေပါ",
+  shareCardFallback:
+    "ဒီဘရောက်ဇာမှာ ပုံမျှဝေလို့ မရပါဘူး။ ကတ်ကို ဒေါင်းလုဒ်ရယူပြီး ဓာတ်ပုံထဲကနေ မျှဝေပါ။",
+  shareCardPhotoFallback:
+    "မျက်နှာဖုံးဓာတ်ပုံကို မထည့်နိုင်လို့ ကတ်မှာ အလှဆင် နောက်ခံပုံကို သုံးထားပါတယ်။",
+  shareCardEyebrow: "အံ့အားသင့်စရာလေး",
+  shareCardScan: "ဆုတောင်းစာကို ဖွင့်ဖို့ စကန်ဖတ်ပါ",
   manageBadge: "လျှို့ဝှက် — သင်တစ်ယောက်တည်းအတွက်",
   manageLinkLabel: "နောက်ပိုင်း ပြင်ရန် သို့မဟုတ် ဖျက်ရန်",
   manageLinkHelp:
@@ -580,6 +661,32 @@ export const UI_COPY: Record<Locale, Partial<UiCopy>> = {
 /** Returns complete English copy with any locale overrides merged on top. */
 export function getUiCopy(locale: Locale): UiCopy {
   return { ...EN_COPY, ...(UI_COPY[locale] ?? {}) };
+}
+
+const OCCASION_LABEL_KEYS: Record<Occasion, keyof UiCopy> = {
+  birthday: "occasionBirthday",
+  anniversary: "occasionAnniversary",
+  valentine: "occasionValentine",
+  graduation: "occasionGraduation",
+  friendship: "occasionFriendship",
+  "just-because": "occasionJustBecause",
+};
+
+const SHARE_TITLE_KEYS: Record<Occasion, keyof UiCopy> = {
+  birthday: "shareTitle",
+  anniversary: "shareTitleAnniversary",
+  valentine: "shareTitleValentine",
+  graduation: "shareTitleGraduation",
+  friendship: "shareTitleFriendship",
+  "just-because": "shareTitleJustBecause",
+};
+
+export function getOccasionLabel(copy: UiCopy, occasion: Occasion): string {
+  return copy[OCCASION_LABEL_KEYS[occasion]];
+}
+
+export function getShareTitleCopy(copy: UiCopy, occasion: Occasion): string {
+  return copy[SHARE_TITLE_KEYS[occasion]];
 }
 
 /** Replaces `{name}`-style placeholders in UI copy. */

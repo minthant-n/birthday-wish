@@ -1,6 +1,8 @@
 import {
+  BOOTH_EXPERIENCES,
   BOOTH_PAPERS,
   BOOTH_STYLES,
+  type BoothExperience,
   type BoothFocus,
   type BoothPaper,
   type BoothSettings,
@@ -15,6 +17,10 @@ function isBoothStyle(value: unknown): value is BoothStyle {
 
 function isBoothPaper(value: unknown): value is BoothPaper {
   return (BOOTH_PAPERS as readonly unknown[]).includes(value);
+}
+
+function isBoothExperience(value: unknown): value is BoothExperience {
+  return (BOOTH_EXPERIENCES as readonly unknown[]).includes(value);
 }
 
 function isBoothFocus(value: unknown): value is BoothFocus {
@@ -41,16 +47,29 @@ export function sanitizeBooth(value: unknown): BoothSettings | null {
     typeof candidate.caption !== "string" ||
     /[\r\n]/.test(candidate.caption) ||
     candidate.caption.length > BOOTH_CAPTION_MAX ||
-    !isBoothFocus(candidate.focus)
+    !isBoothFocus(candidate.focus) ||
+    (candidate.experience !== undefined &&
+      !isBoothExperience(candidate.experience))
   ) {
     return null;
   }
-  return {
+  const settings: BoothSettings = {
     style: candidate.style,
     paper: candidate.paper,
     caption: candidate.caption,
     focus: [candidate.focus[0], candidate.focus[1], candidate.focus[2]],
   };
+  if (candidate.experience !== undefined) {
+    settings.experience = candidate.experience;
+  }
+  return settings;
+}
+
+/** Resolve the recipient experience; old booth records default to vintage. */
+export function boothExperience(
+  booth: BoothSettings | null | undefined,
+): BoothExperience {
+  return booth?.experience ?? "vintage";
 }
 
 /** The booth is active only for exactly three photos; everything else is waterfall. */

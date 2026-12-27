@@ -21,6 +21,7 @@ export interface LandingCopy {
   nav: {
     createCta: string;
     createCtaCompact: string;
+    myWishes: string;
     languageLabel: string;
     languageEnglish: string;
     languageBurmese: string;
@@ -77,6 +78,7 @@ const EN_LANDING_COPY: LandingCopy = {
   nav: {
     createCta: "Create a wish",
     createCtaCompact: "Create a wish",
+    myWishes: "My wishes",
     languageLabel: "Studio language",
     languageEnglish: "EN",
     languageBurmese: "မြန်မာ",
@@ -183,6 +185,7 @@ const MY_LANDING_COPY: LandingCopy = {
   nav: {
     createCta: "မွေးနေ့ ဆန္ဒ ဖန်တီးရန်",
     createCtaCompact: "ဖန်တီးရန်",
+    myWishes: "ငါ့ဆုတောင်းစာများ",
     languageLabel: "စတူဒီယို ဘာသာစကား",
     languageEnglish: "EN",
     languageBurmese: "မြန်မာ",

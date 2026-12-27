@@ -9,7 +9,9 @@ import BloomingFlower from "./BloomingFlower";
 import JourneyProgress from "./JourneyProgress";
 import JourneyNav from "./JourneyNav";
 import VintageBooth from "./VintageBooth";
-import { BOOTH_COPY } from "../lib/booth/copy";
+import PolaroidBooth from "./PolaroidBooth";
+import ScrapbookBooth from "./ScrapbookBooth";
+import { BOOTH_COPY, boothExperienceTitle } from "../lib/booth/copy";
 import { activeBooth } from "../lib/booth/settings";
 import type { Wish } from "../lib/types";
 import type { VibeColors, VibeCopy } from "../lib/vibes";
@@ -166,6 +168,13 @@ export default function WishView({
   const allPhotosShown = journey.photoRevealed >= photos.length;
   const booth = useMemo(() => activeBooth(wish), [wish]);
   const boothCopy = BOOTH_COPY[wish.language] ?? BOOTH_COPY.en;
+  const experience = booth?.experience ?? "vintage";
+  const BoothExperience =
+    experience === "polaroid"
+      ? PolaroidBooth
+      : experience === "scrapbook"
+        ? ScrapbookBooth
+        : VintageBooth;
   const paraTypingDone =
     !!reduceMotion ||
     journey.paragraph < completedParas ||
@@ -243,7 +252,7 @@ export default function WishView({
     progressLabel = booth
       ? allPhotosShown
         ? copy.memoriesComplete
-        : boothCopy.title
+        : boothExperienceTitle(boothCopy, experience)
       : allPhotosShown
         ? copy.memoriesComplete
         : `${journey.photoRevealed + 1} / ${photos.length} ${copy.memoriesUnit}`;
@@ -268,7 +277,7 @@ export default function WishView({
       />
 
       {journey.part === "photos" && booth && (
-        <VintageBooth
+        <BoothExperience
           photos={photos}
           booth={booth}
           copy={boothCopy}
