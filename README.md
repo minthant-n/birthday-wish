@@ -64,22 +64,6 @@ node --env-file=.env.local scripts/seed-sample-wish.mjs           # seed the pub
 - `scripts/seed-sample-wish.mjs` uploads the three sample photos (`public/images/sample/photo-{1,2,3}.jpg`) to `wish-media/sample/sample-wish/…` and upserts the `sample-wish` row behind the landing page's "See live example" link. It is idempotent, keeps an existing row's hash and prints no manage link.
 - Vercel production env needs the three Supabase variables above (already configured for `min-thant/birthday-wish`).
 
-## Build slices (DoneWhen tickets — all Done)
-
-| Ticket | Slice | Deliverable |
-| --- | --- | --- |
-| T1 · V7-67 | 1 | Next.js + TypeScript port of the Romantic wish experience, seeded at `/w/myat-noe` |
-| T2 · V7-68 | 2 | Domain model, vibe configs (romantic + bestie, en + my), validation, local + Supabase store adapters, SQL migration |
-| T3a · V7-69 | 3 | Recipient experience: Bestie palette/theming, Burmese copy wiring, optional sections, WebGL fallback |
-| T3b · V7-74 | 3 | Store-backed `/w/[slug]`, wish lookup, per-wish metadata + OG image, smoke part 1 |
-| T4a · V7-70 | 4 | Upload + create APIs (`/api/uploads/sign`, local sink, media with Range, `POST /api/wishes`) and smoke part 2 |
-| T4b · V7-75 | 4 | Creator wizard `/create` UI, browser helpers (compress, upload client, i18n, locale hook), English studio copy |
-| T5a · V7-71 | 5 | Manage APIs (GET/PUT/DELETE by secret link) and smoke part 3 |
-| T5b · V7-76 | 5 | Secret manage page `/manage/[token]` + edit-mode polish |
-| T6a · V7-72 | 6 | Studio landing page (bilingual) + home metadata |
-| T6b · V7-77 | 6 | Burmese studio UI copy + language toggles on `/create` and `/manage` |
-| T7 · V7-73 | 7 | Seed Myat Noe wish into Supabase Storage, drop heavy media from git, deploy + production smoke |
-
 ## Music
 
 The Music step offers built-in songs, **upload your own music** (MP3 / M4A / WAV / OGG, up to 30 seconds and 5 MB; duration checked in the browser, type/size on the server, stored in Supabase Storage `wish-media/audio/…`), or no music. Whichever is chosen plays on the recipient's "Memory of You" page and is removed with the wish on delete.
@@ -100,10 +84,7 @@ Each track has a round play/pause preview button in the wizard, and loops on the
 - No accounts/dashboard, no video export, no public gallery — by design for v1 (see `docs/product-spec.md`).
 
 ## Credits
-
-The original personal birthday page for Myat Noe lives on as the seeded wish at
-`/w/myat-noe`; her photos, letter, clip, cover and friends' wishes are preserved
-in Supabase Storage + `public.wishes`. The public sample wish at `/w/sample-wish`
+The public sample wish at `/w/sample-wish`
 uses free-to-use Pexels photos (35224361, 37639104, 20362906). Myanmar text is set
 in self-hosted Masterpiece Uni Serif and Padauk, both SIL OFL 1.1, from the
 [font.saturngod.net](https://font.saturngod.net/) catalog (see `public/fonts/README.md`).
