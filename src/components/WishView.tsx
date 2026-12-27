@@ -20,7 +20,6 @@ import {
   journeyParts,
   journeySkipPhotos,
   resolveSongUrl,
-  type JourneyPart,
   type JourneyState,
 } from "../lib/journey";
 import { splitGraphemes } from "../lib/text";
@@ -171,7 +170,6 @@ export default function WishView({
     !!reduceMotion ||
     journey.paragraph < completedParas ||
     typedPara === journey.paragraph;
-  const isLastParagraph = journey.paragraph + 1 >= paragraphs.length;
 
   const partIndex = Math.max(0, parts.indexOf(journey.part));
   const backState = useMemo(() => journeyBack(wish, journey), [wish, journey]);
@@ -261,18 +259,6 @@ export default function WishView({
     progressLabel = copy.songTitle;
   }
 
-  const nextPartAfter = (part: JourneyPart): JourneyPart | undefined => {
-    const index = parts.indexOf(part);
-    return index >= 0 ? parts[index + 1] : undefined;
-  };
-  const letterNextPart = nextPartAfter("letter");
-  const lastParagraphLabel =
-    letterNextPart === "friends"
-      ? copy.seeFriendsWishes
-      : letterNextPart === "clip"
-        ? copy.oneMoreThing
-        : copy.somethingSpecial;
-
   return (
     <div className="page wish-page" ref={pageRef}>
       <JourneyProgress
@@ -282,26 +268,15 @@ export default function WishView({
       />
 
       {journey.part === "photos" && booth && (
-        <>
-          <VintageBooth
-            photos={photos}
-            booth={booth}
-            copy={boothCopy}
-            completed={allPhotosShown}
-            onComplete={handleBoothComplete}
-            onSkip={skipBooth}
-            skipLabel={copy.readLetter}
-          />
-          {allPhotosShown && (
-            <button
-              type="button"
-              className="read-letter-btn"
-              onClick={goNext}
-            >
-              {copy.readLetter}
-            </button>
-          )}
-        </>
+        <VintageBooth
+          photos={photos}
+          booth={booth}
+          copy={boothCopy}
+          completed={allPhotosShown}
+          onComplete={handleBoothComplete}
+          onSkip={skipBooth}
+          skipLabel={copy.readLetter}
+        />
       )}
 
       {journey.part === "photos" && !booth && (
@@ -347,16 +322,6 @@ export default function WishView({
 
             {allPhotosShown && <LilyDrop delay={1.2} size={32} />}
           </div>
-
-          {allPhotosShown && (
-            <button
-              type="button"
-              className="read-letter-btn"
-              onClick={goNext}
-            >
-              {copy.readLetter}
-            </button>
-          )}
         </>
       )}
 
@@ -371,16 +336,6 @@ export default function WishView({
               onDone={handleTypingDone}
             />
           </div>
-
-          {paraTypingDone && (
-            <button
-              type="button"
-              className="next-para-btn"
-              onClick={goNext}
-            >
-              {isLastParagraph ? lastParagraphLabel : copy.continueReading}
-            </button>
-          )}
         </div>
       )}
 
@@ -389,32 +344,20 @@ export default function WishView({
           friendsWishes={friendsWishes}
           copy={copy}
           visible={journey.friendsVisible}
-          onNext={goNext}
         />
       )}
 
       {journey.part === "clip" && wish.videoUrl && (
-        <>
-          <div className="video-wrapper">
-            <video
-              ref={videoRef}
-              controls
-              className="birthday-video"
-              preload="metadata"
-              playsInline
-              src={wish.videoUrl}
-            />
-          </div>
-          <div className="wish-actions">
-            <button
-              type="button"
-              className="thinking-btn"
-              onClick={goNext}
-            >
-              {copy.somethingSpecial}
-            </button>
-          </div>
-        </>
+        <div className="video-wrapper">
+          <video
+            ref={videoRef}
+            controls
+            className="birthday-video"
+            preload="metadata"
+            playsInline
+            src={wish.videoUrl}
+          />
+        </div>
       )}
 
       {journey.part === "flower" && (

@@ -1069,13 +1069,24 @@ export default function WishForm(props: WishFormProps) {
     return (
       <section className="create-form create-form__success" role="status">
         <h2>{t.successTitle}</h2>
-        <p>
+        <p className="create-form__success-lead">
           {formatUiCopy(t.successBody, { name: recipientName.trim() })}
         </p>
 
-        <div className="create-form__field">
-          <span className="create-form__label">{t.shareLinkLabel}</span>
-          <a className="create-form__link" href={success.shareUrl}>
+        <div className="create-form__success-card create-form__success-card--share">
+          <div className="create-form__success-card-head">
+            <span className="create-form__success-badge">
+              {formatUiCopy(t.shareBadge, { name: recipientName.trim() })}
+            </span>
+            <h3>{t.shareLinkLabel}</h3>
+            <p className="create-form__success-help">{t.shareLinkHelp}</p>
+          </div>
+          <a
+            className="create-form__link"
+            href={success.shareUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
             {success.shareUrl}
           </a>
           <div className="create-form__success-actions">
@@ -1098,9 +1109,22 @@ export default function WishForm(props: WishFormProps) {
           </div>
         </div>
 
-        <div className="create-form__field">
-          <span className="create-form__label">{t.manageLinkLabel}</span>
-          <a className="create-form__link" href={success.manageUrl}>
+        <div className="create-form__success-card create-form__success-card--manage">
+          <div className="create-form__success-card-head">
+            <span className="create-form__success-badge create-form__success-badge--private">
+              {t.manageBadge}
+            </span>
+            <h3>{t.manageLinkLabel}</h3>
+            <p className="create-form__success-help">
+              {formatUiCopy(t.manageLinkHelp, { name: recipientName.trim() })}
+            </p>
+          </div>
+          <a
+            className="create-form__link"
+            href={success.manageUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
             {success.manageUrl}
           </a>
           <div className="create-form__success-actions">
@@ -1112,7 +1136,10 @@ export default function WishForm(props: WishFormProps) {
               {copiedKind === "manage" ? t.copied : t.copyManageLink}
             </button>
           </div>
-          <p className="create-form__hint">{t.keepManageSafe}</p>
+          <p className="create-form__success-warning">
+            <span aria-hidden="true">⚠</span>
+            <span>{t.keepManageSafe}</span>
+          </p>
         </div>
 
         {!isEdit && (
@@ -1887,9 +1914,13 @@ export default function WishForm(props: WishFormProps) {
         )}
 
         {publishing && progressText && (
-          <p className="create-form__progress" role="status">
-            {progressText}
-          </p>
+          <div className="create-form__progress" role="status" aria-live="polite">
+            <span className="create-form__progress-row">
+              <span className="create-form__spinner" aria-hidden="true" />
+              <span>{progressText}</span>
+            </span>
+            <span className="create-form__progress-bar" aria-hidden="true" />
+          </div>
         )}
 
         <div className="create-form__actions">

@@ -132,33 +132,6 @@
   text-transform: uppercase;
 }
 
-.read-letter-btn,
-.next-para-btn {
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  padding: 0.8rem 2rem;
-  border: 2px solid var(--gold);
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--rose);
-  border-radius: 50px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  animation: fadeUp 0.5s ease-out;
-
-  &:active {
-    transform: scale(0.98);
-    background: var(--gold);
-    color: #fff;
-  }
-}
-
-.next-para-btn {
-  border-color: var(--blush);
-  background: var(--blush);
-  color: #fff;
-  box-shadow: 0 4px 15px color-mix(in srgb, var(--blush) 35%, transparent);
-}
-
 .waterfall {
   display: flex;
   flex-direction: column;
@@ -404,32 +377,6 @@
   display: block;
 }
 
-.wish-actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-  animation: fadeUp 0.6s ease-out;
-}
-
-.thinking-btn {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  padding: 0.7rem 2rem;
-  background: var(--blush);
-  color: white;
-  border: none;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px color-mix(in srgb, var(--blush) 40%, transparent);
-
-  &:hover {
-    transform: translateY(-2px);
-    background: var(--rose);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--rose) 30%, transparent);
-  }
-}
-
 .done-btn {
   font-family: var(--font-body);
   font-size: 0.9rem;
@@ -487,12 +434,9 @@
   .cursor,
   .lily-drop,
   .tap-reveal,
-  .read-letter-btn,
-  .next-para-btn,
   .message-modal-wrapper::before,
   .message-box,
-  .video-wrapper,
-  .wish-actions {
+  .video-wrapper {
     animation: none;
   }
 

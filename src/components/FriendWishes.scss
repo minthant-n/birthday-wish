@@ -171,51 +171,6 @@
   animation: fadeUp 0.4s ease-out;
 }
 
-.wishes-actions {
-  position: sticky;
-  bottom: calc(44px + 0.65rem + max(0.65rem, env(safe-area-inset-bottom)));
-  width: calc(100% + 2rem);
-  margin-left: -1rem;
-  margin-right: -1rem;
-  padding: 0.85rem 1rem max(0.65rem, env(safe-area-inset-bottom));
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cream) 0%, transparent) 0%,
-    color-mix(in srgb, var(--cream) 92%, transparent) 35%,
-    color-mix(in srgb, var(--page-gradient-end) 98%, transparent) 100%
-  );
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  z-index: 6;
-}
-
-.wishes-tap-hint {
-  font-family: var(--font-cursive);
-  font-size: 0.95rem;
-  color: var(--muted-rose);
-  text-align: center;
-}
-
-.wishes-next-btn {
-  font-family: var(--font-body);
-  font-size: 0.92rem;
-  padding: 0.8rem 2rem;
-  min-width: 220px;
-  border: none;
-  border-radius: 50px;
-  background: linear-gradient(135deg, var(--blush), var(--muted-rose));
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--blush) 35%, transparent);
-  transition: transform 0.2s ease;
-
-  &:active {
-    transform: scale(0.97);
-  }
-}
-
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }

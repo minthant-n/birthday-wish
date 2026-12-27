@@ -59,14 +59,12 @@ interface FriendWishesProps {
   friendsWishes: FriendWish[];
   copy: VibeCopy;
   visible: number;
-  onNext: () => void;
 }
 
 export default function FriendWishes({
   friendsWishes,
   copy,
   visible,
-  onNext,
 }: FriendWishesProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const lastCardRef = useRef<HTMLDivElement>(null);
@@ -119,17 +117,6 @@ export default function FriendWishes({
       </div>
 
       {allShown && <p className="wishes-footer">{copy.friendsFooter}</p>}
-
-      <div className="wishes-actions">
-        {!allShown && <p className="wishes-tap-hint">{copy.tapForNextWish}</p>}
-        <button type="button" className="wishes-next-btn" onClick={onNext}>
-          {allShown
-            ? copy.continueToSurprise
-            : copy.nextWish
-                .replace("{shown}", String(shown))
-                .replace("{total}", String(friendsWishes.length))}
-        </button>
-      </div>
     </div>
   );
 }

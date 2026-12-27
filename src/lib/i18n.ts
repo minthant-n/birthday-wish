@@ -132,8 +132,12 @@ export interface UiCopy {
   savedTitle: string;
   savedBody: string;
   viewWish: string;
+  shareBadge: string;
   shareLinkLabel: string;
+  shareLinkHelp: string;
+  manageBadge: string;
   manageLinkLabel: string;
+  manageLinkHelp: string;
   keepManageSafe: string;
   manageTitle: string;
   manageEditing: string;
@@ -300,13 +304,19 @@ const EN_COPY: UiCopy = {
   deletedMessage: "Your wish has been deleted.",
   deletedCreateLink: "Create a new wish",
   successTitle: "Your wish is ready! ♥",
-  successBody: "Send this unlisted link to {name} to share the surprise.",
+  successBody: "Send the share link to {name}. Keep the manage link for yourself.",
   savedTitle: "Your changes are saved ♥",
   savedBody: "Your wish for {name} is updated. The share link has not changed.",
   viewWish: "View wish",
+  shareBadge: "Send to {name}",
   shareLinkLabel: "Share link",
-  manageLinkLabel: "Your secret manage link",
-  keepManageSafe: "Keep your manage link safe — it is shown only once and lets you edit or delete this wish later.",
+  shareLinkHelp:
+    "Anyone with this link can open the wish. It is unlisted and not shown publicly.",
+  manageBadge: "Private — for you only",
+  manageLinkLabel: "Secret manage link",
+  manageLinkHelp:
+    "Use this link to edit or delete the wish later. Don't send it to {name}.",
+  keepManageSafe: "Copy or save this link now — it is shown only once.",
   manageTitle: "Manage your wish",
   manageEditing: "Editing {name}",
   manageViewLink: "View your wish →",
@@ -484,15 +494,20 @@ const MY_COPY: UiCopy = {
   deletedCreateLink: "ဆုတောင်းစာအသစ် ဖန်တီးပါ",
   successTitle: "မင်းရဲ့ ဆုတောင်းစာ အသင့်ဖြစ်ပြီ! ♥",
   successBody:
-    "ဒီလူသိမများတဲ့ လင့်ခ်ကို {name} ဆီ ပို့ပြီး အံ့အားသင့်စရာကို မျှဝေလိုက်ပါ။",
+    "မျှဝေရန် လင့်ခ်ကို {name} ဆီ ပို့ပါ။ စီမံခန့်ခွဲမှု လင့်ခ်ကို သင်တစ်ယောက်တည်း သိမ်းထားပါ။",
   savedTitle: "မင်းရဲ့ ပြောင်းလဲမှုတွေ သိမ်းဆည်းပြီးပါပြီ ♥",
   savedBody:
     "{name} အတွက် ဆုတောင်းစာကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။ မျှဝေရန် လင့်ခ်ကတော့ မပြောင်းလဲပါဘူး။",
   viewWish: "ဆုတောင်းစာကို ကြည့်ပါ",
+  shareBadge: "{name} အတွက် မျှဝေရန်",
   shareLinkLabel: "မျှဝေရန် လင့်ခ်",
-  manageLinkLabel: "မင်းအတွက် လျှို့ဝှက် စီမံခန့်ခွဲမှု လင့်ခ်",
-  keepManageSafe:
-    "စီမံခန့်ခွဲမှု လင့်ခ်ကို သေချာသိမ်းထားပါ — ဒါက တစ်ကြိမ်ပဲ ပြပြီး နောက်ပိုင်း ဒီဆုတောင်းစာကို ပြင်တာ၊ ဖျက်တာ လုပ်ဖို့ သုံးရပါမယ်။",
+  shareLinkHelp:
+    "ဒီလင့်ခ်ရှိသူတိုင်း ဆုတောင်းစာကို ဖွင့်ကြည့်နိုင်ပါတယ်။ လူသိရှင်ကြား မပြထားပါဘူး။",
+  manageBadge: "လျှို့ဝှက် — သင်တစ်ယောက်တည်းအတွက်",
+  manageLinkLabel: "လျှို့ဝှက် စီမံခန့်ခွဲမှု လင့်ခ်",
+  manageLinkHelp:
+    "နောက်ပိုင်း ဒီဆုတောင်းစာကို ပြင်တာ၊ ဖျက်တာ လုပ်ဖို့ ဒီလင့်ခ်ကို သုံးပါ။ {name} ဆီ မပို့ပါနဲ့။",
+  keepManageSafe: "ဒီလင့်ခ်ကို တစ်ကြိမ်ပဲ ပြမှာမို့ အခုပဲ ကူးယူပြီး သိမ်းထားပါ။",
   manageTitle: "ဆုတောင်းစာကို စီမံခန့်ခွဲပါ",
   manageEditing: "{name} အတွက် ဆုတောင်းစာကို ပြင်နေပါတယ်",
   manageViewLink: "ဆုတောင်းစာကို ကြည့်ပါ →",
