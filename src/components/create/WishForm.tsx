@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BouquetArt } from "../BloomingFlower";
 import WishExperience from "../WishExperience";
 import BoothStripEditor from "./BoothStripEditor";
+import ShareQr from "./ShareQr";
 import { takeBoothHandoff } from "../../lib/booth/handoff";
 import { BOOTH_CAPTION_MAX, sanitizeBooth } from "../../lib/booth/settings";
 import {
@@ -1028,49 +1029,17 @@ export default function WishForm(props: WishFormProps) {
   }
 
   if (success) {
-    if (isEdit) {
-      return (
-        <section className="create-form create-form__success" role="status">
-          <h2>{t.savedTitle}</h2>
-          <p>{formatUiCopy(t.savedBody, { name: recipientName.trim() })}</p>
-          <div className="create-form__field">
-            <span className="create-form__label">{t.viewWish}</span>
-            <a className="create-form__link" href={success.shareUrl}>
-              {success.shareUrl}
-            </a>
-            <div className="create-form__success-actions">
-              <a
-                className="create-form__button create-form__button--primary create-form__button--link"
-                href={success.shareUrl}
-              >
-                {t.viewWish}
-              </a>
-              <button
-                type="button"
-                className="create-form__button"
-                onClick={() => handleCopy("share")}
-              >
-                {copiedKind === "share" ? t.copied : t.copyLink}
-              </button>
-              {nativeShareSupported && (
-                <button
-                  type="button"
-                  className="create-form__button"
-                  onClick={handleNativeShare}
-                >
-                  {t.share}
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
-      );
-    }
+    const shareTitle = formatUiCopy(
+      occasion === "anniversary" ? t.shareTitleAnniversary : t.shareTitle,
+      { name: recipientName.trim() },
+    );
     return (
       <section className="create-form create-form__success" role="status">
-        <h2>{t.successTitle}</h2>
+        <h2>{isEdit ? t.savedTitle : t.successTitle}</h2>
         <p className="create-form__success-lead">
-          {formatUiCopy(t.successBody, { name: recipientName.trim() })}
+          {formatUiCopy(isEdit ? t.savedBody : t.successBody, {
+            name: recipientName.trim(),
+          })}
         </p>
 
         <div className="create-form__success-card create-form__success-card--share">
@@ -1090,9 +1059,21 @@ export default function WishForm(props: WishFormProps) {
             {success.shareUrl}
           </a>
           <div className="create-form__success-actions">
+            {isEdit && (
+              <a
+                className="create-form__button create-form__button--primary create-form__button--link"
+                href={success.shareUrl}
+              >
+                {t.viewWish}
+              </a>
+            )}
             <button
               type="button"
-              className="create-form__button create-form__button--primary"
+              className={
+                isEdit
+                  ? "create-form__button"
+                  : "create-form__button create-form__button--primary"
+              }
               onClick={() => handleCopy("share")}
             >
               {copiedKind === "share" ? t.copied : t.copyLink}
@@ -1107,6 +1088,12 @@ export default function WishForm(props: WishFormProps) {
               </button>
             )}
           </div>
+          <ShareQr
+            shareUrl={success.shareUrl}
+            slug={success.slug}
+            title={shareTitle}
+            t={t}
+          />
         </div>
 
         <div className="create-form__success-card create-form__success-card--manage">
@@ -1119,15 +1106,13 @@ export default function WishForm(props: WishFormProps) {
               {formatUiCopy(t.manageLinkHelp, { name: recipientName.trim() })}
             </p>
           </div>
-          <a
-            className="create-form__link"
-            href={success.manageUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {success.manageUrl}
-          </a>
           <div className="create-form__success-actions">
+            <a
+              className="create-form__button create-form__button--link"
+              href={success.manageUrl}
+            >
+              {t.manageOpen}
+            </a>
             <button
               type="button"
               className="create-form__button"

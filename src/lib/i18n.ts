@@ -135,9 +135,14 @@ export interface UiCopy {
   shareBadge: string;
   shareLinkLabel: string;
   shareLinkHelp: string;
+  shareQrAlt: string;
+  shareQrHelp: string;
+  downloadQr: string;
+  shareQr: string;
   manageBadge: string;
   manageLinkLabel: string;
   manageLinkHelp: string;
+  manageOpen: string;
   keepManageSafe: string;
   manageTitle: string;
   manageEditing: string;
@@ -312,11 +317,16 @@ const EN_COPY: UiCopy = {
   shareLinkLabel: "Share link",
   shareLinkHelp:
     "Anyone with this link can open the wish. It is unlisted and not shown publicly.",
+  shareQrAlt: "QR code for the wish share link",
+  shareQrHelp: "Scan this code with a phone camera to open the wish.",
+  downloadQr: "Download QR code",
+  shareQr: "Share QR code",
   manageBadge: "Private — for you only",
-  manageLinkLabel: "Secret manage link",
+  manageLinkLabel: "Edit or delete later",
   manageLinkHelp:
-    "Use this link to edit or delete the wish later. Don't send it to {name}.",
-  keepManageSafe: "Copy or save this link now — it is shown only once.",
+    "Use your private manage page to edit or delete this wish later. Don't send it to {name}.",
+  manageOpen: "Edit or delete this wish",
+  keepManageSafe: "Keep a copy of your private link so you can manage this wish later.",
   manageTitle: "Manage your wish",
   manageEditing: "Editing {name}",
   manageViewLink: "View your wish →",
@@ -503,11 +513,16 @@ const MY_COPY: UiCopy = {
   shareLinkLabel: "မျှဝေရန် လင့်ခ်",
   shareLinkHelp:
     "ဒီလင့်ခ်ရှိသူတိုင်း ဆုတောင်းစာကို ဖွင့်ကြည့်နိုင်ပါတယ်။ လူသိရှင်ကြား မပြထားပါဘူး။",
+  shareQrAlt: "ဆုတောင်းစာ မျှဝေရန် လင့်ခ်အတွက် QR ကုဒ်",
+  shareQrHelp: "ဒီဆုတောင်းစာကို ဖွင့်ဖို့ ဖုန်းကင်မရာနဲ့ ဒီကုဒ်ကို စကန်ဖတ်ပါ။",
+  downloadQr: "QR ကုဒ် ဒေါင်းလုဒ်ရယူပါ",
+  shareQr: "QR ကုဒ် မျှဝေပါ",
   manageBadge: "လျှို့ဝှက် — သင်တစ်ယောက်တည်းအတွက်",
-  manageLinkLabel: "လျှို့ဝှက် စီမံခန့်ခွဲမှု လင့်ခ်",
+  manageLinkLabel: "နောက်ပိုင်း ပြင်ရန် သို့မဟုတ် ဖျက်ရန်",
   manageLinkHelp:
-    "နောက်ပိုင်း ဒီဆုတောင်းစာကို ပြင်တာ၊ ဖျက်တာ လုပ်ဖို့ ဒီလင့်ခ်ကို သုံးပါ။ {name} ဆီ မပို့ပါနဲ့။",
-  keepManageSafe: "ဒီလင့်ခ်ကို တစ်ကြိမ်ပဲ ပြမှာမို့ အခုပဲ ကူးယူပြီး သိမ်းထားပါ။",
+    "နောက်ပိုင်း ဒီဆုတောင်းစာကို ပြင်တာ၊ ဖျက်တာ လုပ်ဖို့ သင့်ရဲ့ လျှို့ဝှက် စီမံခန့်ခွဲမှု စာမျက်နှာကို သုံးပါ။ {name} ဆီ မပို့ပါနဲ့။",
+  manageOpen: "ဒီဆုတောင်းစာကို ပြင်ရန် သို့မဟုတ် ဖျက်ရန်",
+  keepManageSafe: "နောက်မှ ပြင်နိုင်ဖို့ ကိုယ်ပိုင်လင့်ခ်ကို ကူးယူပြီး သိမ်းထားပါ။",
   manageTitle: "ဆုတောင်းစာကို စီမံခန့်ခွဲပါ",
   manageEditing: "{name} အတွက် ဆုတောင်းစာကို ပြင်နေပါတယ်",
   manageViewLink: "ဆုတောင်းစာကို ကြည့်ပါ →",
