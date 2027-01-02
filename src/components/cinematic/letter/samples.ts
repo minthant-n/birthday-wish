@@ -25,6 +25,8 @@ export interface LetterSample {
   scrollHint: string;
   skip: string;
   replay: string;
+  back?: string;
+  next?: string;
   blocks: LetterBlock[];
 }
 

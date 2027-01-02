@@ -8,6 +8,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { BULB_POINTS, MEMORIES, STRIP_READY_FRAC } from "./vintage-art";
+import type { CinematicPhoto } from "../../types";
 import {
   COLLECT_MS,
   FEED_MS,
@@ -23,6 +24,9 @@ interface VintageFallbackProps {
   count: VintageCount;
   viewIndex: number;
   onCollected: () => void;
+  photos?: readonly CinematicPhoto[];
+  footer?: string;
+  smileLabel?: string;
 }
 
 interface StripDrag {
@@ -61,6 +65,9 @@ export default function VintageFallback({
   count,
   viewIndex,
   onCollected,
+  photos = MEMORIES,
+  footer = "a little memory, kept forever",
+  smileLabel = "Smile!",
 }: VintageFallbackProps) {
   const [pull, setPull] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -153,7 +160,8 @@ export default function VintageFallback({
     }
   }
 
-  const currentMemory = MEMORIES[viewIndex] ?? MEMORIES[0];
+  const memories = photos.length > 0 ? photos : MEMORIES;
+  const currentMemory = memories[viewIndex] ?? memories[0];
   const isCounting = phase === "counting";
   const isPressing = phase === "counting" || phase === "feeding";
 
@@ -182,7 +190,7 @@ export default function VintageFallback({
                     count === "smile" ? styles.fbCountWord : ""
                   }`}
                 >
-                  {count === "smile" ? "Smile!" : count}
+                  {count === "smile" ? smileLabel : count}
                 </span>
               )}
               <span className={styles.fbDots}>
@@ -235,8 +243,8 @@ export default function VintageFallback({
             <span>WISHBOOTH</span>
             <i className={styles.fbStar} />
           </div>
-          {MEMORIES.map((memory) => (
-            <figure key={memory.src} className={styles.fbFrame}>
+          {memories.map((memory, index) => (
+            <figure key={`${memory.src}-${index}`} className={styles.fbFrame}>
               <img
                 src={memory.src}
                 alt=""
@@ -248,7 +256,7 @@ export default function VintageFallback({
           ))}
           <div className={styles.fbStripFoot}>
             <span className={styles.fbFootRule} />
-            a little memory, kept forever
+            {footer}
           </div>
         </div>
       </div>

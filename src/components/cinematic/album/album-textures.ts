@@ -1,3 +1,5 @@
+import type { AlbumContent, CinematicPhoto } from "../types";
+
 export const ALBUM_PALETTE = {
   ivory: "#FFF8ED",
   rose: "#C78391",
@@ -27,7 +29,15 @@ export const ALBUM_PHOTOS = [
     note: "today & every day",
     alt: "Shiny pink and gold balloons clustered together",
   },
-] as const;
+] as const satisfies readonly CinematicPhoto[];
+
+export const SAMPLE_ALBUM_CONTENT: AlbumContent = {
+  photos: ALBUM_PHOTOS,
+  coverTitle: "For You",
+  coverSubtitle: "a little album of us",
+  closingTitle: "Always,\nalways you.",
+  closingNote: "Here's to more moments worth keeping.",
+};
 
 const SERIF = '"Playfair Display", "Masterpiece Uni Serif", Georgia, serif';
 const SCRIPT = '"Dancing Script", "Masterpiece Uni Serif", "Segoe Script", cursive';
@@ -282,8 +292,8 @@ function drawPhotoPrint(
   ctx: CanvasRenderingContext2D,
   index: number,
   image: HTMLImageElement | null,
+  photo: CinematicPhoto,
 ): void {
-  const photo = ALBUM_PHOTOS[index];
   const W = PAGE_TEX_W;
   const H = PAGE_TEX_H;
   const rotations = [-0.034, 0.028, -0.024];
@@ -319,7 +329,23 @@ function drawPhotoPrint(
   ctx.rect(ix, iy, size, size);
   ctx.clip();
   if (image && image.complete && image.naturalWidth > 0) {
-    ctx.drawImage(image, ix, iy, size, size);
+    const iw = image.naturalWidth;
+    const ih = image.naturalHeight;
+    const scale = Math.max(size / iw, size / ih);
+    const sw = size / scale;
+    const sh = size / scale;
+    const focus = Math.min(1, Math.max(0, photo.focus ?? 0.5));
+    ctx.drawImage(
+      image,
+      (iw - sw) * focus,
+      (ih - sh) * focus,
+      sw,
+      sh,
+      ix,
+      iy,
+      size,
+      size,
+    );
   } else {
     const placeholder = ctx.createLinearGradient(ix, iy, ix + size, iy + size);
     placeholder.addColorStop(0, "#f8e2e5");
@@ -374,7 +400,7 @@ function drawPhotoPrint(
   );
 
   // Handwritten note below the print, plus a small gold flourish.
-  drawFittedText(ctx, photo.note, cx, H * 0.744, {
+  drawFittedText(ctx, photo.note ?? "", cx, H * 0.744, {
     size: 44,
     weight: 400,
     family: SCRIPT,
@@ -390,7 +416,9 @@ function drawPhotoPrint(
   drawPageNumber(ctx, index + 1);
 }
 
-export function drawCoverTexture(): HTMLCanvasElement {
+export function drawCoverTexture(
+  content: AlbumContent = SAMPLE_ALBUM_CONTENT,
+): HTMLCanvasElement {
   const canvas = createCanvas();
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
@@ -504,7 +532,7 @@ export function drawCoverTexture(): HTMLCanvasElement {
   ctx.fillStyle = ALBUM_PALETTE.gold;
   ctx.fill();
 
-  drawFittedText(ctx, "For You", 0, -28, {
+  drawFittedText(ctx, content.coverTitle, 0, -28, {
     size: 126,
     weight: 600,
     family: SERIF,
@@ -527,7 +555,7 @@ export function drawCoverTexture(): HTMLCanvasElement {
   ctx.fillRect(-5.5, -5.5, 11, 11);
   ctx.restore();
 
-  drawFittedText(ctx, "a little album of us", 0, 110, {
+  drawFittedText(ctx, content.coverSubtitle, 0, 110, {
     size: 54,
     weight: 700,
     family: SCRIPT,
@@ -613,18 +641,21 @@ export function drawPhotoTexture(
   index: number,
   gutter: "left" | "right",
   image: HTMLImageElement | null,
+  content: AlbumContent = SAMPLE_ALBUM_CONTENT,
 ): HTMLCanvasElement {
   const canvas = createCanvas();
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   paintPaper(ctx);
   paintGutter(ctx, gutter);
-  drawPhotoPrint(ctx, index, image);
+  const photo = content.photos[index] ?? content.photos[0];
+  if (photo) drawPhotoPrint(ctx, index, image, photo);
   return canvas;
 }
 
 export function drawClosingTexture(
   gutter: "left" | "right",
+  content: AlbumContent = SAMPLE_ALBUM_CONTENT,
 ): HTMLCanvasElement {
   const canvas = createCanvas();
   const ctx = canvas.getContext("2d");
@@ -654,19 +685,21 @@ export function drawClosingTexture(
     ctx.restore();
   }
 
-  drawFittedText(ctx, "Always,", W / 2, H * 0.35, {
-    size: 118,
-    weight: 700,
-    family: SCRIPT,
-    color: ALBUM_PALETTE.ink,
-    maxWidth: W - 200,
-  });
-  drawFittedText(ctx, "always you.", W / 2, H * 0.456, {
-    size: 118,
-    weight: 700,
-    family: SCRIPT,
-    color: ALBUM_PALETTE.ink,
-    maxWidth: W - 180,
+  const closingLines = content.closingTitle
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+  const lineGap = H * 0.106;
+  const firstLineY = H * 0.405 - ((closingLines.length - 1) * lineGap) / 2;
+  closingLines.forEach((line, index) => {
+    drawFittedText(ctx, line, W / 2, firstLineY + index * lineGap, {
+      size: 118,
+      weight: 700,
+      family: SCRIPT,
+      color: ALBUM_PALETTE.ink,
+      maxWidth: W - 190,
+    });
   });
 
   // Gold flourish with a small rose heart.
@@ -683,13 +716,15 @@ export function drawClosingTexture(
   ctx.fillStyle = ALBUM_PALETTE.rose;
   ctx.fill();
 
-  drawFittedText(ctx, "Here's to more moments worth keeping.", W / 2, H * 0.615, {
-    size: 42,
-    weight: 400,
-    family: SCRIPT,
-    color: INK_SOFT,
-    maxWidth: W - 190,
-  });
+  if (content.closingNote) {
+    drawFittedText(ctx, content.closingNote, W / 2, H * 0.615, {
+      size: 42,
+      weight: 400,
+      family: SCRIPT,
+      color: INK_SOFT,
+      maxWidth: W - 190,
+    });
+  }
 
   // Dusty-rose wax seal with an embossed gold heart.
   const sealX = W / 2;

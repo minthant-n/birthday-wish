@@ -293,76 +293,6 @@
   }
 }
 
-.message-modal-wrapper {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  width: 100%;
-  padding: calc(env(safe-area-inset-top) + 4rem) 1rem
-    calc(env(safe-area-inset-bottom) + 5.5rem);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-
-  > :first-child {
-    margin-top: auto;
-  }
-
-  > :last-child {
-    margin-bottom: auto;
-  }
-
-  &::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: color-mix(in srgb, var(--cream) 40%, transparent);
-    backdrop-filter: blur(4px);
-    z-index: -1;
-    animation: fadeIn 0.5s ease-out;
-  }
-}
-
-.message-box {
-  max-width: 420px;
-  width: 100%;
-  min-height: 7rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 16px;
-  backdrop-filter: blur(8px);
-  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
-  animation: fadeUp 0.6s ease-out;
-}
-
-.typewriter-text {
-  width: 100%;
-  font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--rose);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-
-.cursor {
-  animation: blink 0.8s step-end infinite;
-  color: var(--gold);
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 .video-wrapper {
   width: 100%;
   max-width: 420px;
@@ -431,11 +361,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor,
   .lily-drop,
   .tap-reveal,
-  .message-modal-wrapper::before,
-  .message-box,
   .video-wrapper {
     animation: none;
   }
@@ -451,5 +378,67 @@
 
   .cursor {
     opacity: 1;
+  }
+}
+
+/* Cinematic recipient scenes own the full viewport and their controls. */
+.wish-page--cinematic {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  justify-content: stretch;
+  background: #fff8ed;
+}
+
+.cinematic-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cinematic-progress {
+  position: fixed;
+  z-index: 80;
+  top: max(6px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cinematic-progress .journey-progress {
+  margin-bottom: 0;
+  gap: 0.22rem;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+
+.cinematic-progress .journey-progress__label {
+  color: var(--rose);
+  font-size: 0.82rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.cinematic-loading {
+  width: 34px;
+  height: 34px;
+  margin: auto;
+  border-radius: 50%;
+  border: 2px solid rgba(197, 161, 106, 0.32);
+  border-top-color: #c5a16a;
+  animation: cinematic-spin 0.9s linear infinite;
+}
+
+@keyframes cinematic-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-loading {
+    animation: none;
   }
 }

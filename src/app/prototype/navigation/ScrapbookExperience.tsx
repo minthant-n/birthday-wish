@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Album from "../album/Album";
+import Album from "../../../components/cinematic/album/Album";
 import LetterView from "./LetterView";
 
 export default function ScrapbookExperience() {

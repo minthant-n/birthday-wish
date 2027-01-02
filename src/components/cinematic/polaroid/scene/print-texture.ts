@@ -17,7 +17,8 @@ const GOLD = "rgba(197, 161, 106, 0.88)";
 
 export interface PrintFaceCopy {
   caption: string;
-  note: string;
+  note?: string;
+  focus?: number;
 }
 
 function seededRandom(seed: number): () => number {
@@ -136,7 +137,8 @@ export function drawPrintFace(
     const scale = Math.max(size / iw, size / ih);
     const sw = size / scale;
     const sh = size / scale;
-    ctx.drawImage(image, (iw - sw) / 2, (ih - sh) / 2, sw, sh, pad, pad, size, size);
+    const focus = Math.min(1, Math.max(0, photo.focus ?? 0.5));
+    ctx.drawImage(image, (iw - sw) * focus, (ih - sh) * focus, sw, sh, pad, pad, size, size);
   } else {
     const placeholder = ctx.createLinearGradient(pad, pad, pad + size, pad + size);
     placeholder.addColorStop(0, "#fbe7e3");
@@ -182,20 +184,24 @@ export function drawPrintFace(
   ctx.strokeRect(pad + 2.8, pad + 2.8, size - 5.6, size - 5.6);
 
   // Handwritten caption and note.
-  drawFittedText(ctx, photo.caption, W / 2, 516, {
-    size: 46,
-    weight: 700,
-    family: SCRIPT,
-    color: INK,
-    maxWidth: 372,
-  });
-  drawFittedText(ctx, photo.note, W / 2, 559, {
-    size: 30,
-    weight: 400,
-    family: SCRIPT,
-    color: INK_SOFT,
-    maxWidth: 332,
-  });
+  if (photo.caption) {
+    drawFittedText(ctx, photo.caption, W / 2, 516, {
+      size: 46,
+      weight: 700,
+      family: SCRIPT,
+      color: INK,
+      maxWidth: 372,
+    });
+  }
+  if (photo.note) {
+    drawFittedText(ctx, photo.note, W / 2, 559, {
+      size: 30,
+      weight: 400,
+      family: SCRIPT,
+      color: INK_SOFT,
+      maxWidth: 332,
+    });
+  }
 
   // Tiny gold rule with a rose heart.
   const oy = 590;

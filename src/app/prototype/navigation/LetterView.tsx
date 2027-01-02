@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 // Load the letter engine only when the visitor asks for it.
-const Letter = dynamic(() => import("../letter/Letter"), {
+const Letter = dynamic(() => import("../../../components/cinematic/letter/Letter"), {
   ssr: false,
   loading: () => (
     <div className="proto-letter-loading" role="status">

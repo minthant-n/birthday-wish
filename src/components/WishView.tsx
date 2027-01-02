@@ -2,16 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
+import dynamic from "next/dynamic";
 import confetti from "canvas-confetti";
 import { useReducedMotion } from "framer-motion";
 import FriendWishes from "./FriendWishes";
 import BloomingFlower from "./BloomingFlower";
 import JourneyProgress from "./JourneyProgress";
 import JourneyNav from "./JourneyNav";
-import VintageBooth from "./VintageBooth";
-import PolaroidBooth from "./PolaroidBooth";
-import ScrapbookBooth from "./ScrapbookBooth";
 import { BOOTH_COPY, boothExperienceTitle } from "../lib/booth/copy";
+import {
+  albumDataFor,
+  cinematicPhotos,
+  letterBlocksFor,
+  letterLabelsFor,
+  polaroidLabelsFor,
+  vintageLabelsFor,
+} from "./cinematic/wish-data";
 import { activeBooth } from "../lib/booth/settings";
 import type { Wish } from "../lib/types";
 import type { VibeColors, VibeCopy } from "../lib/vibes";
@@ -24,8 +30,24 @@ import {
   resolveSongUrl,
   type JourneyState,
 } from "../lib/journey";
-import { splitGraphemes } from "../lib/text";
 import "./Wish.scss";
+
+const CinematicAlbum = dynamic(() => import("./cinematic/album/Album"), {
+  ssr: false,
+  loading: () => <div className="cinematic-loading" aria-hidden="true" />,
+});
+const CinematicVintage = dynamic(
+  () => import("./cinematic/vintage/scene/Vintage"),
+  { ssr: false, loading: () => <div className="cinematic-loading" aria-hidden="true" /> },
+);
+const CinematicPolaroid = dynamic(
+  () => import("./cinematic/polaroid/scene/Polaroid"),
+  { ssr: false, loading: () => <div className="cinematic-loading" aria-hidden="true" /> },
+);
+const CinematicLetter = dynamic(() => import("./cinematic/letter/Letter"), {
+  ssr: false,
+  loading: () => <div className="cinematic-loading" aria-hidden="true" />,
+});
 
 function LilyDrop({ delay = 0, size = 28 }: { delay?: number; size?: number }) {
   return (
@@ -67,69 +89,6 @@ function burstConfetti(
   });
 }
 
-function TypewriterText({
-  text,
-  locale,
-  instant,
-  onDone,
-}: {
-  text: string;
-  locale: string;
-  instant: boolean;
-  onDone: () => void;
-}) {
-  const reduceMotion = useReducedMotion();
-  const [instantAtMount] = useState(() => instant);
-  const skip = instantAtMount || !!reduceMotion;
-  const graphemes = useMemo(() => splitGraphemes(text, locale), [text, locale]);
-  const [count, setCount] = useState(skip ? graphemes.length : 0);
-  const doneRef = useRef(false);
-
-  useEffect(() => {
-    if (doneRef.current) return;
-    if (skip) {
-      const timer = window.setTimeout(() => {
-        if (doneRef.current) return;
-        doneRef.current = true;
-        setCount(graphemes.length);
-        onDone();
-      }, 0);
-      return () => window.clearTimeout(timer);
-    }
-    if (graphemes.length === 0) {
-      doneRef.current = true;
-      onDone();
-      return;
-    }
-    let i = 0;
-    const interval = window.setInterval(() => {
-      i += 1;
-      setCount(i);
-      if (i >= graphemes.length) {
-        window.clearInterval(interval);
-        if (!doneRef.current) {
-          doneRef.current = true;
-          onDone();
-        }
-      }
-    }, 35);
-
-    return () => window.clearInterval(interval);
-  }, [graphemes, skip, onDone]);
-
-  const displayedText = graphemes.slice(0, count).join("");
-
-  return (
-    <p className="typewriter-text">
-      <span aria-hidden="true">
-        {displayedText}
-        {count < graphemes.length && <span className="cursor">|</span>}
-      </span>
-      <span className="sr-only">{text}</span>
-    </p>
-  );
-}
-
 interface WishViewProps {
   wish: Wish;
   copy: VibeCopy;
@@ -153,15 +112,12 @@ export default function WishView({
   const [journey, setJourney] = useState<JourneyState>(() =>
     initialJourneyState(wish),
   );
-  const [typedPara, setTypedPara] = useState(-1);
-  const [completedParas, setCompletedParas] = useState(0);
   const startedRef = useRef(false);
   const pageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion();
 
   const photos = wish.photos;
-  const paragraphs = wish.messageParagraphs;
   const friendsWishes = wish.friendsWishes ?? [];
   const hasFriends = friendsWishes.length > 0;
   const hasSong = Boolean(resolveSongUrl(wish));
@@ -169,16 +125,44 @@ export default function WishView({
   const booth = useMemo(() => activeBooth(wish), [wish]);
   const boothCopy = BOOTH_COPY[wish.language] ?? BOOTH_COPY.en;
   const experience = booth?.experience ?? "vintage";
-  const BoothExperience =
-    experience === "polaroid"
-      ? PolaroidBooth
-      : experience === "scrapbook"
-        ? ScrapbookBooth
-        : VintageBooth;
-  const paraTypingDone =
-    !!reduceMotion ||
-    journey.paragraph < completedParas ||
-    typedPara === journey.paragraph;
+  const cinematicPhotosForWish = useMemo(
+    () =>
+      booth
+        ? cinematicPhotos(wish.photos, booth, wish.language, copy)
+        : [],
+    [booth, wish.photos, wish.language, copy],
+  );
+  const albumData = useMemo(
+    () =>
+      booth
+        ? albumDataFor(
+            cinematicPhotosForWish,
+            booth,
+            wish.language,
+            wish.recipientName,
+          )
+        : null,
+    [booth, cinematicPhotosForWish, wish.language, wish.recipientName],
+  );
+  const vintageLabels = useMemo(
+    () => vintageLabelsFor(wish.language),
+    [wish.language],
+  );
+  const polaroidLabels = useMemo(
+    () => polaroidLabelsFor(wish.language),
+    [wish.language],
+  );
+  const letterBlocks = useMemo(
+    () => letterBlocksFor(wish.messageParagraphs, wish.senderName),
+    [wish.messageParagraphs, wish.senderName],
+  );
+  const letterLabels = useMemo(
+    () => letterLabelsFor(wish.language, wish.recipientName),
+    [wish.language, wish.recipientName],
+  );
+  const hasCinematicBooth = journey.part === "photos" && Boolean(booth);
+  const hasCinematicLetter = journey.part === "letter";
+  const cinematicActive = hasCinematicBooth || hasCinematicLetter;
 
   const partIndex = Math.max(0, parts.indexOf(journey.part));
   const backState = useMemo(() => journeyBack(wish, journey), [wish, journey]);
@@ -186,7 +170,7 @@ export default function WishView({
   const canNext =
     journeyNext(wish, journey) !== journey &&
     !(journey.part === "photos" && booth && !allPhotosShown) &&
-    (journey.part !== "letter" || paraTypingDone);
+    journey.part !== "letter";
 
   useEffect(() => {
     if (!active || startedRef.current) return;
@@ -211,25 +195,38 @@ export default function WishView({
     };
   }, [active, journey.part]);
 
-  const handleTypingDone = useCallback(() => {
-    setTypedPara(journey.paragraph);
-    setCompletedParas((done) => Math.max(done, journey.paragraph + 1));
-  }, [journey.paragraph]);
-
   const goNext = useCallback(() => {
-    setJourney((previous) => journeyNext(wish, previous));
+    setJourney((previous) => {
+      let next = previous;
+      // The cinematic letter shows the whole message on one sheet, so skip
+      // the paragraph-by-paragraph states of the legacy journey.
+      while (next.part === "letter") {
+        const candidate = journeyNext(wish, next);
+        if (candidate === next) break;
+        next = candidate;
+      }
+      return next === previous ? journeyNext(wish, previous) : next;
+    });
   }, [wish]);
 
   const handleBoothComplete = useCallback(() => {
     setJourney((previous) => journeyNext(wish, previous));
   }, [wish]);
 
-  const skipBooth = useCallback(() => {
+  const readLetterFromBooth = useCallback(() => {
     setJourney((previous) => journeySkipPhotos(wish, previous));
   }, [wish]);
 
   const goBack = useCallback(() => {
-    setJourney((previous) => journeyBack(wish, previous));
+    setJourney((previous) => {
+      let back = previous;
+      while (back.part === "letter") {
+        const candidate = journeyBack(wish, back);
+        if (candidate === back) break;
+        back = candidate;
+      }
+      return back === previous ? journeyBack(wish, previous) : back;
+    });
   }, [wish]);
 
   const handleRevealPhoto = useCallback(
@@ -257,7 +254,7 @@ export default function WishView({
         ? copy.memoriesComplete
         : `${journey.photoRevealed + 1} / ${photos.length} ${copy.memoriesUnit}`;
   } else if (journey.part === "letter") {
-    progressLabel = `${copy.letterWord} ${journey.paragraph + 1} / ${paragraphs.length}`;
+    progressLabel = copy.letterWord;
   } else if (journey.part === "friends") {
     progressLabel = copy.friendsProgress;
   } else if (journey.part === "clip") {
@@ -269,23 +266,54 @@ export default function WishView({
   }
 
   return (
-    <div className="page wish-page" ref={pageRef}>
-      <JourneyProgress
-        total={parts.length}
-        current={partIndex}
-        label={progressLabel}
-      />
-
-      {journey.part === "photos" && booth && (
-        <BoothExperience
-          photos={photos}
-          booth={booth}
-          copy={boothCopy}
-          completed={allPhotosShown}
-          onComplete={handleBoothComplete}
-          onSkip={skipBooth}
-          skipLabel={copy.readLetter}
+    <div
+      className={`page wish-page${cinematicActive ? " wish-page--cinematic" : ""}`}
+      ref={pageRef}
+    >
+      {cinematicActive ? (
+        <div className="cinematic-progress">
+          <JourneyProgress
+            total={parts.length}
+            current={partIndex}
+            label={progressLabel}
+          />
+        </div>
+      ) : (
+        <JourneyProgress
+          total={parts.length}
+          current={partIndex}
+          label={progressLabel}
         />
+      )}
+
+      {active && hasCinematicBooth && booth && (
+        <div className="cinematic-stage">
+          {experience === "polaroid" ? (
+            <CinematicPolaroid
+              photos={cinematicPhotosForWish}
+              labels={polaroidLabels}
+              completed={allPhotosShown}
+              onComplete={handleBoothComplete}
+              onRead={readLetterFromBooth}
+            />
+          ) : experience === "scrapbook" && albumData ? (
+            <CinematicAlbum
+              content={albumData.content}
+              labels={albumData.labels}
+              completed={allPhotosShown}
+              onComplete={handleBoothComplete}
+              onRead={readLetterFromBooth}
+            />
+          ) : (
+            <CinematicVintage
+              photos={cinematicPhotosForWish}
+              labels={vintageLabels}
+              completed={allPhotosShown}
+              onComplete={handleBoothComplete}
+              onRead={readLetterFromBooth}
+            />
+          )}
+        </div>
       )}
 
       {journey.part === "photos" && !booth && (
@@ -334,17 +362,15 @@ export default function WishView({
         </>
       )}
 
-      {journey.part === "letter" && (
-        <div className="message-modal-wrapper">
-          <div className="message-box">
-            <TypewriterText
-              key={journey.paragraph}
-              text={paragraphs[journey.paragraph] ?? ""}
-              locale={wish.language}
-              instant={journey.paragraph < completedParas}
-              onDone={handleTypingDone}
-            />
-          </div>
+      {active && hasCinematicLetter && (
+        <div className="cinematic-stage">
+          <CinematicLetter
+            locale={wish.language}
+            blocks={letterBlocks}
+            labels={letterLabels}
+            onBack={canBack ? goBack : undefined}
+            onContinue={goNext}
+          />
         </div>
       )}
 
@@ -386,7 +412,7 @@ export default function WishView({
         />
       )}
 
-      {journey.part !== "flower" && (
+      {journey.part !== "flower" && !cinematicActive && (
         <JourneyNav
           backLabel={copy.back}
           nextLabel={copy.next}

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -18,12 +19,18 @@ import {
   type PolaroidHandle,
 } from "./scene";
 import styles from "./Polaroid.module.scss";
+import { getCinematicCopy } from "../../copy";
+import {
+  formatCinematicTemplate,
+  type CinematicPhoto,
+  type PolaroidLabels,
+} from "../../types";
 
 type Phase = "idle" | "exposing" | "developing" | "ready" | "complete";
 type EngineMode = "pending" | "webgl" | "fallback";
 type StyleVars = CSSProperties & Record<`--${string}`, string | number>;
 
-const PHOTO_COUNT = ALBUM_PHOTOS.length;
+const PHOTO_COUNT = 3;
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
 const TAP_MOVE_PX = 8;
 /** Swallows carried-over taps while the primary action changes after developing. */
@@ -232,14 +239,32 @@ interface FallbackDrag {
   lastRevT: number;
 }
 
-export default function Polaroid({ onRead }: { onRead: () => void }) {
+export interface PolaroidProps {
+  onRead?: () => void;
+  onComplete?: () => void;
+  completed?: boolean;
+  photos?: readonly CinematicPhoto[];
+  labels?: PolaroidLabels;
+}
+
+export default function Polaroid({
+  onRead,
+  onComplete,
+  completed = false,
+  photos = ALBUM_PHOTOS,
+  labels = getCinematicCopy("en").polaroid,
+}: PolaroidProps = {}) {
   const uid = useId();
   const reduced = usePrefersReducedMotion();
+  const memories = useMemo(() => photos.slice(0, PHOTO_COUNT), [photos]);
+  const initialCompletedRef = useRef(completed);
 
   const [mode, setMode] = useState<EngineMode>("pending");
-  const [status, setStatus] = useState<Phase>("idle");
-  const [index, setIndex] = useState(0);
-  const [developed, setDeveloped] = useState(0);
+  const [status, setStatus] = useState<Phase>(
+    completed ? "complete" : "idle",
+  );
+  const [index, setIndex] = useState(completed ? PHOTO_COUNT - 1 : 0);
+  const [developed, setDeveloped] = useState(completed ? PHOTO_COUNT : 0);
   const [inspected, setInspected] = useState<number | null>(null);
   const [flashKey, setFlashKey] = useState(0);
 
@@ -252,6 +277,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
   const meterFillRef = useRef<HTMLSpanElement>(null);
   const progressRef = useRef(0);
   const actionGuardUntilRef = useRef(0);
+  const notifiedRef = useRef(completed);
 
   const fbSceneRef = useRef<HTMLDivElement>(null);
   const fbDragRef = useRef<FallbackDrag | null>(null);
@@ -345,6 +371,12 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
     callbacksRef.current = { onTap: handleCanvasTap, onAgitate: addBoost };
   }, [handleCanvasTap, addBoost]);
 
+  useEffect(() => {
+    if (status !== "complete" || notifiedRef.current) return;
+    notifiedRef.current = true;
+    onComplete?.();
+  }, [status, onComplete]);
+
   /* ---------- engine mount ---------- */
 
   useEffect(() => {
@@ -356,6 +388,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
     try {
       handle = createPolaroidScene(host, stage, {
         reduced: reducedRef.current,
+        photos: memories,
         callbacks: {
           onTap: (i) => callbacksRef.current.onTap(i),
           onAgitate: (delta) => callbacksRef.current.onAgitate(delta),
@@ -376,13 +409,14 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
       return;
     }
     engineRef.current = handle;
+    if (initialCompletedRef.current) handle.showCompleted();
     setMode("webgl");
     return () => {
       cancelled = true;
       engineRef.current = null;
       handle?.dispose();
     };
-  }, []);
+  }, [memories]);
 
   /* ---------- reduced motion sync ---------- */
 
@@ -481,6 +515,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
   }, [updateMeter]);
 
   const replay = useCallback(() => {
+    notifiedRef.current = false;
     engineRef.current?.replay();
     progressRef.current = 0;
     updateMeter(0);
@@ -521,7 +556,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
     } else if (s.status === "developing") {
       addBoost(0.07);
     } else if (s.status === "complete") {
-      onRead();
+      onRead?.();
     }
   }, [addBoost, onRead, takePhoto]);
 
@@ -631,38 +666,56 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
   let statusText: string;
   let hintText: string;
   if (inspected !== null) {
-    statusText = `Photo ${inspected + 1}: ${ALBUM_PHOTOS[inspected].caption}`;
-    hintText = "Tap anywhere or press Back to return.";
+    statusText = formatCinematicTemplate(labels.statusInspect, {
+      n: inspected + 1,
+      caption: memories[inspected]?.caption ?? "",
+    });
+    hintText = labels.hintInspect;
   } else if (status === "idle") {
-    statusText = "Ready for the first photo";
-    hintText = "Press the shutter and watch it develop.";
+    statusText = labels.statusIdle;
+    hintText = labels.hintIdle;
   } else if (status === "exposing") {
-    statusText = `Photo ${index + 1} of ${PHOTO_COUNT} — say cheese…`;
-    hintText = "Hold still while the camera wakes up.";
+    statusText = formatCinematicTemplate(labels.statusExposing, {
+      n: index + 1,
+      total: PHOTO_COUNT,
+    });
+    hintText = labels.hintExposing;
   } else if (status === "developing") {
-    statusText = `Developing photo ${index + 1} of ${PHOTO_COUNT}`;
-    hintText = "Drag, shake, or tap to help it develop.";
+    statusText = formatCinematicTemplate(labels.statusDeveloping, {
+      n: index + 1,
+      total: PHOTO_COUNT,
+    });
+    hintText = labels.hintDeveloping;
   } else if (status === "ready") {
-    statusText = `Photo ${developed} of ${PHOTO_COUNT} is ready`;
-    hintText = "Tap the print to look closer, or take the next photo.";
+    statusText = formatCinematicTemplate(labels.statusReady, {
+      n: developed,
+      total: PHOTO_COUNT,
+    });
+    hintText = labels.hintReady;
   } else {
-    statusText = "All three photos are ready";
-    hintText = "Tap a photo to look closer, or read the letter.";
+    statusText = labels.statusComplete;
+    hintText = labels.hintComplete;
   }
 
   let primaryLabel: string;
   if (inspected !== null) {
-    primaryLabel = "Back to photos";
+    primaryLabel = labels.backToPhotos;
   } else if (status === "idle") {
-    primaryLabel = `Take photo 1 of ${PHOTO_COUNT}`;
+    primaryLabel = formatCinematicTemplate(labels.takePhoto, {
+      n: 1,
+      total: PHOTO_COUNT,
+    });
   } else if (status === "exposing") {
-    primaryLabel = "Taking photo…";
+    primaryLabel = labels.takingPhoto;
   } else if (status === "developing") {
-    primaryLabel = "Help it develop";
+    primaryLabel = labels.helpDevelop;
   } else if (status === "ready") {
-    primaryLabel = `Take photo ${Math.min(developed + 1, PHOTO_COUNT)} of ${PHOTO_COUNT}`;
+    primaryLabel = formatCinematicTemplate(labels.takePhoto, {
+      n: Math.min(developed + 1, PHOTO_COUNT),
+      total: PHOTO_COUNT,
+    });
   } else {
-    primaryLabel = "Read letter";
+    primaryLabel = labels.read;
   }
 
   const primaryIcon =
@@ -678,7 +731,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
 
   /* ---------- fallback prints ---------- */
 
-  const fbPrints = ALBUM_PHOTOS.map((photo, i) => {
+  const fbPrints = memories.map((photo, i) => {
     const active =
       i === index && (status === "exposing" || status === "developing");
     const collected = i < developed;
@@ -705,7 +758,9 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
         </div>
         <figcaption className={styles.fbCaption}>
           <span className={styles.fbCaptionText}>{photo.caption}</span>
-          <span className={styles.fbNote}>{photo.note}</span>
+          {photo.note ? (
+            <span className={styles.fbNote}>{photo.note}</span>
+          ) : null}
         </figcaption>
       </figure>
     );
@@ -722,7 +777,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
       className={styles.polaroid}
       data-engine={mode}
       data-status={status}
-      aria-label="Polaroid photo scene"
+      aria-label={labels.aria}
       aria-describedby={`${uid}-instructions`}
     >
       <div className={styles.wall} aria-hidden="true" />
@@ -771,7 +826,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
           <div
             className={styles.controls}
             role="group"
-            aria-label="Polaroid controls"
+            aria-label={labels.controls}
           >
             <div className={styles.copy}>
               <p
@@ -793,7 +848,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
                 ref={meterRef}
                 className={styles.meter}
                 role="progressbar"
-                aria-label="Photo development"
+                aria-label={labels.progress}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={0}
@@ -821,7 +876,7 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
                   onClick={onReplayClick}
                 >
                   <ReplayIcon />
-                  <span>Replay</span>
+                  <span>{labels.replay}</span>
                 </button>
               )}
             </div>
@@ -829,18 +884,17 @@ export default function Polaroid({ onRead }: { onRead: () => void }) {
         </div>
       </div>
 
-      <h2 className={styles.srOnly}>Polaroid photos</h2>
+      <h2 className={styles.srOnly}>{labels.title}</h2>
       <p id={`${uid}-instructions`} className={styles.srOnly}>
-        Press the shutter button to take a photo. While a print develops, drag,
-        shake, or press Help it develop to speed it up. Tap a finished print, or
-        use the Back to photos button, to look closer. When all three photos are
-        ready, choose Replay or Read letter.
+        {labels.instructions}
       </p>
-      <ul className={styles.srOnly} aria-label="Photos in this scene">
-        {ALBUM_PHOTOS.map((photo, i) => (
-          <li key={photo.src}>
-            Photo {i + 1}: {photo.alt}. Caption: {photo.caption}. Note:{" "}
-            {photo.note}.
+      <ul className={styles.srOnly} aria-label={labels.photos}>
+        {memories.map((photo, i) => (
+          <li key={`${photo.src}-${i}`}>
+            {formatCinematicTemplate(labels.photoLine, {
+              n: i + 1,
+              caption: photo.caption || photo.alt,
+            })}
           </li>
         ))}
       </ul>

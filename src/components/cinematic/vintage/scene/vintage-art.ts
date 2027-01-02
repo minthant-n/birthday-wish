@@ -1,4 +1,5 @@
 import { ALBUM_PHOTOS } from "../../album/album-textures";
+import type { CinematicPhoto } from "../../types";
 
 /** Canvas textures shared by the WebGL booth and its DOM fallback styling. */
 export const MEMORIES = ALBUM_PHOTOS;
@@ -121,6 +122,7 @@ function drawCover(
   y: number,
   w: number,
   h: number,
+  focus = 0.5,
 ): void {
   if (image && image.complete && image.naturalWidth > 0) {
     const srcAspect = image.naturalWidth / image.naturalHeight;
@@ -129,12 +131,13 @@ function drawCover(
     let sy = 0;
     let sw = image.naturalWidth;
     let sh = image.naturalHeight;
+    const f = Math.min(1, Math.max(0, focus));
     if (srcAspect > boxAspect) {
       sw = image.naturalHeight * boxAspect;
-      sx = (image.naturalWidth - sw) / 2;
+      sx = (image.naturalWidth - sw) * f;
     } else {
       sh = image.naturalWidth / boxAspect;
-      sy = (image.naturalHeight - sh) / 2;
+      sy = (image.naturalHeight - sh) * f;
     }
     ctx.drawImage(image, sx, sy, sw, sh, x, y, w, h);
     return;
@@ -198,11 +201,12 @@ function drawPhotoFrame(
   y: number,
   w: number,
   h: number,
+  focus = 0.5,
 ): void {
   ctx.save();
   pathRoundRect(ctx, x, y, w, h, 7);
   ctx.clip();
-  drawCover(ctx, image, x, y, w, h);
+  drawCover(ctx, image, x, y, w, h, focus);
   drawFilmGrade(ctx, x, y, w, h);
   const border = ctx.createLinearGradient(x, y, x, y + h);
   border.addColorStop(0, "rgba(50, 22, 12, 0.30)");
@@ -274,6 +278,8 @@ function drawFitted(
 export function drawStripTexture(
   canvas: HTMLCanvasElement,
   images: ReadonlyArray<HTMLImageElement | null>,
+  photos: readonly CinematicPhoto[] = MEMORIES,
+  footer = "a little memory, kept forever",
 ): void {
   const W = STRIP_TEX_W;
   const H = STRIP_TEX_H;
@@ -315,9 +321,12 @@ export function drawStripTexture(
   // Three memory frames, with a clean paper gap between each block.
   for (let i = 0; i < 3; i++) {
     const top = 56 + i * 356;
-    drawPhotoFrame(ctx, images[i] ?? null, 26, top, 332, 296);
-    const caption = MEMORIES[i]?.caption ?? "";
-    drawFitted(ctx, caption, W / 2, top + 296 + 26, 31, 700, SCRIPT, "#5b3226", 318);
+    const photo = photos[i];
+    drawPhotoFrame(ctx, images[i] ?? null, 26, top, 332, 296, photo?.focus);
+    const caption = photo?.caption ?? "";
+    if (caption) {
+      drawFitted(ctx, caption, W / 2, top + 296 + 26, 31, 700, SCRIPT, "#5b3226", 318);
+    }
   }
 
   // Footer flourish.
@@ -337,7 +346,7 @@ export function drawStripTexture(
   ctx.restore();
   drawFitted(
     ctx,
-    "a little memory, kept forever",
+    footer,
     W / 2,
     1156,
     22,
@@ -379,6 +388,7 @@ export function drawViewfinderTexture(
   canvas: HTMLCanvasElement,
   images: ReadonlyArray<HTMLImageElement | null>,
   state: ViewfinderState,
+  photos: readonly CinematicPhoto[] = MEMORIES,
 ): void {
   const W = VIEW_TEX_W;
   const H = VIEW_TEX_H;
@@ -393,11 +403,11 @@ export function drawViewfinderTexture(
 
   const imageA = images[state.aIndex] ?? null;
   const imageB = images[state.bIndex] ?? null;
-  drawCover(ctx, imageA, 0, 0, W, H);
+  drawCover(ctx, imageA, 0, 0, W, H, photos[state.aIndex]?.focus);
   if (state.mix > 0.002 && state.bIndex !== state.aIndex) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, state.mix);
-    drawCover(ctx, imageB, 0, 0, W, H);
+    drawCover(ctx, imageB, 0, 0, W, H, photos[state.bIndex]?.focus);
     ctx.restore();
   }
   drawFilmGrade(ctx, 0, 0, W, H);

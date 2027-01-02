@@ -7,13 +7,15 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { ALBUM_PHOTOS } from "./album-textures";
+import { SAMPLE_ALBUM_CONTENT } from "./album-textures";
 import {
   createAlbumScene,
   type AlbumCorner,
   type AlbumHandle,
 } from "./album-engine";
 import styles from "./Album.module.scss";
+import { getCinematicCopy } from "../copy";
+import { formatCinematicTemplate, type AlbumContent, type AlbumLabels } from "../types";
 
 const WIDE_MAX_STAGE = 2;
 const NARROW_MAX_STAGE = 4;
@@ -23,57 +25,35 @@ interface StageCopy {
   status: string;
 }
 
-function getStageCopy(wide: boolean, stage: number): StageCopy {
-  if (wide) {
-    if (stage === 0) {
-      return {
-        hint: "Lift the corner to open",
-        status:
-          "Closed album cover. Press Open album, or drag the bottom-right cover corner to open it.",
-      };
-    }
-    if (stage === 1) {
-      return {
-        hint: "Turn the page by its corner",
-        status:
-          "Spread 1 of 2. Photo 1: Make a wish, my love. Photo 2: For you, always in bloom.",
-      };
-    }
+function getStageCopy(
+  wide: boolean,
+  stage: number,
+  labels: AlbumLabels,
+  hasRead: boolean,
+): StageCopy {
+  const max = wide ? WIDE_MAX_STAGE : NARROW_MAX_STAGE;
+  if (stage === 0) {
+    return { hint: labels.hintOpen, status: labels.statusOpen };
+  }
+  if (stage >= max) {
     return {
-      hint: "Replay to open the cover again",
-      status:
-        "Spread 2 of 2. Photo 3: Let's celebrate you. Closing note: Always, always you.",
+      hint: hasRead ? labels.hintRead : labels.hintDone,
+      status: labels.statusDone,
     };
   }
-
-  switch (stage) {
-    case 0:
-      return {
-        hint: "Lift the corner to open",
-        status:
-          "Closed album cover. Press Open album, or drag the bottom-right cover corner to open it.",
-      };
-    case 1:
-      return {
-        hint: "Turn the page by its corner",
-        status: "Page 1 of 4. Photo 1: Make a wish, my love.",
-      };
-    case 2:
-      return {
-        hint: "Turn the page by its corner",
-        status: "Page 2 of 4. Photo 2: For you, always in bloom.",
-      };
-    case 3:
-      return {
-        hint: "Turn the page by its corner",
-        status: "Page 3 of 4. Photo 3: Let's celebrate you.",
-      };
-    default:
-      return {
-        hint: "Replay to open the cover again",
-        status: "Page 4 of 4. Closing note: Always, always you.",
-      };
-  }
+  const progress = wide
+    ? formatCinematicTemplate(labels.progressSpread, {
+        n: stage,
+        total: WIDE_MAX_STAGE,
+      })
+    : formatCinematicTemplate(labels.progressPage, {
+        n: stage,
+        total: NARROW_MAX_STAGE,
+      });
+  return {
+    hint: labels.hintTurn,
+    status: `${progress} ${labels.statusTurn}`,
+  };
 }
 
 function photoIsRevealed(wide: boolean, stage: number, index: number): boolean {
@@ -198,7 +178,21 @@ function CornerFoldHint() {
   );
 }
 
-export default function Album() {
+export interface AlbumProps {
+  content?: AlbumContent;
+  labels?: AlbumLabels;
+  completed?: boolean;
+  onComplete?: () => void;
+  onRead?: () => void;
+}
+
+export default function Album({
+  content = SAMPLE_ALBUM_CONTENT,
+  labels = getCinematicCopy("en").album,
+  completed = false,
+  onComplete,
+  onRead,
+}: AlbumProps = {}) {
   const rootRef = useRef<HTMLElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<AlbumHandle | null>(null);
@@ -210,13 +204,22 @@ export default function Album() {
 
   const maxStage = wide ? WIDE_MAX_STAGE : NARROW_MAX_STAGE;
   const resolved = wide !== null && (ready || fallback);
-  const copy = getStageCopy(wide ?? false, stage);
+  const stageCopy = getStageCopy(wide ?? false, stage, labels, !!onRead);
   const atEnd = stage >= maxStage;
+  const photos = content.photos.slice(0, 3);
+  const initialCompletedRef = useRef(completed);
+  const notifiedRef = useRef(completed);
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 820px)");
     const apply = () => {
-      setStage(0);
+      setStage(
+        initialCompletedRef.current
+          ? query.matches
+            ? WIDE_MAX_STAGE
+            : NARROW_MAX_STAGE
+          : 0,
+      );
       setCorner(null);
       setWide(query.matches);
     };
@@ -237,33 +240,54 @@ export default function Album() {
     const initialReduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const handle = createAlbumScene(mount, wide, initialReduce, {
-      onStageChange: (nextStage) => {
-        if (!cancelled) setStage(nextStage);
+    const handle = createAlbumScene(
+      mount,
+      wide,
+      initialReduce,
+      {
+        onStageChange: (nextStage) => {
+          if (!cancelled) setStage(nextStage);
+        },
+        onCornerChange: (nextCorner) => {
+          if (!cancelled) setCorner(nextCorner);
+        },
+        onFailure: () => {
+          if (!cancelled) {
+            setCorner(null);
+            setFallback(true);
+          }
+        },
       },
-      onCornerChange: (nextCorner) => {
-        if (!cancelled) setCorner(nextCorner);
-      },
-      onFailure: () => {
-        if (!cancelled) {
-          setCorner(null);
-          setFallback(true);
-        }
-      },
-    });
+      content,
+    );
     if (!handle) {
       setCorner(null);
       setFallback(true);
       return;
     }
     engineRef.current = handle;
+    const initialStage = initialCompletedRef.current ? maxStage : 0;
+    handle.snapTo(initialStage);
+    setStage(initialStage);
     setReady(true);
     return () => {
       cancelled = true;
       engineRef.current = null;
       handle.destroy();
     };
-  }, [wide, fallback]);
+  }, [wide, fallback, content, maxStage]);
+
+  useEffect(() => {
+    if (!resolved) return;
+    if (!atEnd) {
+      notifiedRef.current = false;
+      return;
+    }
+    if (!notifiedRef.current) {
+      notifiedRef.current = true;
+      onComplete?.();
+    }
+  }, [atEnd, resolved, onComplete]);
 
   function perform(action: "next" | "prev" | "replay") {
     const handle = engineRef.current;
@@ -302,10 +326,12 @@ export default function Album() {
   }
 
   const nextLabel = atEnd
-    ? "The end"
+    ? onRead
+      ? labels.read
+      : labels.end
     : stage === 0
-      ? "Open album"
-      : "Turn page";
+      ? labels.open
+      : labels.next;
 
   const resolvedWide = wide ?? false;
 
@@ -313,7 +339,7 @@ export default function Album() {
     index: number,
     side: "left" | "right" | "single",
   ) {
-    const photo = ALBUM_PHOTOS[index];
+    const photo = photos[index];
     if (!photo) return null;
     return (
       <figure
@@ -331,7 +357,7 @@ export default function Album() {
           <img src={photo.src} alt={photo.alt} draggable={false} />
           <figcaption>{photo.caption}</figcaption>
         </div>
-        <p className={styles.note}>{photo.note}</p>
+        {photo.note ? <p className={styles.note}>{photo.note}</p> : null}
         <span className={styles.pageNumber} aria-hidden="true">
           {index + 1}
         </span>
@@ -352,18 +378,21 @@ export default function Album() {
       >
         <div className={styles.closingFrame}>
           <p className={styles.closingLine}>
-            Always,
-            <br />
-            always you.
+            {content.closingTitle.split("\n").map((line, index, lines) => (
+              <span key={index}>
+                {line}
+                {index < lines.length - 1 ? <br /> : null}
+              </span>
+            ))}
           </p>
           <div className={styles.flourish} aria-hidden="true">
             <span />
             <HeartIcon className={styles.flourishHeart} />
             <span />
           </div>
-          <p className={styles.closingNote}>
-            Here&apos;s to more moments worth keeping.
-          </p>
+          {content.closingNote ? (
+            <p className={styles.closingNote}>{content.closingNote}</p>
+          ) : null}
           <div className={styles.seal} aria-hidden="true">
             <HeartIcon className={styles.sealHeart} />
           </div>
@@ -383,9 +412,9 @@ export default function Album() {
             <div className={styles.coverFrame}>
               <div className={styles.coverLabel}>
                 <HeartIcon className={styles.coverHeart} />
-                <span className={styles.coverTitle}>For You</span>
+                <span className={styles.coverTitle}>{content.coverTitle}</span>
                 <span className={styles.coverRule} />
-                <span className={styles.coverSub}>a little album of us</span>
+                <span className={styles.coverSub}>{content.coverSubtitle}</span>
               </div>
             </div>
           </div>
@@ -441,7 +470,7 @@ export default function Album() {
       ref={rootRef}
       tabIndex={-1}
       className={styles.album}
-      aria-label="Keepsake album"
+      aria-label={labels.aria}
       onKeyDown={onKeyDown}
       onPointerDown={onRootPointerDown}
     >
@@ -483,12 +512,12 @@ export default function Album() {
       {resolved && (
         <div className={styles.dock}>
           <p className={styles.hint} aria-hidden="true">
-            {copy.hint}
+            {stageCopy.hint}
           </p>
           <div
             className={styles.controls}
             role="group"
-            aria-label="Album controls"
+            aria-label={labels.controls}
           >
             <button
               type="button"
@@ -497,11 +526,11 @@ export default function Album() {
               disabled={stage === 0}
             >
               <ChevronLeft />
-              <span>Back</span>
+              <span>{labels.back}</span>
             </button>
 
             <div className={styles.dots} aria-hidden="true">
-              {ALBUM_PHOTOS.map((photo, index) => (
+              {photos.map((photo, index) => (
                 <span
                   key={photo.src}
                   className={`${styles.dot} ${
@@ -516,11 +545,14 @@ export default function Album() {
             <button
               type="button"
               className={`${styles.control} ${styles.primary}`}
-              onClick={() => perform("next")}
-              disabled={atEnd}
+              onClick={() => {
+                if (atEnd) onRead?.();
+                else perform("next");
+              }}
+              disabled={atEnd && !onRead}
             >
               <span>{nextLabel}</span>
-              {!atEnd && <ChevronRight />}
+              {(!atEnd || !!onRead) && <ChevronRight />}
             </button>
 
             {stage > 0 && (
@@ -530,7 +562,7 @@ export default function Album() {
                 onClick={() => perform("replay")}
               >
                 <ReplayIcon />
-                <span>Replay</span>
+                <span>{labels.replay}</span>
               </button>
             )}
           </div>
@@ -539,19 +571,20 @@ export default function Album() {
 
       {resolved && (
         <p className={styles.srOnly} role="status" aria-live="polite">
-          {copy.status}
+          {stageCopy.status}
         </p>
       )}
 
       {resolved && !fallback && (
-        <ul className={styles.srOnly} aria-label="Album contents">
-          {ALBUM_PHOTOS.map((photo, index) => (
+        <ul className={styles.srOnly} aria-label={labels.contents}>
+          {photos.map((photo, index) => (
             <li key={photo.src}>
-              Photo {index + 1}: {photo.alt}. Handwritten caption:{" "}
-              {photo.caption}; note: {photo.note}.
+              {formatCinematicTemplate(labels.photoAlt, { n: index + 1 })}:{" "}
+              {photo.alt}. {photo.caption}
+              {photo.note ? ` — ${photo.note}` : ""}
             </li>
           ))}
-          <li>Closing note: Always, always you.</li>
+          <li>{content.closingTitle.replace(/\n/g, " ")}</li>
         </ul>
       )}
     </section>

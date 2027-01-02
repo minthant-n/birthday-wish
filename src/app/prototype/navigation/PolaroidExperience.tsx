@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import LetterView from "./LetterView";
-import Polaroid from "../polaroid/scene/Polaroid";
+import Polaroid from "../../../components/cinematic/polaroid/scene/Polaroid";
 
 export default function PolaroidExperience() {
   const [reading, setReading] = useState(false);

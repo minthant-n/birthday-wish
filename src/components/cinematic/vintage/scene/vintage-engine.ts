@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { CinematicPhoto } from "../../types";
 import {
   BULB_POINTS,
   MEMORIES,
@@ -24,6 +25,12 @@ export interface VintageCallbacks {
   onStartRequest: () => void;
   onCollected: () => void;
   onFailure: () => void;
+}
+
+export interface VintageSceneOptions {
+  photos?: readonly CinematicPhoto[];
+  stripFooter?: string;
+  smileLabel?: string;
 }
 
 export interface VintageHandle {
@@ -252,6 +259,7 @@ export function createVintageScene(
   safeEl: HTMLElement,
   reducedMotion: boolean,
   callbacks: VintageCallbacks,
+  options: VintageSceneOptions = {},
 ): VintageHandle | null {
   // Probe before constructing WebGLRenderer so unsupported devices stay quiet.
   const probe = document.createElement("canvas");
@@ -378,10 +386,14 @@ export function createVintageScene(
   envSourceTex.dispose();
 
   /* ---------- memory images ---------- */
-  const images: Array<HTMLImageElement | null> = MEMORIES.map(() => null);
-  const imageEls = MEMORIES.map((memory, index) => {
+  const photos = (options.photos ?? MEMORIES).slice(0, 3);
+  const stripFooter = options.stripFooter ?? "a little memory, kept forever";
+  const smileLabel = options.smileLabel ?? "Smile!";
+  const images: Array<HTMLImageElement | null> = photos.map(() => null);
+  const imageEls = photos.map((memory, index) => {
     const img = new Image();
     img.decoding = "async";
+    img.crossOrigin = "anonymous";
     img.onload = () => {
       if (destroyed) return;
       images[index] = img;
@@ -411,18 +423,18 @@ export function createVintageScene(
 
   function drawView(): void {
     if (destroyed) return;
-    drawViewfinderTexture(viewCanvas, images, view);
+    drawViewfinderTexture(viewCanvas, images, view, photos);
     viewTex.needsUpdate = true;
   }
 
   function redrawArt(): void {
-    drawStripTexture(stripCanvas, images);
+    drawStripTexture(stripCanvas, images, photos, stripFooter);
     stripTex.needsUpdate = true;
     drawSignTexture(signCanvas);
     signTex.needsUpdate = true;
     drawView();
   }
-  drawStripTexture(stripCanvas, images);
+  drawStripTexture(stripCanvas, images, photos, stripFooter);
   drawView();
 
   /* ---------- backdrop, table, booth ---------- */
@@ -1506,7 +1518,7 @@ export function createVintageScene(
       return;
     }
     const target = COUNT_INDEX[count];
-    const overlay = count === "smile" ? "Smile!" : count;
+    const overlay = count === "smile" ? smileLabel : count;
     const prev = view.bIndex;
     view.aIndex = prev;
     view.bIndex = target;

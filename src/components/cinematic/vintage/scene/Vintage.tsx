@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MEMORIES } from "./vintage-art";
 import {
   COUNT_STEP_MS,
@@ -13,9 +13,15 @@ import {
 } from "./vintage-engine";
 import VintageFallback from "./VintageFallback";
 import styles from "./Vintage.module.scss";
+import { getCinematicCopy } from "../../copy";
+import { formatCinematicTemplate, type CinematicPhoto, type VintageLabels } from "../../types";
 
 export interface VintageProps {
-  onRead: () => void;
+  onRead?: () => void;
+  onComplete?: () => void;
+  completed?: boolean;
+  photos?: readonly CinematicPhoto[];
+  labels?: VintageLabels;
 }
 
 function haptic(ms: number): void {
@@ -41,40 +47,57 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-function getHint(phase: VintagePhase, count: VintageCount): string {
-  if (phase === "idle") return "Three memories · one keepsake strip";
+function getHint(
+  phase: VintagePhase,
+  count: VintageCount,
+  labels: VintageLabels,
+): string {
+  if (phase === "idle") return labels.hintIdle;
   if (phase === "counting") {
-    return count === "smile" ? "Smile!" : "Look at the lens…";
+    return count === "smile" ? labels.hintSmile : labels.hintCounting;
   }
-  if (phase === "feeding") return "Hold still — printing your strip";
-  if (phase === "pull") return "Drag the strip down, or tap below";
-  return "Your strip is ready";
+  if (phase === "feeding") return labels.hintFeeding;
+  if (phase === "pull") return labels.hintPull;
+  return labels.hintDone;
 }
 
-function getScreenReaderStatus(phase: VintagePhase, count: VintageCount): string {
-  if (phase === "idle") {
-    return "Vintage photo booth, ready. Three memories will be printed on one keepsake strip.";
-  }
+function getScreenReaderStatus(
+  phase: VintagePhase,
+  count: VintageCount,
+  labels: VintageLabels,
+): string {
+  if (phase === "idle") return labels.statusIdle;
   if (phase === "counting") {
     return count === "smile"
-      ? "Smile! Taking the photos."
-      : `Countdown ${count ?? ""}. Look at the lens.`;
+      ? labels.statusSmile
+      : `${labels.statusCounting}${count ? ` ${count}` : ""}`;
   }
-  if (phase === "feeding") return "Printing your photo strip.";
-  if (phase === "pull") {
-    return "Your strip is out. Drag it down, or press Pull the strip.";
-  }
-  return "Your photo strip is ready. Read the letter, or replay the booth.";
+  if (phase === "feeding") return labels.statusFeeding;
+  if (phase === "pull") return labels.statusPull;
+  return labels.statusDone;
 }
 
-export default function Vintage({ onRead }: VintageProps) {
-  const [phase, setPhase] = useState<VintagePhase>("idle");
+export default function Vintage({
+  onRead,
+  onComplete,
+  completed = false,
+  photos = MEMORIES,
+  labels = getCinematicCopy("en").vintage,
+}: VintageProps = {}) {
+  const memories = useMemo(
+    () => (photos.length > 0 ? photos : MEMORIES),
+    [photos],
+  );
+  const [phase, setPhase] = useState<VintagePhase>(
+    completed ? "done" : "idle",
+  );
   const [count, setCount] = useState<VintageCount>(null);
   const [flashKey, setFlashKey] = useState(0);
   const [fallback, setFallback] = useState(false);
   const [booted, setBooted] = useState(false);
   const [viewIndex, setViewIndex] = useState(0);
   const [stripRun, setStripRun] = useState(0);
+  const notifiedRef = useRef(completed);
   const reduce = usePrefersReducedMotion();
 
   const mountRef = useRef<HTMLDivElement>(null);
@@ -124,6 +147,7 @@ export default function Vintage({ onRead }: VintageProps) {
   function replay() {
     if (phaseRef.current !== "done") return;
     haptic(6);
+    notifiedRef.current = false;
     setViewIndex(0);
     setCount(null);
     setPhase("idle");
@@ -131,8 +155,14 @@ export default function Vintage({ onRead }: VintageProps) {
 
   function readLetter() {
     if (phaseRef.current !== "done") return;
-    onRead();
+    onRead?.();
   }
+
+  useEffect(() => {
+    if (phase !== "done" || notifiedRef.current) return;
+    notifiedRef.current = true;
+    onComplete?.();
+  }, [phase, onComplete]);
 
   // Create the WebGL booth once on mount; fall back to DOM on failure.
   useEffect(() => {
@@ -144,17 +174,23 @@ export default function Vintage({ onRead }: VintageProps) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let handle: VintageHandle | null = null;
     try {
-      handle = createVintageScene(mount, safe, initialReduce, {
-        onStartRequest: () => startRef.current(),
-        onCollected: () => {
-          setPhase("done");
+      handle = createVintageScene(
+        mount,
+        safe,
+        initialReduce,
+        {
+          onStartRequest: () => startRef.current(),
+          onCollected: () => {
+            setPhase("done");
+          },
+          onFailure: () => {
+            engineRef.current?.destroy();
+            engineRef.current = null;
+            setFallback(true);
+          },
         },
-        onFailure: () => {
-          engineRef.current?.destroy();
-          engineRef.current = null;
-          setFallback(true);
-        },
-      });
+        { photos: memories, stripFooter: labels.stripFooter, smileLabel: labels.smile },
+      );
     } catch {
       handle = null;
     }
@@ -170,7 +206,7 @@ export default function Vintage({ onRead }: VintageProps) {
       engineRef.current = null;
       handle.destroy();
     };
-  }, []);
+  }, [memories, labels.smile, labels.stripFooter]);
 
   useEffect(() => {
     engineRef.current?.setPhase(phase);
@@ -220,23 +256,23 @@ export default function Vintage({ onRead }: VintageProps) {
   useEffect(() => {
     if (!fallback || phase !== "idle" || reduce) return;
     const interval = window.setInterval(
-      () => setViewIndex((index) => (index + 1) % MEMORIES.length),
+      () => setViewIndex((index) => (index + 1) % memories.length),
       2600,
     );
     return () => window.clearInterval(interval);
-  }, [fallback, phase, reduce]);
+  }, [fallback, phase, reduce, memories.length]);
 
   const busy = phase === "counting" || phase === "feeding";
-  const hint = getHint(phase, count);
-  const srStatus = getScreenReaderStatus(phase, count);
+  const hint = getHint(phase, count, labels);
+  const srStatus = getScreenReaderStatus(phase, count, labels);
   const primaryLabel =
     phase === "idle"
-      ? "Start the booth"
+      ? labels.start
       : busy
-        ? "Hold still…"
+        ? labels.busy
         : phase === "pull"
-          ? "Pull the strip"
-          : "Read letter";
+          ? labels.pull
+          : labels.read;
 
   const fallbackView =
     phase === "counting"
@@ -259,9 +295,9 @@ export default function Vintage({ onRead }: VintageProps) {
     <section
       className={styles.vintage}
       data-phase={phase}
-      aria-label="Vintage photo booth"
+      aria-label={labels.aria}
     >
-      <h2 className={styles.srOnly}>Vintage photo booth</h2>
+      <h2 className={styles.srOnly}>{labels.title}</h2>
       <div ref={mountRef} className={styles.canvasMount} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />
 
@@ -272,6 +308,9 @@ export default function Vintage({ onRead }: VintageProps) {
           count={count}
           viewIndex={fallbackView}
           onCollected={handleCollected}
+          photos={memories}
+          footer={labels.stripFooter}
+          smileLabel={labels.smile}
         />
       )}
 
@@ -279,7 +318,7 @@ export default function Vintage({ onRead }: VintageProps) {
 
       {!booted && (
         <p className={styles.boot} role="status">
-          Warming up the booth…
+          {labels.warming}
         </p>
       )}
 
@@ -294,7 +333,7 @@ export default function Vintage({ onRead }: VintageProps) {
         <div
           className={styles.controls}
           role="group"
-          aria-label="Photo booth controls"
+          aria-label={labels.controls}
         >
           {phase === "done" && (
             <button
@@ -302,7 +341,7 @@ export default function Vintage({ onRead }: VintageProps) {
               className={styles.secondary}
               onClick={replay}
             >
-              Replay
+              {labels.replay}
             </button>
           )}
           <button
@@ -319,10 +358,13 @@ export default function Vintage({ onRead }: VintageProps) {
       <p className={styles.srOnly} role="status" aria-live="polite">
         {srStatus}
       </p>
-      <ul className={styles.srOnly} aria-label="Memories on the strip">
-        {MEMORIES.map((memory, index) => (
-          <li key={memory.src}>
-            Photo {index + 1}: {memory.alt}. Caption: {memory.caption}.
+      <ul className={styles.srOnly} aria-label={labels.memories}>
+        {memories.map((memory, index) => (
+          <li key={`${memory.src}-${index}`}>
+            {formatCinematicTemplate(labels.photoLine, {
+              n: index + 1,
+              caption: memory.caption || memory.alt,
+            })}
           </li>
         ))}
       </ul>

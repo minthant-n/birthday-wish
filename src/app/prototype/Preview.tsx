@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Album from "./album/Album";
-import Letter from "./letter/Letter";
+import Album from "../../components/cinematic/album/Album";
+import Letter from "../../components/cinematic/letter/Letter";
 import "./Preview.scss";
 
 type Scene = "album" | "letter";

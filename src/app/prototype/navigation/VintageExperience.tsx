@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import LetterView from "./LetterView";
-import Vintage from "../vintage/scene/Vintage";
+import Vintage from "../../../components/cinematic/vintage/scene/Vintage";
 
 export default function VintageExperience() {
   const [reading, setReading] = useState(false);

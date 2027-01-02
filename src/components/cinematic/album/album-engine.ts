@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import {
-  ALBUM_PHOTOS,
+  SAMPLE_ALBUM_CONTENT,
   drawClosingTexture,
   drawCoverTexture,
   drawEndpaperTexture,
   drawPhotoTexture,
 } from "./album-textures";
+import type { AlbumContent } from "../types";
 
 export type AlbumCornerDir = "next" | "prev";
 
@@ -25,6 +26,8 @@ export interface AlbumHandle {
   next: () => void;
   prev: () => void;
   replay: () => void;
+  /** Jump directly to a resting stage (used when returning to a finished album). */
+  snapTo: (stage: number) => void;
   destroy: () => void;
 }
 
@@ -240,6 +243,7 @@ export function createAlbumScene(
   wide: boolean,
   reducedMotion: boolean,
   callbacks: AlbumCallbacks,
+  content: AlbumContent = SAMPLE_ALBUM_CONTENT,
 ): AlbumHandle | null {
   // Probe before constructing WebGLRenderer so Three does not log a console
   // error on devices without WebGL.
@@ -308,10 +312,12 @@ export function createAlbumScene(
   let vh = 1;
 
   // Images load locally; textures are redrawn once each image / font arrives.
-  const imageStates = ALBUM_PHOTOS.map((photo) => {
+  const slidePhotos = content.photos.slice(0, 3);
+  const imageStates = slidePhotos.map((photo) => {
     const img = new Image();
     const state = { img, ready: false };
     img.decoding = "async";
+    img.crossOrigin = "anonymous";
     img.onload = () => {
       state.ready = true;
       scheduleRebuild();
@@ -349,32 +355,35 @@ export function createAlbumScene(
   };
 
   const buildTextures = (): TexSet => ({
-    cover: makeTex(drawCoverTexture()),
+    cover: makeTex(drawCoverTexture(content)),
     endpaper: makeTex(drawEndpaperTexture("right")),
     photo: [
       makeTex(
         drawPhotoTexture(
           0,
           wide ? "right" : "left",
-          imageStates[0].ready ? imageStates[0].img : null,
+          imageStates[0]?.ready ? imageStates[0].img : null,
+          content,
         ),
       ),
       makeTex(
         drawPhotoTexture(
           1,
           "left",
-          imageStates[1].ready ? imageStates[1].img : null,
+          imageStates[1]?.ready ? imageStates[1].img : null,
+          content,
         ),
       ),
       makeTex(
         drawPhotoTexture(
           2,
           wide ? "right" : "left",
-          imageStates[2].ready ? imageStates[2].img : null,
+          imageStates[2]?.ready ? imageStates[2].img : null,
+          content,
         ),
       ),
     ],
-    closing: makeTex(drawClosingTexture("left")),
+    closing: makeTex(drawClosingTexture("left", content)),
   });
 
   const texFor = (idx: number, set: TexSet): THREE.Texture => {
@@ -1625,5 +1634,14 @@ export function createAlbumScene(
     }
   }
 
-  return { next: goNext, prev: goPrev, replay: goReplay, destroy };
+  return {
+    next: goNext,
+    prev: goPrev,
+    replay: goReplay,
+    snapTo: (nextStage) => {
+      if (destroyed) return;
+      finalizeStage(nextStage);
+    },
+    destroy,
+  };
 }

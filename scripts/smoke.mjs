@@ -641,9 +641,9 @@ async function run() {
           );
           const boothPage = await fetchText(`/w/${boothSlug}`);
           check(
-            "booth wish page renders the vintage booth",
+            "booth wish page renders the cinematic photo journey",
             boothPage.status === 200 &&
-              boothPage.body.includes("wish-booth") &&
+              boothPage.body.includes("wish-page--cinematic") &&
               boothPage.body.includes("Vintage photo booth"),
             `status ${boothPage.status}`,
           );

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ALBUM_PHOTOS } from "../../album/album-textures";
+import type { CinematicPhoto } from "../../types";
 import { drawBrandMark, drawPrintFace } from "./print-texture";
 
 /** Eject animation length; the UI starts developing when this elapses. */
@@ -8,7 +9,7 @@ export const EJECT_MS = 900;
 /** Auto-development time with no touches. */
 export const DEVELOP_MS = 6500;
 
-const PHOTO_COUNT = ALBUM_PHOTOS.length;
+const PHOTO_COUNT = 3;
 const FOV = 30;
 const ELEV = 0.78;
 const AZIMUTH = -0.055;
@@ -58,6 +59,7 @@ export interface PolaroidCallbacks {
 
 export interface PolaroidHandle {
   takePhoto(index: number): void;
+  showCompleted(): void;
   setDevelop(index: number, progress: number): void;
   pulseAgitate(index: number): void;
   setInspect(index: number | null): void;
@@ -69,6 +71,7 @@ export interface PolaroidHandle {
 export interface PolaroidSceneOptions {
   reduced: boolean;
   callbacks: PolaroidCallbacks;
+  photos?: readonly CinematicPhoto[];
 }
 
 const PRINT_VERTEX = /* glsl */ `
@@ -830,6 +833,8 @@ export function createPolaroidScene(
     hitMeshes: THREE.Object3D[];
   }
 
+  const photos = (options.photos ?? ALBUM_PHOTOS).slice(0, PHOTO_COUNT);
+
   interface ImageState {
     img: HTMLImageElement;
     ready: boolean;
@@ -840,7 +845,7 @@ export function createPolaroidScene(
 
   function buildPrintTexture(index: number): THREE.CanvasTexture {
     const state = imageStates[index];
-    const faceCanvas = drawPrintFace(ALBUM_PHOTOS[index], state.img, state.ready);
+    const faceCanvas = drawPrintFace(photos[index], state.img, state.ready);
     const tex = new THREE.CanvasTexture(faceCanvas);
     // The shader blends in display space, so keep the canvas values raw.
     tex.colorSpace = THREE.NoColorSpace;
@@ -854,20 +859,25 @@ export function createPolaroidScene(
     return tex;
   }
 
-  const imageStates: ImageState[] = ALBUM_PHOTOS.map((photo, index) => {
-    const img = new Image();
-    const state: ImageState = { img, ready: false };
-    img.decoding = "async";
-    img.onload = () => {
-      state.ready = true;
-      refreshPrintTexture(index);
-    };
-    img.onerror = () => {
-      state.ready = false;
-    };
-    img.src = photo.src;
-    return state;
-  });
+  const imageStates: ImageState[] = Array.from(
+    { length: PHOTO_COUNT },
+    (_, index) => {
+      const photo = photos[index] ?? photos[0];
+      const img = new Image();
+      const state: ImageState = { img, ready: false };
+      img.decoding = "async";
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        state.ready = true;
+        refreshPrintTexture(index);
+      };
+      img.onerror = () => {
+        state.ready = false;
+      };
+      img.src = photo.src;
+      return state;
+    },
+  );
 
   for (let i = 0; i < PHOTO_COUNT; i++) {
     printTextures.push(buildPrintTexture(i));
@@ -905,7 +915,7 @@ export function createPolaroidScene(
     }
   }
 
-  const prints: PrintObject[] = ALBUM_PHOTOS.map((_, index) => {
+  const prints: PrintObject[] = Array.from({ length: PHOTO_COUNT }, (_, index) => {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uMap: { value: printTextures[index] },
@@ -1924,6 +1934,37 @@ export function createPolaroidScene(
     requestRender();
   }
 
+  function showCompleted(): void {
+    if (destroyed) return;
+    const now = performance.now();
+    eject = null;
+    inspectAnim = null;
+    inspectedIndex = null;
+    replayAnim = null;
+    developingIndex = null;
+    agitationIndex = -1;
+    for (let i = 0; i < PHOTO_COUNT; i += 1) {
+      taken[i] = true;
+      progress[i] = 1;
+      printMats[i].uniforms.uDevelop.value = 1;
+      prints[i].root.visible = true;
+      prints[i].root.scale.setScalar(1);
+      setRestPose(i);
+    }
+    frameTarget = 1;
+    frameBlend.value = 1;
+    frameBlend.vel = 0;
+    flashValue = 0;
+    flashLight.intensity = 0;
+    flashMat.emissiveIntensity = 0.12;
+    flashGlowMat.opacity = 0;
+    flashGlow.scale.setScalar(0.32);
+    shadowDirty = true;
+    updateBlobPositions();
+    updateStatusLight(now);
+    requestRender();
+  }
+
   function setReducedMotion(value: boolean): void {
     if (destroyed) return;
     reduce = value;
@@ -1974,6 +2015,7 @@ export function createPolaroidScene(
 
   return {
     takePhoto,
+    showCompleted,
     setDevelop,
     pulseAgitate,
     setInspect,

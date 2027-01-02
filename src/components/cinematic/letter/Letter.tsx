@@ -20,8 +20,12 @@ import {
 import {
   LANGUAGE_OPTIONS,
   LETTER_SAMPLES,
+  type LetterBlock,
   type LetterLocale,
+  type LetterSample,
 } from "./samples";
+import { getCinematicCopy } from "../copy";
+import type { LetterLabels } from "../types";
 import "./Letter.scss";
 
 type StyleWithVars = CSSProperties & Record<`--${string}`, string | number>;
@@ -203,8 +207,29 @@ function SealEmblem() {
   );
 }
 
-export default function Letter() {
-  const [locale, setLocale] = useState<LetterLocale>("en");
+export interface LetterProps {
+  locale?: LetterLocale;
+  blocks?: LetterBlock[];
+  labels?: LetterLabels;
+  showLanguageToggle?: boolean;
+  onComplete?: () => void;
+  onBack?: () => void;
+  onContinue?: () => void;
+}
+
+export default function Letter({
+  locale,
+  blocks,
+  labels,
+  showLanguageToggle,
+  onComplete,
+  onBack,
+  onContinue,
+}: LetterProps = {}) {
+  const sampleMode = blocks === undefined;
+  const [chosenLocale, setChosenLocale] = useState<LetterLocale>(
+    locale ?? "en",
+  );
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [engine, setEngine] = useState<Engine>("pending");
   const [skipped, setSkipped] = useState(false);
@@ -226,7 +251,17 @@ export default function Letter() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<LetterSceneHandle | null>(null);
 
-  const sample = LETTER_SAMPLES[locale];
+  const activeLocale = sampleMode ? chosenLocale : (locale ?? "en");
+  const letterCopy = useMemo<LetterSample>(() => {
+    if (sampleMode) return LETTER_SAMPLES[chosenLocale];
+    const fallback = getCinematicCopy(activeLocale).letter;
+    return {
+      lang: activeLocale,
+      ...(labels ?? fallback),
+      blocks: blocks ?? [],
+    };
+  }, [sampleMode, chosenLocale, activeLocale, labels, blocks]);
+  const showLocales = showLanguageToggle ?? sampleMode;
 
   const layout = useMemo(
     () => (size.w > 0 && size.h > 0 ? computeLayout(size.w, size.h) : null),
@@ -234,9 +269,20 @@ export default function Letter() {
   );
 
   const schedule = useMemo(
-    () => buildInkSchedule(sample.blocks, sample.lang),
-    [sample],
+    () => buildInkSchedule(letterCopy.blocks, letterCopy.lang),
+    [letterCopy],
   );
+
+  const notifiedCompleteRef = useRef(false);
+  useEffect(() => {
+    if (!isComplete) {
+      notifiedCompleteRef.current = false;
+      return;
+    }
+    if (notifiedCompleteRef.current) return;
+    notifiedCompleteRef.current = true;
+    onComplete?.();
+  }, [isComplete, onComplete]);
 
   /* ---------- mount: sizing, engine selection ---------- */
 
@@ -411,7 +457,7 @@ export default function Letter() {
     if (!isRevealed) return;
     const el = scrollRef.current;
     if (el) el.scrollTop = 0;
-  }, [isRevealed, locale, playCount]);
+  }, [isRevealed, activeLocale, playCount]);
 
   useEffect(() => {
     if (!isRevealed) {
@@ -442,13 +488,13 @@ export default function Letter() {
       window.clearTimeout(timer);
       observer.disconnect();
     };
-  }, [isRevealed, locale, playCount, layout, updateScrollState]);
+  }, [isRevealed, activeLocale, playCount, layout, updateScrollState]);
 
   /* ---------- controls ---------- */
 
   const handleLocale = (next: LetterLocale) => {
-    if (next === locale) return;
-    setLocale(next);
+    if (!sampleMode || next === activeLocale) return;
+    setChosenLocale(next);
     if (isRevealed && !skipped && !reduced) {
       setComplete(false);
     }
@@ -521,7 +567,7 @@ export default function Letter() {
       ref={rootRef}
       className={[
         "letter-scene",
-        `letter-scene--${locale}`,
+        `letter-scene--${activeLocale}`,
         `letter-scene--${displayEngine}`,
         isRevealed ? "is-revealed" : "",
         effectiveSkipped ? "is-skipped" : "",
@@ -572,60 +618,70 @@ export default function Letter() {
 
       <div className="letter-scene__controls">
         <div className="letter-scene__top">
-          <div
-            className="letter-lang"
-            role="group"
-            aria-label={sample.languageGroup}
-          >
-            {LANGUAGE_OPTIONS.map((option) => (
-              <button
-                key={option.code}
-                type="button"
-                lang={option.code}
-                className="letter-lang__btn"
-                aria-pressed={locale === option.code}
-                onClick={() => handleLocale(option.code)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          {showLocales && (
+            <div
+              className="letter-lang"
+              role="group"
+              aria-label={letterCopy.languageGroup}
+            >
+              {LANGUAGE_OPTIONS.map((option) => (
+                <button
+                  key={option.code}
+                  type="button"
+                  lang={option.code}
+                  className="letter-lang__btn"
+                  aria-pressed={activeLocale === option.code}
+                  onClick={() => handleLocale(option.code)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {!reduced && engine !== "pending" && (
+        {(!reduced && engine !== "pending") || onBack || onContinue ? (
           <div className="letter-scene__bottom">
-            {isComplete ? (
-              <button
-                type="button"
-                className="letter-btn"
-                onClick={handleReplay}
-              >
-                <ReplayIcon />
-                <span>{sample.replay}</span>
+            {onBack && (
+              <button type="button" className="letter-btn" onClick={onBack}>
+                <span>{letterCopy.back}</span>
               </button>
-            ) : (
+            )}
+            {!reduced && engine !== "pending" && (
+              isComplete ? (
+                <button type="button" className="letter-btn" onClick={handleReplay}>
+                  <ReplayIcon />
+                  <span>{letterCopy.replay}</span>
+                </button>
+              ) : (
+                <button type="button" className="letter-btn" onClick={handleSkip}>
+                  <SkipIcon />
+                  <span>{letterCopy.skip}</span>
+                </button>
+              )
+            )}
+            {isComplete && onContinue && (
               <button
                 type="button"
-                className="letter-btn"
-                onClick={handleSkip}
+                className="letter-btn letter-btn--primary"
+                onClick={onContinue}
               >
-                <SkipIcon />
-                <span>{sample.skip}</span>
+                <span>{letterCopy.next}</span>
               </button>
             )}
           </div>
-        )}
+        ) : null}
       </div>
 
       {layout && sheetStyle && (
         <article
-          className={`letter-sheet letter-sheet--${locale}`}
-          lang={sample.lang}
+          className={`letter-sheet letter-sheet--${activeLocale}`}
+          lang={letterCopy.lang}
           style={sheetStyle}
           aria-labelledby="letter-title"
         >
           <h1 id="letter-title" className="letter-sr">
-            {sample.documentTitle}
+            {letterCopy.documentTitle}
           </h1>
 
           <div className="letter-sheet__ornament" aria-hidden="true">
@@ -644,12 +700,12 @@ export default function Letter() {
                 .join(" ")}
               tabIndex={0}
               role="region"
-              aria-label={sample.letterLabel}
+              aria-label={letterCopy.letterLabel}
               onScroll={updateScrollState}
             >
               <div
                 className="letter-sheet__text"
-                key={`${locale}-${playCount}`}
+                key={`${activeLocale}-${playCount}`}
               >
                 {schedule.blocks.map((block, blockIndex) => (
                   <p
@@ -687,13 +743,13 @@ export default function Letter() {
                 className="letter-scroll-hint"
                 onClick={handleScrollHint}
               >
-                <span>{sample.scrollHint}</span>
+                <span>{letterCopy.scrollHint}</span>
                 <ChevronDownIcon />
               </button>
             )}
             <div className="letter-heart" aria-hidden="true">
               <svg
-                key={`${locale}-${playCount}`}
+                key={`${activeLocale}-${playCount}`}
                 className="letter-heart__svg"
                 viewBox="0 0 132 98"
                 focusable="false"
