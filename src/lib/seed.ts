@@ -44,6 +44,13 @@ export const SEED_WISHES: Record<string, Wish> = {
     ],
     videoUrl: null,
     coverUrl: samplePhoto("photo-1.jpg"),
+    booth: {
+      style: "polaroid",
+      paper: "rose",
+      caption: "Our favorite memories",
+      focus: [0.5, 0.5, 0.5],
+      experience: "scrapbook",
+    },
     musicId: "romantic-bloom",
     musicUrl: null,
     songUrl: null,

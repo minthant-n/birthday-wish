@@ -77,6 +77,13 @@ function buildContent() {
     music_url: null,
     song_url: null,
     friends_wishes: null,
+    booth: {
+      style: "polaroid",
+      paper: "rose",
+      caption: "Our favorite memories",
+      focus: [0.5, 0.5, 0.5],
+      experience: "scrapbook",
+    },
     updated_at: new Date().toISOString(),
   };
 }
