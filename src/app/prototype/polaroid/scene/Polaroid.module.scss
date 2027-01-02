@@ -1,0 +1,741 @@
+/* F002 T2 — Polaroid prototype scene (scoped CSS module). */
+
+.polaroid {
+  --p-cream: #fff6ec;
+  --p-ink: #5f3340;
+  --p-ink-soft: rgba(95, 51, 64, 0.8);
+  --p-primary: #7c4352;
+  --p-primary-hover: #6a3745;
+  --p-gold: #c5a16a;
+  --p-serif: var(
+    --font-heading,
+    "Playfair Display",
+    "Masterpiece Uni Serif",
+    Georgia,
+    serif
+  );
+  --p-body: var(--font-body, "Inter", system-ui, sans-serif);
+  --p-script: var(
+    --font-cursive,
+    "Dancing Script",
+    "Masterpiece Uni Serif",
+    "Segoe Script",
+    cursive
+  );
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--p-ink);
+  font-family: var(--p-body);
+  background: #f4e0d2;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  *::selection {
+    background: rgba(199, 131, 145, 0.4);
+    color: var(--p-ink);
+  }
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      74% 58% at 24% 8%,
+      rgba(255, 250, 242, 0.95) 0%,
+      rgba(255, 248, 238, 0.35) 42%,
+      rgba(255, 248, 238, 0) 72%
+    ),
+    radial-gradient(
+      90% 70% at 82% 96%,
+      rgba(212, 152, 146, 0.34) 0%,
+      rgba(212, 152, 146, 0) 62%
+    ),
+    linear-gradient(158deg, #fbf0e2 0%, #f4ddcd 46%, #eac8b7 100%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      116% 102% at 50% 46%,
+      rgba(74, 30, 41, 0) 58%,
+      rgba(74, 30, 41, 0.16) 100%
+    );
+  }
+}
+
+/* Full-bleed WebGL canvas sits behind the safe layout and controls. */
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Reserves the top 56px + notch for the external prototype navigation. */
+.safe {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  padding:
+    calc(56px + env(safe-area-inset-top, 0px))
+    calc(clamp(12px, 3.2vw, 24px) + env(safe-area-inset-right, 0px))
+    calc(10px + env(safe-area-inset-bottom, 0px))
+    calc(clamp(12px, 3.2vw, 24px) + env(safe-area-inset-left, 0px));
+}
+
+.layout {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  outline: none;
+}
+
+.controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 48ch;
+}
+
+.status {
+  margin: 0;
+  font-family: var(--p-serif);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.4vw + 0.7rem, 1.18rem);
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  text-align: center;
+  color: var(--p-ink);
+  text-wrap: balance;
+}
+
+.hint {
+  margin: 0;
+  font-family: var(--p-body);
+  font-weight: 500;
+  font-size: clamp(0.78rem, 0.8vw + 0.58rem, 0.9rem);
+  line-height: 1.32;
+  text-align: center;
+  color: var(--p-ink-soft);
+  text-wrap: balance;
+}
+
+.meter {
+  position: relative;
+  width: min(220px, 62vw);
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(95, 51, 64, 0.14);
+  overflow: hidden;
+}
+
+.meterFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #d98a9a 0%, #e3b07c 55%, #c5a16a 100%);
+  will-change: transform;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.button {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-family: var(--p-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.012em;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease;
+
+  &:active:not([aria-disabled="true"]) {
+    transform: translateY(1px) scale(0.992);
+  }
+
+  &:focus-visible {
+    outline: 2.5px solid var(--p-ink);
+    outline-offset: 3px;
+  }
+}
+
+.primary {
+  min-width: min(264px, 82vw);
+  background: var(--p-primary);
+  color: #fff8ef;
+  box-shadow:
+    0 12px 24px -12px rgba(74, 30, 41, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+  &:hover:not([aria-disabled="true"]) {
+    background: var(--p-primary-hover);
+  }
+
+  &[aria-disabled="true"] {
+    background: rgba(124, 67, 82, 0.55);
+    box-shadow: none;
+    cursor: default;
+  }
+}
+
+.secondary {
+  min-width: 128px;
+  min-height: 48px;
+  background: rgba(255, 248, 239, 0.74);
+  border-color: rgba(95, 51, 64, 0.3);
+  color: var(--p-ink);
+
+  &:hover {
+    background: rgba(255, 248, 239, 0.96);
+    border-color: rgba(95, 51, 64, 0.5);
+  }
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    58% 54% at 54% 35%,
+    #fffdf7 0%,
+    rgba(255, 249, 236, 0.92) 34%,
+    rgba(255, 244, 226, 0) 72%
+  );
+  animation: flashBurst 0.5s ease-out forwards;
+}
+
+@keyframes flashBurst {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.srOnly {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---------- no-WebGL fallback ---------- */
+
+.stageFallback {
+  container-type: size;
+  overflow: visible;
+  touch-action: none;
+}
+
+.fbScene {
+  position: absolute;
+  inset: 0;
+  transform: perspective(900px) rotateX(var(--tilt-y, 0deg))
+    rotateY(var(--tilt-x, 0deg));
+  transition: transform 0.24s ease-out;
+  will-change: transform;
+}
+
+.fbGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      72% 56% at 32% 14%,
+      rgba(255, 250, 242, 0.78) 0%,
+      rgba(255, 248, 238, 0) 70%
+    ),
+    radial-gradient(
+      90% 62% at 50% 108%,
+      rgba(224, 174, 154, 0.46) 0%,
+      rgba(224, 174, 154, 0) 70%
+    );
+}
+
+.fbCameraShadow {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 200px;
+  width: min(46cqw, 60cqh);
+  height: 9cqh;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(58, 26, 35, 0.34) 0%,
+    rgba(58, 26, 35, 0.16) 55%,
+    rgba(58, 26, 35, 0) 100%
+  );
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.fbCamera {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  z-index: 1;
+  width: 170px;
+  width: min(48cqw, 41cqh);
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 9px 12px rgba(74, 30, 41, 0.22));
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.fbShutter {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.12s ease;
+}
+
+.fbFlashRing {
+  opacity: 0;
+}
+
+.fbStatusLight {
+  transition: fill 0.25s ease;
+}
+
+.stageFallback[data-status="ready"] .fbStatusLight,
+.stageFallback[data-status="complete"] .fbStatusLight {
+  fill: #8fb08a;
+}
+
+.stageFallback[data-status="developing"] .fbStatusLight {
+  fill: #e9a36f;
+  animation: fbPulse 1.1s ease-in-out infinite;
+}
+
+.stageFallback[data-status="exposing"] .fbStatusLight,
+.fbCamera.isExposing .fbStatusLight {
+  fill: #fff4dc;
+}
+
+.fbCamera.isExposing {
+  animation: fbRecoil 0.36s ease-out;
+
+  .fbShutter {
+    transform: translateY(2px) scale(0.94);
+  }
+
+  .fbFlashRing {
+    animation: fbFlash 0.5s ease-out;
+  }
+}
+
+@keyframes fbRecoil {
+  0% {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  30% {
+    transform: translateX(-50%) translateY(2px) scale(0.988);
+  }
+  100% {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes fbFlash {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fbPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.fbPrint {
+  --fb-w: 140px;
+  --fb-w: min(33cqw, 42cqh);
+
+  position: absolute;
+  margin: 0;
+  width: var(--fb-w);
+  aspect-ratio: 0.8333;
+  padding: calc(var(--fb-w) * 0.076) calc(var(--fb-w) * 0.076) 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(165deg, #fffefb 0%, #fffaf3 60%, #f8efe3 100%);
+  box-shadow:
+    0 14px 22px -12px rgba(74, 30, 41, 0.5),
+    0 3px 6px rgba(74, 30, 41, 0.16);
+  transform: translate(-50%, -50%) rotate(calc(var(--rot, 0) * 1deg)) scale(1);
+  transform-origin: 50% 50%;
+  transition:
+    left 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease,
+    filter 0.3s ease;
+
+  &[data-print="0"] {
+    left: 23%;
+    top: 46%;
+    --rot: 7.4;
+    z-index: 2;
+  }
+
+  &[data-print="1"] {
+    left: 77%;
+    top: 48%;
+    --rot: -6.9;
+    z-index: 3;
+  }
+
+  &[data-print="2"] {
+    left: 50%;
+    top: 68%;
+    --rot: 2.3;
+    z-index: 4;
+  }
+
+  &.isActive {
+    animation: fbPrintIn 0.62s cubic-bezier(0.18, 0.86, 0.24, 1) backwards;
+  }
+
+  &.isInspected {
+    left: 50%;
+    top: 50%;
+    z-index: 8;
+    transform: translate(-50%, -50%) rotate(-1.4deg) scale(1.34);
+    box-shadow:
+      0 26px 40px -18px rgba(74, 30, 41, 0.62),
+      0 6px 12px rgba(74, 30, 41, 0.2);
+  }
+}
+
+@keyframes fbPrintIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -74%) rotate(calc(var(--rot, 0) * 1deg))
+      scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(calc(var(--rot, 0) * 1deg))
+      scale(1);
+  }
+}
+
+.stageFallback[data-inspected="true"] .fbPrint:not(.isInspected) {
+  opacity: 0.3;
+  filter: saturate(0.7);
+}
+
+.fbPhoto {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f2d8dc;
+  box-shadow: inset 0 0 0 1px rgba(96, 52, 64, 0.14);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: calc(0.14 + 0.86 * var(--dev, 1));
+    filter: saturate(calc(0.25 + 0.75 * var(--dev, 1)))
+      contrast(calc(0.8 + 0.2 * var(--dev, 1)));
+  }
+}
+
+.fbChem {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(1 - var(--dev, 1));
+  background:
+    radial-gradient(
+      72% 66% at 32% 26%,
+      rgba(248, 242, 232, 0.98) 0%,
+      rgba(248, 242, 232, 0) 62%
+    ),
+    radial-gradient(
+      64% 60% at 74% 78%,
+      rgba(214, 224, 216, 0.96) 0%,
+      rgba(214, 224, 216, 0) 64%
+    ),
+    linear-gradient(
+      150deg,
+      rgba(235, 226, 211, 0.98) 0%,
+      rgba(224, 214, 200, 0.98) 55%,
+      rgba(212, 222, 214, 0.94) 100%
+    );
+}
+
+.fbCaption {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2%;
+  padding: 2% 3% 5%;
+  text-align: center;
+  color: #6a3a47;
+  font-family: var(--p-script);
+  line-height: 1.05;
+  opacity: calc(0.3 + 0.7 * var(--dev, 1));
+}
+
+.fbCaptionText {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 0.82rem;
+  font-size: clamp(0.5rem, 3cqw, 1rem);
+  overflow-wrap: anywhere;
+}
+
+.fbNote {
+  display: none;
+  font-weight: 400;
+  font-size: 0.7rem;
+  font-size: clamp(0.42rem, 2.2cqw, 0.78rem);
+  color: rgba(96, 52, 64, 0.78);
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 560px) and (min-height: 460px) {
+  .fbNote {
+    display: block;
+  }
+}
+
+/* ---------- narrow phones ---------- */
+
+@media (max-width: 430px) and (orientation: portrait) {
+  .button {
+    font-size: 0.94rem;
+    padding: 0 14px;
+  }
+
+  .primary {
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 320px;
+    padding: 0 16px;
+  }
+
+  .secondary {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 0 16px;
+    font-size: 0.9rem;
+  }
+
+  .status {
+    font-size: 0.98rem;
+  }
+
+  .hint {
+    font-size: 0.78rem;
+  }
+}
+
+/* ---------- landscape phones: side-by-side rail ---------- */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .stage {
+    flex: 1 1 auto;
+  }
+
+  .controls {
+    flex: 0 0 clamp(148px, 29vw, 190px);
+    justify-content: center;
+    gap: 6px;
+    padding: 0 0 0 2px;
+  }
+
+  .copy {
+    max-width: none;
+  }
+
+  .status {
+    font-size: 0.94rem;
+  }
+
+  .hint {
+    font-size: 0.78rem;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 0.92rem;
+  }
+
+  .meter {
+    width: 100%;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 380px) {
+  .status {
+    font-size: 0.88rem;
+  }
+
+  .hint {
+    font-size: 0.72rem;
+  }
+
+  .button {
+    min-height: 44px;
+    font-size: 0.86rem;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .fbPrint,
+  .fbScene,
+  .fbShutter,
+  .fbStatusLight {
+    transition: none;
+  }
+
+  .button:active:not([aria-disabled="true"]) {
+    transform: none;
+  }
+
+  .fbPrint.isActive,
+  .fbCamera.isExposing,
+  .fbCamera.isExposing .fbFlashRing,
+  .stageFallback[data-status="developing"] .fbStatusLight,
+  .flash {
+    animation: none;
+  }
+
+  .flash {
+    display: none;
+  }
+}

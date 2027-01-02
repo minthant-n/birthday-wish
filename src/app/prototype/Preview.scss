@@ -1,0 +1,104 @@
+/* F001 prototype shell: fullscreen scene + tiny Album/Letter switch. */
+.prototype {
+  --proto-ivory: #fff8ed;
+  --proto-rose: #985a68; /* 4.98:1 with ivory for the active label */
+  --proto-rose-hover: #8c505e;
+  --proto-ink: #713d46;
+  --proto-gold: #c5a16a;
+  --proto-serif: var(--font-heading, "Playfair Display", "Masterpiece Uni Serif", Georgia, serif);
+  --proto-pill-h: 36px;
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--proto-ivory);
+}
+
+.prototype-switch {
+  position: absolute;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(197, 161, 106, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 248, 237, 0.92);
+  box-shadow:
+    0 8px 18px -10px rgba(74, 30, 41, 0.5),
+    0 1px 2px rgba(74, 30, 41, 0.12);
+}
+
+/* Album scene fits below its top reserve (min(46px, 6dvh) in album-engine fitCamera). */
+.prototype[data-scene="album"] .prototype-switch {
+  top: clamp(2px, calc(6dvh - var(--proto-pill-h)), 8px);
+  left: clamp(10px, 2.2vw, 18px);
+}
+
+/* Letter scene: mirror the 44px language pill (Letter.scss .letter-scene__top). */
+.prototype[data-scene="letter"] .prototype-switch {
+  top: calc(clamp(10px, 2.2dvh, 20px) + 4px);
+  left: clamp(12px, 3vw, 26px);
+}
+
+.prototype-switch__btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--proto-pill-h) - 6px);
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--proto-ink);
+  font-family: var(--proto-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+
+  &:hover {
+    background: rgba(199, 131, 145, 0.16);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--proto-rose);
+    color: var(--proto-ivory);
+    box-shadow: 0 2px 6px -1px rgba(74, 30, 41, 0.35);
+  }
+
+  &[aria-pressed="true"]:hover {
+    background: var(--proto-rose-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--proto-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Keep clear of the letter's language pill on 320px-wide phones. */
+@media (max-width: 360px) {
+  .prototype-switch__btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prototype-switch__btn {
+    transition: none;
+  }
+}

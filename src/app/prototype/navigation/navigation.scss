@@ -1,0 +1,294 @@
+/* F002 T3 — shared shell for /prototype/* direct example routes + Examples menu. */
+
+.prototype-shell {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #fff8ed;
+}
+
+/* ---------- top-right Examples menu ---------- */
+
+.prototype-examples {
+  position: fixed;
+  z-index: 200;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  color: #713d46;
+  font-family: var(--font-body, "Inter", system-ui, sans-serif);
+}
+
+/* The letter keeps the top-right corner for its language pill. */
+.prototype-shell:has(.prototype[data-scene="letter"]) .prototype-examples,
+.prototype-shell:has(.proto-letter-view) .prototype-examples {
+  display: none;
+}
+
+.prototype-examples__details {
+  position: relative;
+}
+
+.prototype-examples__summary {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(197, 161, 106, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 248, 237, 0.94);
+  box-shadow:
+    0 8px 18px -10px rgba(74, 30, 41, 0.5),
+    0 1px 2px rgba(74, 30, 41, 0.12);
+  color: #713d46;
+  font-family: var(--font-heading, "Playfair Display", "Masterpiece Uni Serif", Georgia, serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prototype-examples__summary::-webkit-details-marker {
+  display: none;
+}
+
+.prototype-examples__summary::marker {
+  content: "";
+}
+
+.prototype-examples__summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-1px) rotate(45deg);
+  transition: transform 180ms ease;
+}
+
+.prototype-examples__details[open] .prototype-examples__summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.prototype-examples__summary:hover {
+  background: #fff8ed;
+}
+
+.prototype-examples__summary:focus-visible {
+  outline: 2px solid #713d46;
+  outline-offset: 2px;
+}
+
+.prototype-examples__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 188px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid rgba(197, 161, 106, 0.7);
+  border-radius: 16px;
+  background: rgba(255, 248, 237, 0.98);
+  box-shadow:
+    0 14px 28px -14px rgba(74, 30, 41, 0.55),
+    0 2px 4px rgba(74, 30, 41, 0.12);
+  list-style: none;
+}
+
+.prototype-examples__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: #713d46;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.prototype-examples__link:hover {
+  background: rgba(199, 131, 145, 0.16);
+}
+
+.prototype-examples__link:focus-visible {
+  outline: 2px solid #713d46;
+  outline-offset: 2px;
+}
+
+.prototype-examples__demo {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(197, 161, 106, 0.35);
+}
+
+/* ---------- direct /prototype/scrapbook (Album) frame ---------- */
+
+.proto-scrapbook {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #fff8ed;
+}
+
+/* Keep the top 56px clear for the prototype navigation. */
+.proto-scrapbook__album {
+  position: absolute;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+/* Album fills the frame below the top reserve instead of the full viewport. */
+.proto-scrapbook__album > section {
+  min-height: 0;
+  height: 100%;
+}
+
+.proto-read-letter {
+  appearance: none;
+  -webkit-appearance: none;
+  position: fixed;
+  z-index: 120;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid rgba(197, 161, 106, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 248, 237, 0.94);
+  box-shadow:
+    0 8px 18px -10px rgba(74, 30, 41, 0.5),
+    0 1px 2px rgba(74, 30, 41, 0.12);
+  color: #713d46;
+  font-family: var(--font-heading, "Playfair Display", "Masterpiece Uni Serif", Georgia, serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease;
+}
+
+.proto-read-letter:hover {
+  background: #fff8ed;
+}
+
+.proto-read-letter:focus-visible {
+  outline: 2px solid #713d46;
+  outline-offset: 2px;
+}
+
+/* ---------- direct-route letter takeover ---------- */
+
+.proto-letter-view {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #7b4552;
+}
+
+.proto-letter-loading {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  background:
+    radial-gradient(115% 92% at 20% 6%, rgba(255, 242, 218, 0.72) 0%, rgba(255, 226, 200, 0.28) 30%, rgba(255, 226, 200, 0) 58%),
+    linear-gradient(142deg, #d9a7a3 0%, #ba7884 30%, #864957 62%, #4f2a34 100%);
+  color: #fff8ed;
+  font-family: var(--font-heading, "Playfair Display", "Masterpiece Uni Serif", Georgia, serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Mirrors the letter's language pill row on the opposite (left) side. */
+.proto-letter-back {
+  appearance: none;
+  -webkit-appearance: none;
+  position: fixed;
+  z-index: 120;
+  top: clamp(10px, 2.2dvh, 20px);
+  left: clamp(12px, 3vw, 26px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  padding: 0 14px 0 10px;
+  border: 1px solid rgba(197, 161, 106, 0.5);
+  border-radius: 999px;
+  background: rgba(43, 20, 26, 0.62);
+  box-shadow: 0 8px 20px -12px rgba(20, 8, 11, 0.7);
+  color: #fff8ed;
+  font-family: "Inter", "Padauk", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.proto-letter-back:hover {
+  background: rgba(65, 31, 39, 0.84);
+  border-color: rgba(197, 161, 106, 0.9);
+}
+
+.proto-letter-back:focus-visible {
+  outline: 2px solid #fff8ed;
+  outline-offset: 2px;
+}
+
+.proto-letter-back svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prototype-examples__summary::after,
+  .proto-read-letter,
+  .proto-letter-back {
+    transition: none;
+  }
+}
